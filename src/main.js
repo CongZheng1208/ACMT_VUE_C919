@@ -34,7 +34,7 @@ if (process.env.NODE_ENV === 'production') {
 }
 
 Vue.use(Element, {
-  size: Cookies.get('size') || 'medium', // set element-ui default size
+  size: Cookies.get('size') || 'mini', // set element-ui default size
   locale: enLang // 如果使用中文，无需设置，请删除
 })
 
@@ -48,6 +48,9 @@ Vue.config.productionTip = false
 new Vue({
   el: '#app',
   router,
+  beforeCreate() {
+    Vue.prototype.$bus = this
+  },
   store,
   render: h => h(App)
 })

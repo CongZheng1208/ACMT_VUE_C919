@@ -128,6 +128,7 @@ export default {
           this.excelData.header = header
           this.onSuccess && this.onSuccess(this.excelData)
           this.loading = false
+          console.log('results', results)
           this.compareExcel(results)
           resolve()
         }
@@ -137,7 +138,7 @@ export default {
     compareExcel(excelPar) {
       const tmpIndex = 0
       const tmpJudge = 0
-      const tmpTotalPar = this.$store.state.totalParameter
+      const tmpTotalPar = this.$store.state.parameters.totalParameter
       const resultPar = []
       // // way1遍历 11818ms
       // for(let objExcel of excelPar){

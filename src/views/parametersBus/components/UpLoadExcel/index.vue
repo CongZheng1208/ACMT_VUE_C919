@@ -1,5 +1,5 @@
 <template>
-  <el-dialog title="导入excel表格" :visible="isShow" @close="closeShow">
+  <el-dialog title="Import Excel" :visible="isShow" @close="closeShow">
     <div class="upload-excel">
       <div class="btn-upload">
         <el-button
@@ -8,7 +8,7 @@
           type="primary"
           @click="handleUpload"
         >
-          点击上传
+          Import
         </el-button>
       </div>
 
@@ -26,7 +26,7 @@
         @dragenter="handleDragover"
       >
         <i class="el-icon-upload" />
-        <span>将文件拖到此处</span>
+        <span>Drag file here</span>
       </div>
     </div>
   </el-dialog>

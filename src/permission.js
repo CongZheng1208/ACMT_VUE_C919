@@ -67,6 +67,7 @@ router.beforeEach(async(to, from, next) => {
   //     NProgress.done()
   //   }
   // }
+
   const hasToken = 'admin-token'
   const role = 'admin'
   if (hasToken) {
@@ -74,6 +75,7 @@ router.beforeEach(async(to, from, next) => {
     const accessRoutes = await store.dispatch('permission/generateRoutes', role)
     // dynamically add accessible routes
     router.addRoutes(accessRoutes)
+
   }
 })
 

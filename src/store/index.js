@@ -2,6 +2,9 @@ import Vue from 'vue'
 import Vuex from 'vuex'
 import getters from './getters'
 import parameters from './modules/parameters'
+import rules from './modules/rules'
+import tasks from './modules/tasks'
+
 
 Vue.use(Vuex)
 
@@ -21,7 +24,9 @@ const modules = modulesFiles.keys().reduce((modules, modulePath) => {
 const store = new Vuex.Store({
   modules,
   getters,
-  parameters
+  parameters,
+  rules,
+  tasks
 })
 
 export default store

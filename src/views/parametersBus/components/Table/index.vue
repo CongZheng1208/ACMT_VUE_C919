@@ -81,164 +81,164 @@ export default {
       filterSample: [],
       tableShow: [],
       hashTable: [],
-      hashSelectedTable: [],
-    };
+      hashSelectedTable: []
+    }
   },
   computed: {
-    trigger: function () {
-      return this.$store.state.parameters.totalParameter;
-    },
+    trigger: function() {
+      return this.$store.state.parameters.totalParameter
+    }
   },
   watch: {
-    trigger: function (newVal, oldVal) {
-      this.tableShow = JSON.parse(JSON.stringify(newVal));
-      this.totalCount = this.tableShow.length;
-      this.initInfo();
-    },
+    trigger: function(newVal, oldVal) {
+      this.tableShow = JSON.parse(JSON.stringify(newVal))
+      this.totalCount = this.tableShow.length
+      this.initInfo()
+    }
   },
   mounted() {
-    this.$bus.$on("tableSelect", (data1, data2) => {
-      this.toggleSelection(data1);
-      this.hashTable = data2;
-    });
+    this.$bus.$on('tableSelect', (data1, data2) => {
+      this.toggleSelection(data1)
+      this.hashTable = data2
+    })
   },
   methods: {
     selectable(row, rowIndex) {
-      if (this.$store.state.parameters.checkParHash[row["Guid"]]) {
-        return false;
+      if (this.$store.state.parameters.checkParHash[row['Guid']]) {
+        return false
       }
-      return true;
+      return true
     },
     getRowKeys(row) {
-      return row.Guid;
+      return row.Guid
     },
 
     initInfo() {
-      this.filterSize = [];
-      this.filterType = [];
-      this.filterSample = [];
-      let tmpType = [];
-      let tmpSize = [];
-      let tmpHZ = [];
+      this.filterSize = []
+      this.filterType = []
+      this.filterSample = []
+      let tmpType = []
+      let tmpSize = []
+      let tmpHZ = []
       for (let i = 0; i < this.tableShow.length; i++) {
-        tmpType[i] = this.tableShow[i]["DataFormatType"];
-        tmpSize[i] = this.tableShow[i]["ParameterSize"];
-        tmpHZ[i] = this.tableShow[i]["SampleRate"];
+        tmpType[i] = this.tableShow[i]['DataFormatType']
+        tmpSize[i] = this.tableShow[i]['ParameterSize']
+        tmpHZ[i] = this.tableShow[i]['SampleRate']
       }
-      tmpType = Array.from(new Set(tmpType));
-      tmpSize = Array.from(new Set(tmpSize));
-      tmpHZ = Array.from(new Set(tmpHZ));
+      tmpType = Array.from(new Set(tmpType))
+      tmpSize = Array.from(new Set(tmpSize))
+      tmpHZ = Array.from(new Set(tmpHZ))
 
       for (let i = 0; i < tmpType.length; i++) {
         this.filterType.push({
           value: tmpType[i],
-          text: tmpType[i],
-        });
+          text: tmpType[i]
+        })
       }
       for (let i = 0; i < tmpSize.length; i++) {
         this.filterSize.push({
           value: tmpSize[i],
-          text: tmpSize[i],
-        });
+          text: tmpSize[i]
+        })
       }
       for (let i = 0; i < tmpHZ.length; i++) {
         this.filterSample.push({
           value: tmpHZ[i],
-          text: tmpHZ[i],
-        });
+          text: tmpHZ[i]
+        })
       }
       this.filterSize = this.filterSize.sort((a, b) => {
-        let comparison = 0;
-        if (parseFloat(a["value"]) > parseFloat(b["value"])) {
-          comparison = 1;
-        } else if (parseFloat(a["value"]) < parseFloat(b["value"])) {
-          comparison = -1;
+        let comparison = 0
+        if (parseFloat(a['value']) > parseFloat(b['value'])) {
+          comparison = 1
+        } else if (parseFloat(a['value']) < parseFloat(b['value'])) {
+          comparison = -1
         }
-        return comparison;
-      });
+        return comparison
+      })
       this.filterSample = this.filterSample.sort((a, b) => {
-        let comparison = 0;
-        if (parseFloat(a["value"]) > parseFloat(b["value"])) {
-          comparison = 1;
-        } else if (parseFloat(a["value"]) < parseFloat(b["value"])) {
-          comparison = -1;
+        let comparison = 0
+        if (parseFloat(a['value']) > parseFloat(b['value'])) {
+          comparison = 1
+        } else if (parseFloat(a['value']) < parseFloat(b['value'])) {
+          comparison = -1
         }
-        return comparison;
-      });
+        return comparison
+      })
     },
 
     // 当选择框为选中状态时传递数据
     handleSelectionChange(val) {
-      this.selectedInfo = val;
-      this.hashSelectedTable = [];
+      this.selectedInfo = val
+      this.hashSelectedTable = []
       for (const obj of this.selectedInfo) {
-        this.hashSelectedTable[obj["Guid"]] = obj;
+        this.hashSelectedTable[obj['Guid']] = obj
       }
-      console.log(val);
+      console.log(val)
     },
     handleCurrentChange(currentPage) {
-      this.currentPage = currentPage;
+      this.currentPage = currentPage
     },
 
     // 全选内容
     selectAll(rows) {
       if (rows.length === this.selectedInfo.length) {
-        this.$refs.parameterTable.clearSelection();
-        return;
+        this.$refs.parameterTable.clearSelection()
+        return
       }
 
       return new Promise((resolve, reject) => {
         setTimeout(() => {
           for (const row of rows.slice(0, rows.length / 2)) {
-            let jugde = 0;
-            if (this.hashSelectedTable[row["Guid"]]) {
-              jugde = 1;
+            let jugde = 0
+            if (this.hashSelectedTable[row['Guid']]) {
+              jugde = 1
             }
             if (jugde == 0) {
-              this.$refs.parameterTable.toggleRowSelection(row);
+              this.$refs.parameterTable.toggleRowSelection(row)
             }
           }
 
-          resolve();
-        }, 10000);
+          resolve()
+        }, 10000)
       }).then(() => {
         setTimeout(() => {
           for (const row of rows.slice(rows.length / 2, rows.length)) {
-            let jugde = 0;
-            if (this.hashSelectedTable[row["Guid"]]) {
-              jugde = 1;
+            let jugde = 0
+            if (this.hashSelectedTable[row['Guid']]) {
+              jugde = 1
             }
             if (jugde == 0) {
-              this.$refs.parameterTable.toggleRowSelection(row);
+              this.$refs.parameterTable.toggleRowSelection(row)
             }
           }
-        }, 1000);
-      });
+        }, 1000)
+      })
     },
     // 根据特定数据选中特定行数
     toggleSelection(rows) {
       if (rows) {
         rows.forEach((row) => {
-          this.$refs.parameterTable.toggleRowSelection(row);
-        });
+          this.$refs.parameterTable.toggleRowSelection(row)
+        })
       } else {
-        this.$refs.parameterTable.clearSelection();
+        this.$refs.parameterTable.clearSelection()
       }
     },
 
     addInfo() {
       // let tmp=this.$store.state.checkParameter
       // tmp=tmp.concat(this.selectedInfo)
-      const tmp = Array.from(new Set(this.selectedInfo));
+      const tmp = Array.from(new Set(this.selectedInfo))
       // 新建参数需要由timeout和rate信息
-      const monPars = [];
+      const monPars = []
       for (let i = 0; i < tmp.length; i++) {
-        tmp[i].updatedTimeout = 1;
+        tmp[i].updatedTimeout = 1
       }
-      this.$store.commit("parameters/checkParameter", tmp);
-      console.log("add1");
+      this.$store.commit('parameters/checkParameter', tmp)
+      console.log('add1')
       // 点击add时需要记录重组函数
-      const contentInfo = [];
+      const contentInfo = []
       for (
         let i = 0;
         i < this.$store.state.parameters.checkParameter.length;
@@ -248,111 +248,111 @@ export default {
           key: i,
           value: this.$store.state.parameters.checkParameter[i].Name,
           Guid: this.$store.state.parameters.checkParameter[i].Guid,
-          info: this.$store.state.parameters.checkParameter[i],
-        };
-        contentInfo.push(temp);
+          info: this.$store.state.parameters.checkParameter[i]
+        }
+        contentInfo.push(temp)
       }
-      this.$store.commit("parameters/contentInfo", contentInfo);
+      this.$store.commit('parameters/contentInfo', contentInfo)
     },
     // 多列筛选功能
     filterSizeChange(filter) {
-      console.log(filter);
+      console.log(filter)
       // ParameterSize
-      if (Object.keys(filter)[0] == "ParameterSize") {
-        const tmp = JSON.parse(JSON.stringify(filter.ParameterSize));
+      if (Object.keys(filter)[0] == 'ParameterSize') {
+        const tmp = JSON.parse(JSON.stringify(filter.ParameterSize))
         if (filter.ParameterSize.length == 0) {
           this.tableShow = JSON.parse(
             JSON.stringify(this.$store.state.parameters.totalParameter)
-          );
-          this.$refs.parameterTable.clearFilter();
+          )
+          this.$refs.parameterTable.clearFilter()
         }
         for (let i = 0; i < this.tableShow.length; i++) {
-          let judge = 0;
-          let judgein = 0;
+          let judge = 0
+          let judgein = 0
           for (const t of tmp) {
-            judgein = 0;
-            if (this.tableShow[i]["ParameterSize"] == t) {
-              judgein = 1;
-              judge = 0;
-              break;
+            judgein = 0
+            if (this.tableShow[i]['ParameterSize'] == t) {
+              judgein = 1
+              judge = 0
+              break
             }
-            if (judgein == 0 && this.tableShow[i]["ParameterSize"] != t) {
-              judge = 1;
+            if (judgein == 0 && this.tableShow[i]['ParameterSize'] != t) {
+              judge = 1
             }
           }
           if (judge == 1) {
-            this.tableShow.splice(i, 1);
+            this.tableShow.splice(i, 1)
             // 这里要注意splice在循环中的坑,要减一
-            i--;
+            i--
           }
         }
       }
 
       // ParameterSize
-      if (Object.keys(filter)[0] == "DataFormatType") {
-        const tmp = JSON.parse(JSON.stringify(filter.DataFormatType));
+      if (Object.keys(filter)[0] == 'DataFormatType') {
+        const tmp = JSON.parse(JSON.stringify(filter.DataFormatType))
         if (filter.DataFormatType.length == 0) {
           this.tableShow = JSON.parse(
             JSON.stringify(this.$store.state.parameters.totalParameter)
-          );
+          )
         }
         for (let i = 0; i < this.tableShow.length; i++) {
-          let judge = 0;
-          let judgein = 0;
+          let judge = 0
+          let judgein = 0
           for (const t of tmp) {
-            judgein = 0;
-            if (this.tableShow[i]["DataFormatType"] == t) {
-              judgein = 1;
-              judge = 0;
-              break;
+            judgein = 0
+            if (this.tableShow[i]['DataFormatType'] == t) {
+              judgein = 1
+              judge = 0
+              break
             }
-            if (judgein == 0 && this.tableShow[i]["DataFormatType"] != t) {
-              judge = 1;
+            if (judgein == 0 && this.tableShow[i]['DataFormatType'] != t) {
+              judge = 1
             }
           }
           if (judge == 1) {
-            this.tableShow.splice(i, 1);
+            this.tableShow.splice(i, 1)
             // 这里要注意splice在循环中的坑,要减一
-            i--;
+            i--
           }
         }
       }
 
       // SampleRate
-      if (Object.keys(filter)[0] == "SampleRate") {
-        const tmp = JSON.parse(JSON.stringify(filter.SampleRate));
+      if (Object.keys(filter)[0] == 'SampleRate') {
+        const tmp = JSON.parse(JSON.stringify(filter.SampleRate))
         if (filter.SampleRate.length == 0) {
           this.tableShow = JSON.parse(
             JSON.stringify(this.$store.state.parameters.totalParameter)
-          );
+          )
         }
         for (let i = 0; i < this.tableShow.length; i++) {
-          let judge = 0;
-          let judgein = 0;
+          let judge = 0
+          let judgein = 0
           for (const t of tmp) {
-            judgein = 0;
-            if (this.tableShow[i]["SampleRate"] == t) {
-              judgein = 1;
-              judge = 0;
-              break;
+            judgein = 0
+            if (this.tableShow[i]['SampleRate'] == t) {
+              judgein = 1
+              judge = 0
+              break
             }
-            if (judgein == 0 && this.tableShow[i]["SampleRate"] != t) {
-              judge = 1;
+            if (judgein == 0 && this.tableShow[i]['SampleRate'] != t) {
+              judge = 1
             }
           }
           if (judge == 1) {
-            this.tableShow.splice(i, 1);
+            this.tableShow.splice(i, 1)
             // 这里要注意splice在循环中的坑,要减一
-            i--;
+            i--
           }
         }
       }
-      this.$refs.parameterTable.clearFilter();
-      this.totalCount = this.tableShow.length;
-      this.initInfo();
-    },
-  },
-};
+      this.$refs.parameterTable.clearFilter()
+      this.totalCount = this.tableShow.length
+      this.initInfo()
+    }
+  }
+}
 </script>
 
 <style scoped>

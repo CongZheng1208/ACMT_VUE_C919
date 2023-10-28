@@ -9,12 +9,35 @@ const state = {
   checkParHash: [],
   // 保存check表的参数
   checkParameter: [],
-
-  contentInfo:[]
+  contentInfo: [],
+  // 存储重组过后的参数
+  reformedParameter: [],
+  // 保存当前页面的选择情况
+  derivedParameterPageShow: 0,
+  // 记录当前tab种类
+  calculationPage: "Standard",
+  // 保存只有名称的参数
+  parameterOnlyName:[],
+  // calculation中index标识
+  calculationIndex:-100,
+  // 实现代码块插入
+  calculationBlur:"",
+  // 带value参数
+  parameterWithValue:[],
+  // sourceselection中所有预期结果的集合
+  sourceNum:[],
 
 }
 
 const mutations = {
+  // 控制衍生参数的显示页面
+  derivedParameterPageShow(state, payload){
+    state.derivedParameterPageShow = payload
+  },
+  // 保存重组过后的参数信息
+  reformedParameter(state, payload) {
+    state.reformedParameter = payload
+  },
   // 改变表格当前加载状态
   loading(state, payload) {
     state.loading = payload
@@ -32,8 +55,37 @@ const mutations = {
     state.checkParameter = payload
   },
 
-  contentInfo(state, payload){
+  contentInfo(state, payload) {
     state.contentInfo = payload
+  },
+  // 保存只有名称的参数
+  parameterOnlyName(state, payload) {
+    state.parameterOnlyName = payload;
+  },
+  // 页面选择情况
+  calculationPage(state,payload){
+    state.calculationPage=payload
+  },
+  // 计算数值
+  calculationIndex(state,payload){
+    state.calculationIndex=payload
+  },
+  // 代码块逻辑
+  calculationBlur(state,payload){
+    state.calculationBlur=payload
+  },
+  // 带value参数
+  parameterWithValue(state,payload){
+    state.parameterWithValue=payload
+  },
+
+  // sourceselection中所有预期结果的集合
+  sourceNum(state, payload){
+    state.sourceNum = payload
+  },
+  // 衍生参数只有名称
+  derivedParameterValue(state,payload){
+    state.derivedParameterValue=payload
   },
 }
 

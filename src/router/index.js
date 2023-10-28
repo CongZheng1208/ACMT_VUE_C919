@@ -12,6 +12,7 @@ import chartsRouter from './modules/charts'
 import tableRouter from './modules/table'
 import nestedRouter from './modules/nested'
 
+
 /**
  * Note: sub-menu only appear when route children.length >= 1
  * Detail see: https://panjiachen.github.io/vue-element-admin-site/guide/essentials/router-and-nav.html
@@ -38,6 +39,10 @@ import nestedRouter from './modules/nested'
  * a base page that does not have permission requirements
  * all roles can be accessed
  */
+
+
+
+
 export const constantRoutes = [
   {
     path: '/redirect',
@@ -170,37 +175,74 @@ export const asyncRoutes = [
       }
     ]
   },
-
   {
-    path: '/parametersBus',
+    path: '/parametersbus',
     component: Layout,
     children: [
       {
         path: 'index',
         component: () => import('@/views/parametersBus/index'),
         name: 'ParametersBus',
-        meta: { title: 'parameters', icon: 'list', noCache: true }
+        meta: { title: 'ParametersBus', icon: 'list', noCache: true }
       }
     ]
   },
 
-  // {
-  //   path: '/icon',
-  //   component: Layout,
-  //   children: [
-  //     {
-  //       path: 'index',
-  //       component: () => import('@/views/icons/index'),
-  //       name: 'Icons',
-  //       meta: { title: 'Icons', icon: 'icon', noCache: true }
-  //     }
-  //   ]
-  // },
+  {
+    path: '/derivedparameters',
+    component: Layout,
+    children: [
+      {
+        path: 'index',
+        component: () => import('@/views/derivedparameters/index'),
+        name: 'DerivedParameters',
+        meta: { title: 'DerivedParameters', icon: 'el-icon-edit', noCache: true }
+      }
+    ]
+  },
+
+  {
+    path: '/acmf',
+    component: Layout,
+    name: 'ACMF',
+    meta: {
+      title: 'ACMF',
+      icon: 'el-icon-document'
+    },
+    children: [
+      {
+        path: 'home',
+        component: () => import('@/views/acmf/home'),
+        name: 'Home',
+        meta: { title: 'Home', noCache: true }
+      },
+      {
+        path: 'rule',
+        component: () => import('@/views/acmf/rule'),
+        name: 'Rule',
+        meta: { title: 'Rule', noCache: true },
+      },
+      {
+        path: 'task',
+        component: () => import('@/views/acmf/task'),
+        name: 'Task',
+        meta: { title: 'Task', noCache: true }
+      },
+      {
+        path: 'editrule',
+        component: () => import('@/views/acmf/rule/EditPage'),
+        name: 'EditRule',
+        hidden:true,
+        meta: { title: 'EditRule', noCache: false, breadcrumb: false},
+      },
+    ]
+  },
+
 
   /** when your routing map is too long, you can split it into small modules **/
   // componentsRouter,
   // chartsRouter,
-  // nestedRouter,
+  nestedRouter,
   // tableRouter,
 
   // {
@@ -412,6 +454,10 @@ const router = createRouter()
 export function resetRouter() {
   const newRouter = createRouter()
   router.matcher = newRouter.matcher // reset router
+  // router.matcher =  new Router({mode: 'history'}).matcher // reset router
+
 }
+
+
 
 export default router

@@ -1,17 +1,18 @@
 <template>
-  <div class="dashboard-container">
+  <!-- <div class="dashboard-container">
     <component :is="currentRole" />
-  </div>
+  </div> -->
+  <div />
 </template>
 
 <script>
 import { mapGetters } from 'vuex'
-import adminDashboard from './admin'
-import editorDashboard from './editor'
+// import adminDashboard from './admin'
+// import editorDashboard from './editor'
 
 export default {
   name: 'Dashboard',
-  components: { adminDashboard, editorDashboard },
+  // components: { adminDashboard, editorDashboard },
   data() {
     return {
       currentRole: 'adminDashboard'

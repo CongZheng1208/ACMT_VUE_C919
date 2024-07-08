@@ -11,14 +11,13 @@
           Import
         </el-button>
       </div>
-
       <input
         ref="excel-upload-input"
         class="excel-upload-input"
         type="file"
         accept=".xlsx, .xls"
         @change="handleClick"
-      >
+      />
       <div
         class="drop"
         @drop="handleDrop"
@@ -128,7 +127,6 @@ export default {
           this.excelData.header = header
           this.onSuccess && this.onSuccess(this.excelData)
           this.loading = false
-          console.log('results', results)
           this.compareExcel(results)
           resolve()
         }
@@ -136,8 +134,6 @@ export default {
     },
     // 比较两个数组，并存入第三个数组
     compareExcel(excelPar) {
-      const tmpIndex = 0
-      const tmpJudge = 0
       const tmpTotalPar = this.$store.state.parameters.totalParameter
       const resultPar = []
       // // way1遍历 11818ms
@@ -158,7 +154,9 @@ export default {
         hashTable[objExcel['GUID']] = objExcel
       }
       for (const objTotal of tmpTotalPar) {
-        if (hashTable[objTotal['Guid']]) { resultPar.push(objTotal) }
+        if (hashTable[objTotal['Guid']]) {
+          resultPar.push(objTotal)
+        }
       }
       this.$bus.$emit('tableSelect', resultPar, hashTable)
 
@@ -171,8 +169,6 @@ export default {
       //     resultPar.push(matchingElement);
       //   }
       // }
-
-      console.log('resultPar', resultPar)
     },
 
     getHeaderRow(sheet) {
@@ -197,30 +193,30 @@ export default {
   }
 }
 </script>
-  <style scoped lang="scss">
-  .upload-excel {
-    display: flex;
-    justify-content: center;
-    // margin-top: 100px;
-    .excel-upload-input {
-      display: none;
-      z-index: -9999;
-    }
-    .btn-upload,
-    .drop {
-      border: 1px dashed #bbb;
-      width: 350px;
-      height: 160px;
-      text-align: center;
-      line-height: 160px;
-    }
-    .drop {
-      line-height: 80px;
-      color: #bbb;
-      i {
-        font-size: 60px;
-        display: block;
-      }
+<style scoped lang="scss">
+.upload-excel {
+  display: flex;
+  justify-content: center;
+  // margin-top: 100px;
+  .excel-upload-input {
+    display: none;
+    z-index: -9999;
+  }
+  .btn-upload,
+  .drop {
+    border: 1px dashed #bbb;
+    width: 350px;
+    height: 160px;
+    text-align: center;
+    line-height: 160px;
+  }
+  .drop {
+    line-height: 80px;
+    color: #bbb;
+    i {
+      font-size: 60px;
+      display: block;
     }
   }
-  </style>
+}
+</style>

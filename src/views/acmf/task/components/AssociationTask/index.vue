@@ -1,6 +1,5 @@
 <template>
-
-
+  <div />
 </template>
 
 <script>

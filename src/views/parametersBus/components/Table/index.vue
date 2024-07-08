@@ -5,9 +5,11 @@
         ref="parameterTable"
         v-loading="$store.state.parameters.loading"
         :row-key="getRowKeys"
-        height="calc(100vh - 250px)"
+        height="calc(100vh - 220px)"
         :border="false"
-        :data="tableShow.slice((currentPage-1)*pageSize,currentPage*pageSize)"
+        :data="
+          tableShow.slice((currentPage - 1) * pageSize, currentPage * pageSize)
+        "
         @selection-change="handleSelectionChange"
         @filter-change="filterSizeChange"
       >
@@ -44,7 +46,7 @@
     <el-row>
       <el-col :span="20">
         <el-pagination
-          style="text-align: left;background-color: white;padding-top: 15px;"
+          style="text-align: left; background-color: white; padding-top: 15px"
           background
           layout="prev, pager, next"
           :total="totalCount"
@@ -54,10 +56,10 @@
         />
       </el-col>
       <el-col :span="4">
-        <div style="padding-top: 15px;">
+        <div style="padding-top: 15px">
           <el-button type="primary" @click="addInfo">Add</el-button>
           <el-button
-            style="margin-left: 40px;"
+            style="margin-left: 40px"
             type="primary"
             @click="selectAll($store.state.parameters.totalParameter)"
           >ALL</el-button>
@@ -171,50 +173,73 @@ export default {
     handleSelectionChange(val) {
       this.selectedInfo = val
       this.hashSelectedTable = []
+
       for (const obj of this.selectedInfo) {
-        this.hashSelectedTable[obj['Guid']] = obj
+        this.hashSelectedTable[obj['Guid']] = obj['Name']
       }
-      console.log(val)
     },
     handleCurrentChange(currentPage) {
       this.currentPage = currentPage
     },
 
-    // 全选内容
+    /**
+     * @description:全选按钮，实现表格数据的全选择
+     * @author:flylongwang
+     */
     selectAll(rows) {
+      // 启动遮罩层
+      const loading = this.$loading({
+        lock: false,
+        text: 'loading',
+        spinner: 'el-icon-loading',
+        background: 'rgba(0, 0, 0,0.2)'
+      })
+
       if (rows.length === this.selectedInfo.length) {
         this.$refs.parameterTable.clearSelection()
+        loading.close()
         return
       }
+      this.timeSliceRander(rows, 30, loading)
 
-      return new Promise((resolve, reject) => {
-        setTimeout(() => {
-          for (const row of rows.slice(0, rows.length / 2)) {
-            let jugde = 0
-            if (this.hashSelectedTable[row['Guid']]) {
-              jugde = 1
-            }
-            if (jugde == 0) {
-              this.$refs.parameterTable.toggleRowSelection(row)
-            }
-          }
-
-          resolve()
-        }, 10000)
-      }).then(() => {
-        setTimeout(() => {
-          for (const row of rows.slice(rows.length / 2, rows.length)) {
-            let jugde = 0
-            if (this.hashSelectedTable[row['Guid']]) {
-              jugde = 1
-            }
-            if (jugde == 0) {
-              this.$refs.parameterTable.toggleRowSelection(row)
-            }
-          }
-        }, 1000)
+      loading.close()
+      // todo:如何解决loading不显示问题
+      setTimeout(() => {
+        this.$store.commit('parameters/loading', true)
+        this.$store.commit('parameters/loading', false)
       })
     },
+
+    /**
+     * @description:按照时间分片减少前端压力,降低崩溃风险
+     * @author:flylongwang
+     */
+    timeSliceRander(rows, sliceNum, loading) {
+      for (let i = 0; i < sliceNum; i++) {
+        // 用定时器开启异步实现数据的非同步加载，降低浏览器压力
+        setTimeout(() => {
+          loading.text = 'loading( " + parseInt((i / sliceNum) * 100) + "%)'
+          for (const row of rows.slice(
+            (rows.length / sliceNum) * i,
+            (rows.length / sliceNum) * (i + 1)
+          )) {
+            let jugde = 0
+            if (this.hashSelectedTable[row['Guid']]) {
+              jugde = 1
+            }
+            if (jugde === 0) {
+              // 向上滚动
+              this.$refs.parameterTable.toggleRowSelection(row)
+            }
+          }
+          // 最后一个定时器结束时关闭遮罩层
+          if (i === sliceNum - 1) {
+            console.log('Close shadow')
+          }
+        }, 0)
+      }
+    },
+
     // 根据特定数据选中特定行数
     toggleSelection(rows) {
       if (rows) {
@@ -231,12 +256,10 @@ export default {
       // tmp=tmp.concat(this.selectedInfo)
       const tmp = Array.from(new Set(this.selectedInfo))
       // 新建参数需要由timeout和rate信息
-      const monPars = []
       for (let i = 0; i < tmp.length; i++) {
         tmp[i].updatedTimeout = 1
       }
       this.$store.commit('parameters/checkParameter', tmp)
-      console.log('add1')
       // 点击add时需要记录重组函数
       const contentInfo = []
       for (
@@ -252,15 +275,14 @@ export default {
         }
         contentInfo.push(temp)
       }
-      this.$store.commit('parameters/contentInfo', contentInfo)
+      // this.$store.commit("parameters/contentInfo", contentInfo);
     },
     // 多列筛选功能
     filterSizeChange(filter) {
-      console.log(filter)
       // ParameterSize
-      if (Object.keys(filter)[0] == 'ParameterSize') {
+      if (Object.keys(filter)[0] === 'ParameterSize') {
         const tmp = JSON.parse(JSON.stringify(filter.ParameterSize))
-        if (filter.ParameterSize.length == 0) {
+        if (filter.ParameterSize.length === 0) {
           this.tableShow = JSON.parse(
             JSON.stringify(this.$store.state.parameters.totalParameter)
           )
@@ -271,16 +293,16 @@ export default {
           let judgein = 0
           for (const t of tmp) {
             judgein = 0
-            if (this.tableShow[i]['ParameterSize'] == t) {
+            if (this.tableShow[i]['ParameterSize'] === t) {
               judgein = 1
               judge = 0
               break
             }
-            if (judgein == 0 && this.tableShow[i]['ParameterSize'] != t) {
+            if (judgein === 0 && this.tableShow[i]['ParameterSize'] !== t) {
               judge = 1
             }
           }
-          if (judge == 1) {
+          if (judge === 1) {
             this.tableShow.splice(i, 1)
             // 这里要注意splice在循环中的坑,要减一
             i--
@@ -289,9 +311,9 @@ export default {
       }
 
       // ParameterSize
-      if (Object.keys(filter)[0] == 'DataFormatType') {
+      if (Object.keys(filter)[0] === 'DataFormatType') {
         const tmp = JSON.parse(JSON.stringify(filter.DataFormatType))
-        if (filter.DataFormatType.length == 0) {
+        if (filter.DataFormatType.length === 0) {
           this.tableShow = JSON.parse(
             JSON.stringify(this.$store.state.parameters.totalParameter)
           )
@@ -301,16 +323,16 @@ export default {
           let judgein = 0
           for (const t of tmp) {
             judgein = 0
-            if (this.tableShow[i]['DataFormatType'] == t) {
+            if (this.tableShow[i]['DataFormatType'] === t) {
               judgein = 1
               judge = 0
               break
             }
-            if (judgein == 0 && this.tableShow[i]['DataFormatType'] != t) {
+            if (judgein === 0 && this.tableShow[i]['DataFormatType'] !== t) {
               judge = 1
             }
           }
-          if (judge == 1) {
+          if (judge === 1) {
             this.tableShow.splice(i, 1)
             // 这里要注意splice在循环中的坑,要减一
             i--
@@ -319,9 +341,9 @@ export default {
       }
 
       // SampleRate
-      if (Object.keys(filter)[0] == 'SampleRate') {
+      if (Object.keys(filter)[0] === 'SampleRate') {
         const tmp = JSON.parse(JSON.stringify(filter.SampleRate))
-        if (filter.SampleRate.length == 0) {
+        if (filter.SampleRate.length === 0) {
           this.tableShow = JSON.parse(
             JSON.stringify(this.$store.state.parameters.totalParameter)
           )
@@ -331,16 +353,16 @@ export default {
           let judgein = 0
           for (const t of tmp) {
             judgein = 0
-            if (this.tableShow[i]['SampleRate'] == t) {
+            if (this.tableShow[i]['SampleRate'] === t) {
               judgein = 1
               judge = 0
               break
             }
-            if (judgein == 0 && this.tableShow[i]['SampleRate'] != t) {
+            if (judgein === 0 && this.tableShow[i]['SampleRate'] !== t) {
               judge = 1
             }
           }
-          if (judge == 1) {
+          if (judge === 1) {
             this.tableShow.splice(i, 1)
             // 这里要注意splice在循环中的坑,要减一
             i--

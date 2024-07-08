@@ -2,23 +2,23 @@
   <div>
     <!-- Your HTML code here -->
     <el-form
-      :model="validAverageForm"
       ref="validAverageForm"
+      :model="validAverageForm"
       label-width="250px"
       class="demo-dynamic"
     >
       <el-form-item
         v-for="(validAverageParameter, index) in validAverageForm.validAverageParameters"
-        :label="'Parameters to be Averaged:'"
         :key="validAverageParameter.key"
+        :label="'Parameters to be Averaged:'"
         :prop="'validAverageParameters.' + index + '.value'"
         :rules="{
-      required: true, message: 'required', trigger: 'blur'
-    }"
+          required: true, message: 'required', trigger: 'blur'
+        }"
       >
         <el-select
-          style="width: 30vw;"
           v-model="validAverageParameter.value"
+          style="width: 30vw;"
           filterable
           remote
           size="mini"
@@ -31,9 +31,8 @@
             :key="item.value"
             :label="item.label"
             :value="item.value"
-          ></el-option>
+          />
         </el-select>
-        
       </el-form-item>
       <el-form-item>
         <el-row>
@@ -56,69 +55,67 @@
         </el-row>
 
       </el-form-item>
-
-
     </el-form>
   </div>
 </template>
-  
-  <script>
+
+<script>
 export default {
   data() {
     return {
       validAverageForm: {
         validAverageParameters: [
           {
-            value: "",
-          },
+            value: ''
+          }
         ],
-        email: "",
+        email: ''
       },
-      options: [],
-    };
+      options: []
+    }
   },
   methods: {
     remoteMethod(query) {
-      if (query !== "") {
+      if (query !== '') {
         setTimeout(() => {
           this.options = this.$store.state.parameters.parameterOnlyName.filter(
             (item) => {
-              return item.label.toLowerCase().indexOf(query.toLowerCase()) > -1;
+              return item.label.toLowerCase().indexOf(query.toLowerCase()) > -1
             }
-          );
-        }, 200);
+          )
+        }, 200)
       } else {
-        this.options = [];
+        this.options = []
       }
     },
     submitForm(formName) {
       this.$refs[formName].validate((valid) => {
         if (valid) {
-          alert("submit!");
+          alert('submit!')
         } else {
-          return false;
+          return false
         }
-      });
+      })
     },
     resetForm(formName) {
-      this.$refs[formName].resetFields();
+      this.$refs[formName].resetFields()
     },
     removeValidAverageParameter() {
-      var index = this.validAverageForm.validAverageParameters.length;
+      var index = this.validAverageForm.validAverageParameters.length
       if (index !== 1) {
-        this.validAverageForm.validAverageParameters.pop();
+        this.validAverageForm.validAverageParameters.pop()
       }
     },
     addValidAverageParameter() {
       this.validAverageForm.validAverageParameters.push({
-        value: "",
-        key: Date.now(),
-      });
-    },
-  },
-};
+        value: '',
+        key: Date.now()
+      })
+    }
+  }
+}
 </script>
-  
-  <style>
+
+<style>
 /* Your CSS code here */
 </style>

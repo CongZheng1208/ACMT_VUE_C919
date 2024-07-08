@@ -46,7 +46,6 @@ const setPrefix = (prefixIndex) => {
   return result
 }
 const formateXml = (xmlStr) => {
-  const that = this
   let text = xmlStr
   // 使用replace去空格
   text =
@@ -69,13 +68,13 @@ const formateXml = (xmlStr) => {
   const rgx = /\n(<(([^\?]).+?)(?:\s|\s*?>|\s*?(\/)>)(?:.*?(?:(?:(\/)>)|(?:<(\/)\2>)))?)/gm
   const nodeStack = []
   const output = text.replace(rgx, ($0, all, name, isBegin, isCloseFull1, isCloseFull2, isFull1, isFull2) => {
-    const isClosed = isCloseFull1 == '/' || isCloseFull2 == '/' || isFull1 == '/' || isFull2 == '/'
+    const isClosed = isCloseFull1 === '/' || isCloseFull2 === '/' || isFull1 === '/' || isFull2 === '/'
     let prefix = ''
-    if (isBegin == '!') {
+    if (isBegin === '!') {
       //! 开头
       prefix = setPrefix(nodeStack.length)
     } else {
-      if (isBegin != '/') {
+      if (isBegin !== '/') {
         // /开头
         prefix = setPrefix(nodeStack.length)
         if (!isClosed) {
@@ -92,7 +91,7 @@ const formateXml = (xmlStr) => {
   let outputText = output.substring(1)
   // 还原注释内容
   outputText = outputText.replace(/\n/g, '\r').replace(/(\s*)<!--(.+?)-->/g, function($0, prefix, text) {
-    if (prefix.charAt(0) == '\r') prefix = prefix.substring(1)
+    if (prefix.charAt(0) === '\r') prefix = prefix.substring(1)
     // 解码
     text = unescape(text).replace(/\r/g, '\n')
     const ret = '\n' + prefix + '<!--' + text.replace(/^\s*/gm, prefix) + '-->'

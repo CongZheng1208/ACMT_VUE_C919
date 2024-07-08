@@ -20,6 +20,13 @@ import './utils/error-log' // error log
 
 import * as filters from './filters' // global filters
 
+// vuelidate插件
+import Vuelidate from 'vuelidate'
+Vue.use(Vuelidate)
+
+// import tailwind
+import '@/assets/css/tailwind.css'
+
 /**
  * If you don't want to use mock-server
  * you want to use MockJs for mock api

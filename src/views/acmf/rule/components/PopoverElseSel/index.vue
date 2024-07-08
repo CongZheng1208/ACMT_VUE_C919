@@ -9,7 +9,6 @@
 
 <div slot="reference" class="customDropDownClass" @click.stop>
    <div
-    v-model="inputText"
     class="tagspaninsert"
     style="display: inline;"
     contenteditable="true"

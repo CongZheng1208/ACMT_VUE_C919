@@ -404,7 +404,9 @@ export default {
         'parameters/checkParameter',
         this.$store.state.parameters.checkParameter
       )
-      this.$bus.$emit('changeTab', 'icd_rules')
+      this.$router.push({ name: 'icd_rules' })
+
+      // this.$bus.$emit('changeTab', 'icd_rules')
     },
     // 移除数据
     removeInfo() {

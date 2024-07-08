@@ -12,7 +12,6 @@ import chartsRouter from './modules/charts'
 import tableRouter from './modules/table'
 import nestedRouter from './modules/nested'
 
-
 /**
  * Note: sub-menu only appear when route children.length >= 1
  * Detail see: https://panjiachen.github.io/vue-element-admin-site/guide/essentials/router-and-nav.html
@@ -39,9 +38,6 @@ import nestedRouter from './modules/nested'
  * a base page that does not have permission requirements
  * all roles can be accessed
  */
-
-
-
 
 export const constantRoutes = [
   {
@@ -85,6 +81,99 @@ export const constantRoutes = [
         component: () => import('@/views/dashboard/index'),
         name: 'Dashboard',
         meta: { title: 'Dashboard', icon: 'dashboard', affix: true }
+      }
+    ]
+  },
+  {
+    path: '/parametersbus',
+    component: Layout,
+    children: [
+      {
+        path: 'index',
+        component: () => import('@/views/parametersBus/index'),
+        name: 'Bus Parameters',
+        meta: { title: 'Bus Parameters', icon: 'list', noCache: true }
+      }
+    ]
+  },
+  {
+    path: '/derivedparameters',
+    component: Layout,
+    children: [
+      {
+        path: 'index',
+        component: () => import('@/views/derivedparameters/index'),
+        name: 'Derived Parameters',
+        meta: { title: 'Derived Parameters', icon: 'el-icon-edit', noCache: true }
+      }
+    ]
+  },
+  {
+    path: '/acmf',
+    component: Layout,
+    name: 'ACMF',
+    meta: {
+      title: 'ACMF',
+      icon: 'el-icon-document'
+    },
+    children: [
+      {
+        path: 'home',
+        component: () => import('@/views/acmf/home'),
+        name: 'Home',
+        meta: { title: 'Home', noCache: true }
+      },
+      {
+        path: 'rule',
+        component: () => import('@/views/acmf/rule'),
+        name: 'Rule',
+        meta: { title: 'Rule', noCache: true }
+      },
+      {
+        path: 'task',
+        component: () => import('@/views/acmf/task'),
+        name: 'Task',
+        meta: { title: 'Task', noCache: true }
+      },
+      {
+        path: 'editrule',
+        component: () => import('@/views/acmf/rule/EditPage'),
+        name: 'EditRule',
+        hidden: true,
+        meta: { title: 'EditRule', noCache: false, breadcrumb: false }
+      },
+
+      {
+        path: 'editTask',
+        component: () => import('@/views/acmf/task/EditPage'),
+        name: 'EditTask',
+        hidden: true,
+        meta: { title: 'EditTask', noCache: false, breadcrumb: false }
+
+      }
+    ]
+  },
+  {
+    path: '/acars',
+    component: Layout,
+    children: [
+      {
+        path: 'edit',
+        component: () => import('@/views/acars'),
+        name: 'ACARS',
+        meta: { title: 'ACARS Report', icon: 'el-icon-reading', affix: true }
+      }
+    ]
+  },
+  {
+    path: '/acarsformat',
+    component: Layout,
+    children: [
+      {
+        path: 'edit',
+        component: () => import('@/views/acarsFormat'),
+        name: 'ACARS Formats',
+        meta: { title: 'ACARS Formats', icon: 'el-icon-paperclip', affix: true }
       }
     ]
   }
@@ -134,115 +223,54 @@ export const constantRoutes = [
  * the routes that need to be dynamically loaded based on user roles
  */
 export const asyncRoutes = [
-  {
-    path: '/permission',
-    component: Layout,
-    redirect: '/permission/page',
-    alwaysShow: true, // will always show the root menu
-    name: 'Permission',
-    meta: {
-      title: 'Permission',
-      icon: 'lock',
-      roles: ['admin', 'editor'] // you can set roles in root nav
-    },
-    children: [
-      {
-        path: 'page',
-        component: () => import('@/views/permission/page'),
-        name: 'PagePermission',
-        meta: {
-          title: 'Page Permission',
-          roles: ['admin'] // or you can only set roles in sub nav
-        }
-      },
-      {
-        path: 'directive',
-        component: () => import('@/views/permission/directive'),
-        name: 'DirectivePermission',
-        meta: {
-          title: 'Directive Permission'
-          // if do not set roles, means: this page does not require permission
-        }
-      },
-      {
-        path: 'role',
-        component: () => import('@/views/permission/role'),
-        name: 'RolePermission',
-        meta: {
-          title: 'Role Permission',
-          roles: ['admin']
-        }
-      }
-    ]
-  },
-  {
-    path: '/parametersbus',
-    component: Layout,
-    children: [
-      {
-        path: 'index',
-        component: () => import('@/views/parametersBus/index'),
-        name: 'ParametersBus',
-        meta: { title: 'ParametersBus', icon: 'list', noCache: true }
-      }
-    ]
-  },
+  // {
+  //   path: '/permission',
+  //   component: Layout,
+  //   redirect: '/permission/page',
+  //   alwaysShow: true, // will always show the root menu
+  //   name: 'Permission',
+  //   meta: {
+  //     title: 'Permission',
+  //     icon: 'lock',
+  //     roles: ['admin', 'editor'] // you can set roles in root nav
+  //   },
+  //   children: [
+  //     {
+  //       path: 'page',
+  //       component: () => import('@/views/permission/page'),
+  //       name: 'PagePermission',
+  //       meta: {
+  //         title: 'Page Permission',
+  //         roles: ['admin'] // or you can only set roles in sub nav
+  //       }
+  //     },
+  //     {
+  //       path: 'directive',
+  //       component: () => import('@/views/permission/directive'),
+  //       name: 'DirectivePermission',
+  //       meta: {
+  //         title: 'Directive Permission'
+  //         // if do not set roles, means: this page does not require permission
+  //       }
+  //     },
+  //     {
+  //       path: 'role',
+  //       component: () => import('@/views/permission/role'),
+  //       name: 'RolePermission',
+  //       meta: {
+  //         title: 'Role Permission',
+  //         roles: ['admin']
+  //       }
+  //     }
+  //   ]
+  // },
 
-  {
-    path: '/derivedparameters',
-    component: Layout,
-    children: [
-      {
-        path: 'index',
-        component: () => import('@/views/derivedparameters/index'),
-        name: 'DerivedParameters',
-        meta: { title: 'DerivedParameters', icon: 'el-icon-edit', noCache: true }
-      }
-    ]
-  },
-
-  {
-    path: '/acmf',
-    component: Layout,
-    name: 'ACMF',
-    meta: {
-      title: 'ACMF',
-      icon: 'el-icon-document'
-    },
-    children: [
-      {
-        path: 'home',
-        component: () => import('@/views/acmf/home'),
-        name: 'Home',
-        meta: { title: 'Home', noCache: true }
-      },
-      {
-        path: 'rule',
-        component: () => import('@/views/acmf/rule'),
-        name: 'Rule',
-        meta: { title: 'Rule', noCache: true },
-      },
-      {
-        path: 'task',
-        component: () => import('@/views/acmf/task'),
-        name: 'Task',
-        meta: { title: 'Task', noCache: true }
-      },
-      {
-        path: 'editrule',
-        component: () => import('@/views/acmf/rule/EditPage'),
-        name: 'EditRule',
-        hidden:true,
-        meta: { title: 'EditRule', noCache: false, breadcrumb: false},
-      },
-    ]
-  },
 
 
   /** when your routing map is too long, you can split it into small modules **/
   // componentsRouter,
   // chartsRouter,
-  nestedRouter,
+  // nestedRouter,
   // tableRouter,
 
   // {
@@ -455,9 +483,6 @@ export function resetRouter() {
   const newRouter = createRouter()
   router.matcher = newRouter.matcher // reset router
   // router.matcher =  new Router({mode: 'history'}).matcher // reset router
-
 }
-
-
 
 export default router

@@ -1,9 +1,9 @@
 <template>
   <div>
     <!-- Your HTML code here -->
-    <el-form :model="customForm" ref="customForm" label-width="150px" class="demo-dynamic">
+    <el-form ref="customForm" :model="customForm" label-width="150px" class="demo-dynamic">
       <el-form-item prop="selectionNum" label="Procedure ID:">
-        <el-input-number controls-position="right" v-model="customForm.selectionNum" size="mini"></el-input-number>
+        <el-input-number v-model="customForm.selectionNum" controls-position="right" size="mini" />
       </el-form-item>
       <el-form-item label="Arguments:">
         <span>Parameter and Constant can be selected</span>
@@ -13,13 +13,13 @@
         :key="customParameter.key"
         :prop="'customParameters.' + index + '.value'"
         :rules="{
-        required: true, message: 'required', trigger: 'blur'
-      }"
+          required: true, message: 'required', trigger: 'blur'
+        }"
       >
         <el-select
           v-if="customParameter.type === 'select'"
-          style="width: 25vw;"
           v-model="customParameter.value"
+          style="width: 25vw;"
           filterable
           remote
           size="mini"
@@ -31,28 +31,27 @@
             :key="item.value"
             :label="item.label"
             :value="item.value"
-          ></el-option>
+          />
         </el-select>
-
         <el-input
           v-if="customParameter.type === 'input'"
-          style="width: 25vw;"
           v-model="customParameter.value"
+          style="width: 25vw;"
           filterable
           remote
           size="mini"
           reserve-keyword
           placeholder="constant"
-        ></el-input>
+        />
         <div style="margin-left: 10px;display: inline-block;">
-          <el-button size="mini" type="info" plain icon="el-icon-arrow-up" @click="customUp(index)"></el-button>
+          <el-button size="mini" type="info" plain icon="el-icon-arrow-up" @click="customUp(index)" />
           <el-button
             size="mini"
             type="info"
             plain
             icon="el-icon-arrow-down"
             @click="customDown(index)"
-          ></el-button>
+          />
         </div>
       </el-form-item>
       <el-form-item>
@@ -86,86 +85,83 @@
     </el-form>
   </div>
 </template>
-    
-    <script>
+<script>
 export default {
   data() {
     return {
       customForm: {
         customParameters: [],
-        selectionNum: "",
+        selectionNum: ''
       },
-      options: [],
-    };
+      options: []
+    }
   },
   methods: {
     remoteMethod(query) {
-      if (query !== "") {
+      if (query !== '') {
         setTimeout(() => {
           this.options = this.$store.state.parameters.parameterOnlyName.filter(
             (item) => {
-              return item.label.toLowerCase().indexOf(query.toLowerCase()) > -1;
+              return item.label.toLowerCase().indexOf(query.toLowerCase()) > -1
             }
-          );
-        }, 200);
+          )
+        }, 200)
       } else {
-        this.options = [];
+        this.options = []
       }
     },
     submitForm(formName) {
       this.$refs[formName].validate((valid) => {
         if (valid) {
-          alert("submit!");
+          alert('submit!')
         } else {
-          return false;
+          return false
         }
-      });
+      })
     },
     resetForm(formName) {
-      this.$refs[formName].resetFields();
+      this.$refs[formName].resetFields()
     },
     removecustomParameter() {
-      var index = this.customForm.customParameters.length;
+      var index = this.customForm.customParameters.length
       if (index !== 0) {
-        this.customForm.customParameters.pop();
+        this.customForm.customParameters.pop()
       }
     },
     addcustomParameter() {
       this.customForm.customParameters.push({
-        value: "",
-        type: "select",
-        key: Date.now(),
-      });
+        value: '',
+        type: 'select',
+        key: Date.now()
+      })
     },
-
     addConstant() {
       this.customForm.customParameters.push({
-        value: "",
-        type: "input",
-        key: Date.now(),
-      });
+        value: '',
+        type: 'input',
+        key: Date.now()
+      })
     },
-
     customUp(index) {
-      let arr = this.customForm.customParameters;
+      const arr = this.customForm.customParameters
       if (index > 0 && index < arr.length) {
-        let temp = arr[index];
-        this.$set(this.customForm.customParameters, index, arr[index - 1]);
-        this.$set(this.customForm.customParameters, index - 1, temp);
+        const temp = arr[index]
+        this.$set(this.customForm.customParameters, index, arr[index - 1])
+        this.$set(this.customForm.customParameters, index - 1, temp)
       }
     },
     customDown(index) {
-      let arr = this.customForm.customParameters;
+      const arr = this.customForm.customParameters
       if (index >= 0 && index < arr.length - 1) {
-        let temp = arr[index];
-        this.$set(this.customForm.customParameters, index, arr[index + 1]);
-        this.$set(this.customForm.customParameters, index + 1, temp);
+        const temp = arr[index]
+        this.$set(this.customForm.customParameters, index, arr[index + 1])
+        this.$set(this.customForm.customParameters, index + 1, temp)
       }
-    },
-  },
-};
+    }
+  }
+}
 </script>
-    
-    <style>
+
+<style>
 /* Your CSS code here */
 </style>

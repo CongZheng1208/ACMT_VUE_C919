@@ -38,3 +38,12 @@ export function acarsInfoDelete(data) {
     data
   })
 }
+
+// 实现数据库的导入功能
+export function acarsImportInfo(data) {
+  return request({
+    url: '/getAcarsInfo/importInfo.php',
+    method: 'post',
+    data
+  })
+}

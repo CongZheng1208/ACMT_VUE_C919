@@ -1,6 +1,6 @@
 <template>
-  <el-row style="margin-left: 10px;margin-right: 10px;">
-    <el-row style="margin-top: -20px; margin-bottom: 10px;">
+  <el-row style="margin-left: 10px; margin-right: 10px">
+    <el-row style="margin-top: -20px; margin-bottom: 10px">
       <el-col :span="22">
         <!-- <el-button
           type="primary"
@@ -9,7 +9,11 @@
           @click="goExcel"
         >ImportExcel</el-button>-->
 
-        <el-button type="primary" icon="el-icon-folder-opened" @click="goExcel">ImportExcel</el-button>
+        <el-button
+          type="primary"
+          icon="el-icon-folder-opened"
+          @click="goExcel"
+        >ImportExcel</el-button>
         <el-button
           type="success"
           icon="el-icon-edit-outline"
@@ -18,7 +22,13 @@
         <UpLoadExcel :is-show.sync="excelShow" />
       </el-col>
       <el-col :span="2">
-        <el-button type="primary" style="width: 8em;" size="mini" icon="el-icon-collection" @click="sendInfo">RuleEdit</el-button>
+        <el-button
+          type="primary"
+          style="width: 8em"
+          size="mini"
+          icon="el-icon-collection"
+          @click="sendInfo"
+        >RuleEdit</el-button>
       </el-col>
     </el-row>
     <el-row>
@@ -29,7 +39,7 @@
             <el-select
               v-model="postInfo['samplerate']"
               clearable
-              style="width: 8vw;border: none;"
+              style="width: 8vw; border: none"
               placeholder="Select"
             >
               <el-option
@@ -42,7 +52,7 @@
           </el-descriptions-item>
           <el-descriptions-item>
             <template slot="label">Type</template>
-            <el-select v-model="postInfo['type']" clearable style="width: 8vw;">
+            <el-select v-model="postInfo['type']" clearable style="width: 8vw">
               <el-option
                 v-for="item in optionType"
                 :key="item.value"
@@ -53,7 +63,7 @@
           </el-descriptions-item>
           <el-descriptions-item>
             <template slot="label">Size</template>
-            <el-select v-model="postInfo['size']" clearable style="width: 8vw;">
+            <el-select v-model="postInfo['size']" clearable style="width: 8vw">
               <el-option
                 v-for="item in optionSize"
                 :key="item.value"
@@ -64,11 +74,14 @@
           </el-descriptions-item>
           <el-descriptions-item>
             <template slot="label">Name</template>
-            <el-input v-model="postInfo['name']" style="width: 10vw;" />
+            <el-input v-model="postInfo['name']" style="width: 10vw" />
           </el-descriptions-item>
           <el-descriptions-item>
             <template slot="label">GUID</template>
-            <el-input v-model="postInfo['guid']" style="width: 10vw;border: none;" />
+            <el-input
+              v-model="postInfo['guid']"
+              style="width: 10vw; border: none"
+            />
           </el-descriptions-item>
 
           <el-descriptions-item>
@@ -76,18 +89,37 @@
               <i class="el-icon-s-data" />
             </template>
 
-            <div style="margin-left: 1em;margin-right: auto;">
-              <el-button type="primary" style="width: 6em;" size="mini" @click="findInfo">Search</el-button>
+            <div style="margin-left: 1em; margin-right: auto">
+              <el-button
+                type="primary"
+                style="width: 6em"
+                size="mini"
+                @click="findInfo"
+              >Search</el-button>
               <el-popover placement="left" width="400px" trigger="click">
                 <el-table
                   ref="multipleTable"
                   :row-key="getRowKeys"
                   height="calc(100vh - 150px)"
-                  :data="$store.state.parameters.checkParameter.slice((currentPage-1)*pageSize,currentPage*pageSize)"
+                  :data="
+                    $store.state.parameters.checkParameter.slice(
+                      (currentPage - 1) * pageSize,
+                      currentPage * pageSize
+                    )
+                  "
                   @selection-change="handleSelectionChange"
                 >
-                  <el-table-column type="selection" width="55" :reserve-selection="true" />
-                  <el-table-column width="300" prop="Name" label="Name" align="center" />
+                  <el-table-column
+                    type="selection"
+                    width="55"
+                    :reserve-selection="true"
+                  />
+                  <el-table-column
+                    width="300"
+                    prop="Name"
+                    label="Name"
+                    align="center"
+                  />
                   <!-- 实现双击可编辑功能 -->
                   <el-table-column
                     width="300"
@@ -100,7 +132,9 @@
                         <div
                           v-if="!isShow[scope.$index]"
                           @dblclick="editCell(scope.row, scope.$index)"
-                        >{{ scope.row.updatedTimeout }}sec</div>
+                        >
+                          {{ scope.row.updatedTimeout }}sec
+                        </div>
                         <el-input-number
                           v-if="isShow[scope.$index]"
                           v-model="updatedTimeout[scope.$index]"
@@ -126,25 +160,32 @@
                       </div>
                     </template>
                   </el-table-column>
-                  <el-table-column width="400" prop="Guid" label="Guid" align="center">
+                  <el-table-column
+                    width="400"
+                    prop="Guid"
+                    label="Guid"
+                    align="center"
+                  >
                     <template slot="header">
                       <el-row>
                         <el-col :span="3">
-                          <div style="margin-top: 3px;">Guid</div>
+                          <div style="margin-top: 3px">Guid</div>
                         </el-col>
                         <el-col :span="5">
                           <el-button
                             type="primary"
                             size="small"
-                            style="width: 60px;"
-                            @click="selectAll($store.state.parameters.checkParameter)"
+                            style="width: 60px"
+                            @click="
+                              selectAll($store.state.parameters.checkParameter)
+                            "
                           >ALL</el-button>
                         </el-col>
                         <el-col :span="5">
                           <el-button
                             type="primary"
                             size="small"
-                            style="width: 60px;"
+                            style="width: 60px"
                             @click="exportA767XML"
                           >A767</el-button>
                         </el-col>
@@ -153,7 +194,7 @@
                           <el-button
                             type="primary"
                             size="small"
-                            style="width: 60px;"
+                            style="width: 60px"
                             @click="exportRecordParsXML"
                           >record</el-button>
                         </el-col>
@@ -161,7 +202,7 @@
                           <el-button
                             type="danger"
                             size="small"
-                            style="width: 60px;"
+                            style="width: 60px"
                             @click="removeInfo"
                           >Delete</el-button>
                         </el-col>
@@ -181,7 +222,12 @@
                     />
                   </el-col>
                 </el-row>
-                <el-button slot="reference" style="width: 6em;margin-left: 2em;" size="mini" type="primary">Check</el-button>
+                <el-button
+                  slot="reference"
+                  style="width: 6em; margin-left: 2em"
+                  size="mini"
+                  type="primary"
+                >Check</el-button>
               </el-popover>
             </div>
           </el-descriptions-item>
@@ -193,7 +239,6 @@
 
 <script>
 import qs from 'qs'
-import { parse } from 'uuid'
 import { parameterGet } from '@/api/parameterInfo.js'
 import { parameterTo767XML, parameterToFile } from '@/api/toXML.js'
 import { clickExportFile } from '@/xml/exportXML'
@@ -270,15 +315,14 @@ export default {
       this.$store.commit('parameters/checkParHash', hashTable)
     }
   },
-
   mounted() {
     this.initInfo()
+    this.findInfo()
   },
   methods: {
     // 展开上传表格页面
     goExcel() {
       this.excelShow = true
-      console.log(this.excelShow)
     },
 
     // /////////////////////////////////////////可编辑表格功能///////////////////////////////////////////////
@@ -300,7 +344,7 @@ export default {
     },
     // 跳转至参数编辑页面
     derivedParameter() {
-      this.$router.push({ name: 'parameterEdit' })
+      this.$router.push({ name: 'DerivedParameters' })
     },
     // 跳转至计算页面
     sendInfo() {
@@ -308,21 +352,21 @@ export default {
         'parameters/checkParameter',
         this.$store.state.parameters.checkParameter
       )
-      this.$bus.$emit('changeTab', 'icd_rules')
+      this.$router.push({ name: 'Rule' })
+      // this.$bus.$emit('changeTab', 'icd_rules')
     },
     // 移除数据
     removeInfo() {
-      const tmpArr = []
       const tmp = this.$store.state.parameters.checkParameter
       const tmpSelect = JSON.parse(JSON.stringify(this.selectedInfo))
       for (let i = 0; i < tmp.length; i++) {
         let judge = 0
         for (let j = 0; j < tmpSelect.length; j++) {
-          if (tmp[i]['Guid'] == tmpSelect[j]['Guid']) {
+          if (tmp[i]['Guid'] === tmpSelect[j]['Guid']) {
             judge = 1
           }
         }
-        if (judge == 1) {
+        if (judge === 1) {
           tmp.splice(i, 1)
           // 这里要注意splice在循环中的坑,要减一
           i--
@@ -347,7 +391,7 @@ export default {
     },
     // 导出A767XM文件
     exportA767XML() {
-      if (this.selectedInfo == 0) {
+      if (this.selectedInfo === 0) {
         this.$message.error({
           message: '未选择任何参数',
           type: 'danger'
@@ -370,8 +414,6 @@ export default {
       })
       parameterToFile(toBinInfo).then((res) => {
         parameterTo767XML(toBinInfo).then((res) => {
-          console.log(res.data)
-
           clickExportFile(res.data)
         })
       })
@@ -443,11 +485,33 @@ export default {
       // 根据Head选择框是否为""作为指标
       const tmpObj = qs.stringify({ data: this.postInfo })
       parameterGet(tmpObj).then((res) => {
-        console.log(res.data)
+        //  将所有数据转换为哈希表备用
+        const hashMap = new Map()
+        for (const element of res.data) {
+          hashMap.set(element['Guid'], element['Name'])
+        }
+        this.$store.commit('parameters/harshParData', hashMap)
+        this.$store.commit('parameters/totalParameter', res.data)
+        // 点击add时需要记录重组函数
+        const contentInfo = []
+        for (
+          let i = 0;
+          i < this.$store.state.parameters.totalParameter.length;
+          i++
+        ) {
+          const temp = {
+            key: i,
+            value: this.$store.state.parameters.totalParameter[i].Name,
+            Guid: this.$store.state.parameters.totalParameter[i].Guid,
+            info: this.$store.state.parameters.totalParameter[i]
+          }
+          contentInfo.push(temp)
+        }
+        this.$store.commit('parameters/contentInfo', contentInfo)
+
         setTimeout(() => {
           this.$store.commit('parameters/loading', false)
         }, 1000)
-        this.$store.commit('parameters/totalParameter', res.data)
       })
     },
     handleCurrentChange(currentPage) {
@@ -463,11 +527,11 @@ export default {
         rows.forEach((row) => {
           let jugde = 0
           for (let i = 0; i < this.selectedInfo.length; i++) {
-            if (this.selectedInfo[i]['Guid'] == row['Guid']) {
+            if (this.selectedInfo[i]['Guid'] === row['Guid']) {
               jugde = 1
             }
           }
-          if (jugde == 0) {
+          if (jugde === 0) {
             this.$refs.multipleTable.toggleRowSelection(row)
           }
         })
@@ -477,7 +541,6 @@ export default {
       // 注意编辑和保存最好别同时出现，防止数据出现错误
       this.isShow = []
       this.selectedInfo = val
-      console.log(val)
     }
   }
 }

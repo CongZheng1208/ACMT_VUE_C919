@@ -83,7 +83,6 @@ import {
 } from "../../../utils/xmlParse.js";
 
 import X2JS from "x2js";
-
 import { clickExportFile } from "@/xml/exportXML";
 import builder from "xmlbuilder";
 
@@ -135,9 +134,6 @@ export default {
         xmlContent = x2js.xml2js(str);
         console.log("xmlContent", xmlContent);
         xmlContent = this.organizeData(xmlContent);
-        let ruleContent = {};
-        let taskContent = {};
-        let mapContent = {};
       };
     },
 

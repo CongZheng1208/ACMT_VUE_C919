@@ -21,14 +21,14 @@
         <el-header>
           <div style="float: right">
             <el-button
-              style="width: 70px"
+              style="width: 6em"
               type="primary"
               round
               @click="saveCondition()"
               >save</el-button
             >
             <el-button
-              style="width: 70px"
+              style="width: 6em"
               type="primary"
               round
               @click="cancelEdit()"

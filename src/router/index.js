@@ -153,30 +153,62 @@ export const constantRoutes = [
       }
     ]
   },
+
   {
     path: '/acars',
     component: Layout,
+    name: 'ACARS',
+    meta: {
+      title: 'Acars',
+      icon: 'el-icon-reading'
+    },
     children: [
       {
-        path: 'edit',
+        path: 'acarsReport',
         component: () => import('@/views/acars'),
-        name: 'ACARS',
-        meta: { title: 'ACARS Report', icon: 'el-icon-reading', affix: true }
-      }
-    ]
-  },
-  {
-    path: '/acarsformat',
-    component: Layout,
-    children: [
+        name: 'Acars Report',
+        meta: { title: 'Acars Report', noCache: true }
+      },
       {
-        path: 'edit',
+        path: 'acarsFormat',
         component: () => import('@/views/acarsFormat'),
-        name: 'ACARS Formats',
-        meta: { title: 'ACARS Formats', icon: 'el-icon-paperclip', affix: true }
+        name: 'Acars Format',
+        meta: { title: 'Acars Format', noCache: true }
       }
     ]
-  }
+
+
+  },
+
+
+
+
+
+
+  // {
+  //   path: '/acars',
+  //   component: Layout,
+  //   children: [
+  //     {
+  //       path: 'edit',
+  //       component: () => import('@/views/acars'),
+  //       name: 'ACARS',
+  //       meta: { title: 'ACARS Report', icon: 'el-icon-reading', affix: true }
+  //     }
+  //   ]
+  // },
+  // {
+  //   path: '/acarsformat',
+  //   component: Layout,
+  //   children: [
+  //     {
+  //       path: 'edit',
+  //       component: () => import('@/views/acarsFormat'),
+  //       name: 'ACARS Formats',
+  //       meta: { title: 'ACARS Formats', icon: 'el-icon-paperclip', affix: true }
+  //     }
+  //   ]
+  // }
   // {
   //   path: '/documentation',
   //   component: Layout,

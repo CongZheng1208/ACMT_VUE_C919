@@ -8,12 +8,18 @@
         </el-row>
 
         <el-row style="position: absolute; bottom: 0px">
-          <el-button size="mini" type="primary" plain @click="saveOrEdit"
-            >save</el-button
-          >
-          <el-button size="mini" type="primary" plain @click="returnToRules"
-            >cancel</el-button
-          >
+          <el-button
+            size="mini"
+            type="primary"
+            plain
+            @click="saveOrEdit"
+          >save</el-button>
+          <el-button
+            size="mini"
+            type="primary"
+            plain
+            @click="returnToRules"
+          >cancel</el-button>
         </el-row>
       </el-col>
       <el-col :span="21">
@@ -35,152 +41,145 @@
 </template>
 
 <script>
-import RuleHeader from "../components/RuleHeader";
+import RuleHeader from '../components/RuleHeader'
 // 规则触发编辑组件
-import ConditionPage from "../components/ConditionPage";
+import ConditionPage from '../components/ConditionPage'
 // 规则属性命名组件
-import PropertyPage from "../components/PropertyPage";
+import PropertyPage from '../components/PropertyPage'
 // 规则联动task组件
-import TaskPage from "../components/TasksPage";
-import Utils from "@/api/util.js";
-import axios from "axios";
-import { ruleLibrary, ruleToTask } from "../../../../api/ruleInfo";
+import TaskPage from '../components/TasksPage'
+import Utils from '@/api/util.js'
+import axios from 'axios'
 export default {
   components: {
     RuleHeader,
     ConditionPage,
     PropertyPage,
-    TaskPage,
+    TaskPage
   },
   data() {
-    return {};
+    return {}
   },
 
   // 每次路由传参进来都向vuex中保存数据并且触发页面更新
   mounted() {
-    console.time("editPage");
 
-    this.$store.commit("rules/ruleInfoEach", this.$route.query);
-    this.$refs["property"].rulePropertyInitial();
-    this.$refs["condition"].conditionInitial();
-    this.$refs["taskMap"].relateTaskInitial();
-    console.timeEnd("editPage");
   },
   methods: {
     returnToRules() {
       // this.$router.push({name:'icd_rules'})
       // this.$bus.$emit('changeTab', "icd_rules")
-      this.$router.push({ name: "Rule" });
+      this.$router.push({ name: 'Rule' })
     },
     saveRule() {
       // rule前两个页面的保存
-      this.$refs["property"].saveRuleProperty();
-      this.$refs["condition"].saveConditionInfo();
-      if (this.$refs["property"].judgeContinue == 1) {
-        const ruleData = this.$store.state.rules.saveRuleProperty;
-        ruleData["conditions"] = JSON.stringify(
+      this.$refs['property'].saveRuleProperty()
+      this.$refs['condition'].saveConditionInfo()
+      if (this.$refs['property'].judgeContinue == 1) {
+        const ruleData = this.$store.state.rules.saveRuleProperty
+        ruleData['conditions'] = JSON.stringify(
           this.$store.state.rules.saveRuleConditions
-        );
-        ruleData["saveRuleSpan"] = "0";
-        this.$store.commit("rules/ruleChange2", ruleData);
-        ruleData["gettype"] = "save";
-        console.log("ruleData", ruleData);
+        )
+        ruleData['saveRuleSpan'] = '0'
+        this.$store.commit('rules/ruleChange2', ruleData)
+        ruleData['gettype'] = 'save'
+        console.log('ruleData', ruleData)
         ruleLibrary(ruleData)
-          .then(function (res) {})
-          .catch(function (error) {});
+          .then(function(res) {})
+          .catch(function(error) {})
         // rule最后一个页面的保存
-        const relateTask = {};
-        relateTask["gettype"] = "save";
-        const tmp = [];
+        const relateTask = {}
+        relateTask['gettype'] = 'save'
+        const tmp = []
         for (
           let i = 0;
           i < this.$store.state.rules.ruleTaskRelated.length;
           i++
         ) {
-          tmp.push(this.$store.state.rules.ruleTaskRelated[i]["taskName"]);
+          tmp.push(this.$store.state.rules.ruleTaskRelated[i]['taskName'])
         }
-        relateTask["taskname"] = JSON.stringify(tmp);
-        relateTask["rulename"] =
-          this.$store.state.rules.saveRuleProperty["name"];
+        relateTask['taskname'] = JSON.stringify(tmp)
+        relateTask['rulename'] =
+          this.$store.state.rules.saveRuleProperty['name']
         ruleToTask(relateTask)
-          .then(function (res) {
-            console.log(res);
+          .then(function(res) {
+            console.log(res)
           })
-          .catch(function (error) {
-            console.log(error);
-          });
-        this.$bus.$emit("totalRule", "1");
+          .catch(function(error) {
+            console.log(error)
+          })
+        this.$bus.$emit('totalRule', '1')
       } else {
-        this.$alert("缺少必填项或任务名重复", "提示", {
-          confirmButtonText: "确定",
-        });
+        this.$alert('缺少必填项或任务名重复', '提示', {
+          confirmButtonText: '确定'
+        })
       }
     },
     editRule() {
       // /////////rule前两个页面的保存////////////////////////////////
-      this.$refs["property"].saveRuleProperty();
-      this.$refs["condition"].saveConditionInfo();
-      if (this.$refs["property"].judgeContinue == 1) {
-        const ruleData = this.$store.state.rules.saveRuleProperty;
-        ruleData["conditions"] = JSON.stringify(
+      this.$refs['property'].saveRuleProperty()
+      this.$refs['condition'].saveConditionInfo()
+      if (this.$refs['property'].judgeContinue == 1) {
+        const ruleData = this.$store.state.rules.saveRuleProperty
+        ruleData['conditions'] = JSON.stringify(
           this.$store.state.rules.saveRuleConditions
-        );
-        ruleData["saveRuleSpan"] = JSON.stringify(
+        )
+        ruleData['saveRuleSpan'] = JSON.stringify(
           this.$store.state.rules.saveRuleSpan
-        );
-        console.log(ruleData);
-        this.$store.commit("rules/ruleChange2", ruleData);
-        ruleData["gettype"] = "update";
-        ruleData["prename"] = this.$route.query.info["name"];
+        )
+        console.log(ruleData)
+        this.$store.commit('rules/ruleChange2', ruleData)
+        ruleData['gettype'] = 'update'
+        ruleData['prename'] = this.$route.query.info['name']
         ruleLibrary(ruleData)
-          .then(function (res) {
-            console.log(res);
+          .then(function(res) {
+            console.log(res)
           })
-          .catch(function (error) {
-            console.log(error);
-          });
+          .catch(function(error) {
+            console.log(error)
+          })
         // /////////rule最后一个页面的保存////////////////////////////////
-        const relateTask = {};
-        relateTask["gettype"] = "update";
-        relateTask["prename"] = this.$route.query.info["name"];
-        const tmp = [];
+        const relateTask = {}
+        relateTask['gettype'] = 'update'
+        relateTask['prename'] = this.$route.query.info['name']
+        const tmp = []
         for (
           let i = 0;
           i < this.$store.state.rules.ruleTaskRelated.length;
           i++
         ) {
-          tmp.push(this.$store.state.rules.ruleTaskRelated[i]["taskName"]);
+          tmp.push(this.$store.state.rules.ruleTaskRelated[i]['taskName'])
         }
-        relateTask["taskname"] = JSON.stringify(tmp);
-        relateTask["rulename"] =
-          this.$store.state.rules.saveRuleProperty["name"];
+        relateTask['taskname'] = JSON.stringify(tmp)
+        relateTask['rulename'] =
+          this.$store.state.rules.saveRuleProperty['name']
         ruleToTask(relateTask)
-          .then(function (res) {
-            console.log(res);
+          .then(function(res) {
+            console.log(res)
           })
-          .catch(function (error) {
-            console.log(error);
-          });
-        this.$bus.$emit("totalRule", "1");
+          .catch(function(error) {
+            console.log(error)
+          })
+        this.$bus.$emit('totalRule', '1')
       } else {
-        this.$alert("缺少必填项或任务名重复", "提示", {
-          confirmButtonText: "确定",
-        });
+        this.$alert('缺少必填项或任务名重复', '提示', {
+          confirmButtonText: '确定'
+        })
       }
     },
     saveOrEdit() {
       if (this.$store.state.rules.ruleInfoEach.index == -1) {
-        this.saveRule();
+        this.saveRule()
       } else {
-        this.editRule();
+        this.editRule()
       }
     },
 
     toConditions() {
-      this.$router.push({ name: "ruleCondition" });
-    },
-  },
-};
+      this.$router.push({ name: 'ruleCondition' })
+    }
+  }
+}
 </script>
 
 <style scoped>

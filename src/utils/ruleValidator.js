@@ -1,52 +1,52 @@
 // @intro: 对rule页面condition逻辑语句进行判断
 // @author: flylongwang
 
-import store from "../store/index.js";
-import { reformParameter, strParseXml, parseContentInfo } from "./xmlParse.js";
+import store from '../store/index.js'
+import { reformParameter, strParseXml, parseContentInfo } from './xmlParse.js'
 
 /**
  * @description:实现对condition逻辑表达式的校验分析
  * @author:flylongwang
  */
 export const conditionParametersCheck = (value) => {
-  const operator_array = [">=", "<=", "<", ">", "!=", "==", "AND", "XOR", "OR"];
+  const operator_array = ['>=', '<=', '<', '>', '!=', '==', 'AND', 'XOR', 'OR']
 
   // all operator
   // delete all blankspace and bracket
-  let checkString = value.replace(/\s/g, "");
-  checkString = checkString.replaceAll("(", "");
-  checkString = checkString.replaceAll(")", "");
+  let checkString = value.replace(/\s/g, '')
+  checkString = checkString.replaceAll('(', '')
+  checkString = checkString.replaceAll(')', '')
   // traverse the string to replace all operators
   for (const operator of operator_array) {
     if (checkString.indexOf(operator) != -1) {
-      checkString = checkString.replaceAll(operator, "-");
+      checkString = checkString.replaceAll(operator, '-')
     }
   }
   // split the string by '-'
-  const parts = checkString.split("-");
+  const parts = checkString.split('-')
   // tell whether the check is pass or not
-  let finalJudge = true;
+  let finalJudge = true
   // if only one element
   if (parts.length == 1 && value) {
-    return false;
+    return false
   } else {
     for (const part of parts) {
       if (!isParameters(part) && !isNumbers(part)) {
-        finalJudge = false;
+        finalJudge = false
       }
     }
   }
   if (value) {
     for (const part of parts) {
-      if (part == "") {
-        return false;
+      if (part == '') {
+        return false
       }
     }
-    return finalJudge;
+    return finalJudge
   } else {
-    return true;
+    return true
   }
-};
+}
 
 /**
  * @description:实现对memory逻辑表达式的校验分析
@@ -54,56 +54,56 @@ export const conditionParametersCheck = (value) => {
  */
 export const memoryParametersCheck = (value) => {
   // all operator
-  const operator_array = [">=", "<=", "<", ">", "!=", "==", "AND", "XOR", "OR"];
+  const operator_array = ['>=', '<=', '<', '>', '!=', '==', 'AND', 'XOR', 'OR']
   // delete all blankspace and bracket
-  let checkString = value.replace(/\s/g, "");
-  checkString = checkString.replaceAll("(", "");
-  checkString = checkString.replaceAll(")", "");
+  let checkString = value.replace(/\s/g, '')
+  checkString = checkString.replaceAll('(', '')
+  checkString = checkString.replaceAll(')', '')
   // traverse the string to replace all operators
   for (const operator of operator_array) {
     if (checkString.indexOf(operator) != -1) {
-      checkString = checkString.replaceAll(operator, "-");
+      checkString = checkString.replaceAll(operator, '-')
     }
   }
   // split the string by '-'
-  const parts = checkString.split("-");
+  const parts = checkString.split('-')
   // tell whether the check is pass or not
-  let finalJudge = true;
+  let finalJudge = true
   // if only one element
   if (parts.length == 1) {
     if (isParameters(parts[0]) || isNumbers(parts[0])) {
-      finalJudge = true;
+      finalJudge = true
     } else {
-      finalJudge = false;
+      finalJudge = false
     }
   } else {
     for (const part of parts) {
       if (!isParameters(part) && !isNumbers(part)) {
-        finalJudge = false;
+        finalJudge = false
       }
     }
   }
   if (value) {
     for (const part of parts) {
-      if (part == "") {
-        return false;
+      if (part == '') {
+        return false
       }
     }
-    return finalJudge;
+    return finalJudge
   } else {
-    return true;
+    return true
   }
-};
+}
 
 /**
  * @description:judge a string whether it is a parameter or not
  * @author:flylongwang
  */
 function isParameters(value) {
-  const additionalPar = ["MEM", "Timer1", "Timer2", "True", "False"];
-  const formedParameter = store.state.parameters.reformedParameter;
+  const additionalPar = ['MEM', 'Timer1', 'Timer2', 'True', 'False']
+  const formedParameter = store.state.parameters.reformedParameter
 
-  if (store.state.parameters.harshValidatePar1[value.replaceAll(" ", "")]) return true;
+  if (store.state.parameters.harshValidatePar1[value.replaceAll(' ', '')]) return true
 
   // for (const parameter of formedParameter) {
   //   let tmpstr = parameter["function"] + parameter["parameter"];
@@ -115,11 +115,11 @@ function isParameters(value) {
 
   for (const addPar of additionalPar) {
     if (value.indexOf(addPar) != -1) {
-      return true;
+      return true
     }
   }
 
-  return false;
+  return false
 }
 
 /**
@@ -127,11 +127,11 @@ function isParameters(value) {
  * @author:flylongwang
  */
 function isNumbers(value) {
-  const number = Number(value);
+  const number = Number(value)
   if (isNaN(number)) {
-    return false;
+    return false
   } else {
-    return true;
+    return true
   }
 }
 
@@ -142,41 +142,42 @@ function isNumbers(value) {
  */
 export const nearOperatorString = (value) => {
   // 操作符字符串
-  const operator_array = [">=", "<=", "<", ">", "!=", "==", "AND", "XOR", "OR"];
+  const operator_array = ['>=', '<=', '<', '>', '!=', '==', 'AND', 'XOR', 'OR']
   // 字符串预处理，只留下操作符
-  const formedParameter = store.state.parameters.reformedParameter;
-  let checkString = value.replace(/\s/g, "");
-  checkString = "(" + checkString + ")";
+  const formedParameter = store.state.parameters.reformedParameter
+  let checkString = value.replace(/\s/g, '')
+  checkString = '(' + checkString + ')'
 
-  if (store.state.parameters.harshValidatePar[checkString])
+  if (store.state.parameters.harshValidatePar[checkString]) {
     checkString = checkString.replaceAll(
       store.state.parameters.harshValidatePar[checkString],
-      "-"
-    );
+      '-'
+    )
+  }
   // for (const parameter of formedParameter) {
   //   const tmpstr = parameter["function"] + "(" + parameter["parameter"] + ")";
   //   if (checkString.indexOf(tmpstr) != -1) {
   //     checkString = checkString.replaceAll(tmpstr, "-");
   //   }
   // }
-  checkString = checkString.replaceAll("MEM", "-");
-  checkString = checkString.replaceAll("Timer1", "-");
-  checkString = checkString.replaceAll("Timer2", "-");
+  checkString = checkString.replaceAll('MEM', '-')
+  checkString = checkString.replaceAll('Timer1', '-')
+  checkString = checkString.replaceAll('Timer2', '-')
   // 拼接后实现所有的比较逻辑
-  const allNearArray = [];
-  let nearJudge = true;
+  const allNearArray = []
+  let nearJudge = true
   for (let i = 0; i < operator_array.length - 1; i++) {
     for (let j = 0; j < operator_array.length - 1; j++) {
-      allNearArray.push(operator_array[i] + operator_array[j]);
+      allNearArray.push(operator_array[i] + operator_array[j])
     }
   }
   for (const each of allNearArray) {
     if (checkString.indexOf(each) != -1) {
-      nearJudge = false;
+      nearJudge = false
     }
   }
-  return nearJudge;
-};
+  return nearJudge
+}
 
 /** *
  * @description:判断字符串中是否存在两个参数相邻的情况
@@ -184,39 +185,40 @@ export const nearOperatorString = (value) => {
  * @returns:是否相邻的判断标识符
  */
 export const nearParameterString = (value) => {
-  const formedParameter = store.state.parameters.reformedParameter;
-  let checkString = value.replace(/\s/g, "");
-  checkString = "(" + checkString + ")";
+  const formedParameter = store.state.parameters.reformedParameter
+  let checkString = value.replace(/\s/g, '')
+  checkString = '(' + checkString + ')'
   // 拼接后实现所有的比较逻辑
-  let nearJudge = true;
-  if (store.state.parameters.harshValidatePar[checkString])
+  let nearJudge = true
+  if (store.state.parameters.harshValidatePar[checkString]) {
     checkString = checkString.replaceAll(
       store.state.parameters.harshValidatePar[checkString],
-      "-"
-    );
+      '-'
+    )
+  }
   // for (const parameter of formedParameter) {
   //   const tmpstr = parameter["function"] + "(" + parameter["parameter"] + ")";
   //   if (checkString.indexOf(tmpstr) != -1) {
   //     checkString = checkString.replaceAll(tmpstr, "-");
   //   }
   // }
-  checkString = checkString.replaceAll("MEM", "-");
-  checkString = checkString.replaceAll("Timer1", "-");
-  checkString = checkString.replaceAll("Timer2", "-");
-  if (checkString.indexOf("--") != -1) {
-    nearJudge = false;
+  checkString = checkString.replaceAll('MEM', '-')
+  checkString = checkString.replaceAll('Timer1', '-')
+  checkString = checkString.replaceAll('Timer2', '-')
+  if (checkString.indexOf('--') != -1) {
+    nearJudge = false
   }
-  return nearJudge;
-};
+  return nearJudge
+}
 
 // @intro: 对rule中editbox做括号逻辑判断
 export const conditionBracketCheck = (value) => {
-  let checkString = value.replace(/\s/g, "");
+  let checkString = value.replace(/\s/g, '')
 
-  checkString = "(" + checkString + ")";
+  checkString = '(' + checkString + ')'
   // 首先匹配括号
   if (!checkBracket(checkString)) {
-    return false;
+    return false
   } else {
     // checkString = getElementByBracket(checkString)
     // checkString = groupByDepth(checkString)
@@ -231,74 +233,74 @@ export const conditionBracketCheck = (value) => {
     // if (!isIncluded)
     //   return false
     // else
-    return true;
+    return true
   }
-};
+}
 
 // intro:验证字符串中括号是否成对
 function checkBracket(value) {
-  const tmpStr = value;
+  const tmpStr = value
   // 分割每一个字符
-  const strArr = tmpStr.split("");
-  const left = [];
+  const strArr = tmpStr.split('')
+  const left = []
   for (let i = 0; i < strArr.length; i++) {
-    if (strArr[i] == "(") {
-      left.push(strArr[i]);
+    if (strArr[i] == '(') {
+      left.push(strArr[i])
     } else {
-      if (strArr[i] == ")" && left.pop() != "(") {
-        return false;
+      if (strArr[i] == ')' && left.pop() != '(') {
+        return false
       }
     }
   }
   if (left.length != 0) {
-    return false;
+    return false
   } else {
-    return true;
+    return true
   }
 }
 
 // intro:依据字符串中的括号来获取字符串
 function getElementByBracket(str) {
-  const nestedStrings = [];
-  const stack = [];
+  const nestedStrings = []
+  const stack = []
   for (let i = 0; i < str.length; i++) {
-    if (str[i] === "(") {
-      stack.push(i);
-    } else if (str[i] === ")") {
-      if (stack.length === 0) continue;
+    if (str[i] === '(') {
+      stack.push(i)
+    } else if (str[i] === ')') {
+      if (stack.length === 0) continue
 
-      const start = stack.pop();
-      const nestedString = str.slice(start + 1, i);
-      nestedStrings.push(nestedString);
+      const start = stack.pop()
+      const nestedString = str.slice(start + 1, i)
+      nestedStrings.push(nestedString)
     }
   }
-  return nestedStrings;
+  return nestedStrings
 }
 
 // intro:按照字符串中括号的层次来对字符串进行分组
 function groupByDepth(strings) {
-  const resultMap = {};
+  const resultMap = {}
   for (const str of strings) {
-    let depth = 0;
-    let stack = 0;
+    let depth = 0
+    let stack = 0
     for (const char of str) {
-      if (char === "(") {
-        stack++;
+      if (char === '(') {
+        stack++
         if (stack > depth) {
-          depth = stack;
+          depth = stack
         }
-      } else if (char === ")") {
-        stack--;
+      } else if (char === ')') {
+        stack--
       }
     }
     if (!resultMap[depth]) {
-      resultMap[depth] = [];
+      resultMap[depth] = []
     }
-    resultMap[depth].push(str);
+    resultMap[depth].push(str)
   }
-  const result = [];
+  const result = []
   for (let i = 0; i <= Math.max(...Object.keys(resultMap)); i++) {
-    result.push(resultMap[i] || []);
+    result.push(resultMap[i] || [])
   }
-  return result;
+  return result
 }

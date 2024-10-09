@@ -4,7 +4,7 @@ import getters from './getters'
 import parameters from './modules/parameters'
 import rules from './modules/rules'
 import tasks from './modules/tasks'
-
+import parametersNew from './modules/parametersNew'
 
 Vue.use(Vuex)
 
@@ -26,7 +26,8 @@ const store = new Vuex.Store({
   getters,
   parameters,
   rules,
-  tasks
+  tasks,
+  parametersNew
 })
 
 export default store

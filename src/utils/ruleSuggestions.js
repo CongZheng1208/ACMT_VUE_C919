@@ -1,8 +1,6 @@
 // @intro: 对rule页面condition逻辑语句进行分析建议
 // @author: flylongwang
 
-import store from '../store/index.js'
-
 // @intro: 对rule中editbox做逻辑判断
 export function conditionBracketSuggest(value) {
   let checkString = value.replace(/\s/g, '')
@@ -62,19 +60,23 @@ function checkBracket(value) {
   const strArr = tmpStr.split('')
   const left = []
   for (let i = 0; i < strArr.length; i++) {
-    if (strArr[i] == '(' || strArr[i] == '[' || strArr[i] == '{') { left.push(strArr[i]) } else {
-      if (strArr[i] == ')' && left.pop() != '(') {
+    if (strArr[i] === '(' || strArr[i] === '[' || strArr[i] === '{') {
+      left.push(strArr[i])
+    } else {
+      if (strArr[i] === ')' && left.pop() != '(') {
         return false
       }
-      if (strArr[i] == ']' && left.pop() != '[') {
+      if (strArr[i] === ']' && left.pop() != '[') {
         return false
       }
-      if (strArr[i] == '}' && left.pop() != '{') {
+      if (strArr[i] === '}' && left.pop() != '{') {
         return false
       }
     }
   }
-  if (left.length != 0) { return false } else {
+  if (left.length != 0) {
+    return false
+  } else {
     return true
   }
 }

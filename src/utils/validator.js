@@ -1,37 +1,32 @@
-import store from '../store/index.js';
+import store from '../store/index.js'
 
-export function checkBracket(value){
-  let tmpStr = value
-  let strArr = tmpStr.split('')
-  let left = []
-  for(let i=0; i<strArr.length; i++){
-    if(strArr[i] == '(' || strArr[i] == '[' || strArr[i] == '{')
-      left.push(strArr[i])
-    else{
-      if(strArr[i] == ')' && left.pop() != '('){
-       return false
+export function checkBracket(value) {
+  const tmpStr = value
+  const strArr = tmpStr.split('')
+  const left = []
+  for (let i = 0; i < strArr.length; i++) {
+    if (strArr[i] == '(' || strArr[i] == '[' || strArr[i] == '{') { left.push(strArr[i]) } else {
+      if (strArr[i] == ')' && left.pop() != '(') {
+        return false
       }
-      if(strArr[i] == ']' && left.pop() != '['){
-       return false
+      if (strArr[i] == ']' && left.pop() != '[') {
+        return false
       }
-      if(strArr[i] == '}' && left.pop() != '{'){
-       return false
+      if (strArr[i] == '}' && left.pop() != '{') {
+        return false
       }
     }
   }
-  if(left.length!=0)
-    return false
-  else
-  {
+  if (left.length != 0) { return false } else {
     return true
   }
 }
 
 export function checkCompute(value) {
   let tmpStr = value
-  let string = tmpStr.replace(/\s/g, '');
+  const string = tmpStr.replace(/\s/g, '')
   // 错误情况，运算符连续
-  if( /[\+\-\*\/]{2,}/.test(string) ){
+  if (/[\+\-\*\/]{2,}/.test(string)) {
     return false
   }
   // 空括号
@@ -57,36 +52,36 @@ export function checkCompute(value) {
   // }
 
   // 错误情况，(后面是运算符
-  if(/\([\+\-\*\/]/.test(string)){
+  if (/\([\+\-\*\/]/.test(string)) {
     return false
   }
 
   // 错误情况，)前面是运算符
-  if(/[\+\-\*\/]\)/.test(string)){
+  if (/[\+\-\*\/]\)/.test(string)) {
     return false
   }
 
   // 错误情况，(前面不是运算符
-  if(/[^\+\-\*\/]\(/.test(string)){
+  if (/[^\+\-\*\/]\(/.test(string)) {
     return false
   }
 
   // 错误情况，)后面不是运算符
-  if(/\)[^\+\-\*\/]/.test(string)){
+  if (/\)[^\+\-\*\/]/.test(string)) {
     return false
   }
 
   // 错误情况，变量没有来自“待选公式变量”
   tmpStr = string.replace(/[\(\)\+\-\*\=/]{1,}/g, '`')
   var array = tmpStr.split('`')
-  let tmpArr = store.state.parameterOnlyName.map(item => {
-    return item["value"]
+  const tmpArr = store.state.parameterOnlyName.map(item => {
+    return item['value']
   })
-  for(var i = 0, item; i < array.length; i++){
-    item = array[i];
-    if( /[A-Z]/i.test(item) && tmpArr.indexOf(item)==-1){
+  for (var i = 0, item; i < array.length; i++) {
+    item = array[i]
+    if (/[A-Z]/i.test(item) && tmpArr.indexOf(item) == -1) {
       return false
     }
   }
   return true
-};
+}

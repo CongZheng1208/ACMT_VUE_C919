@@ -2,12 +2,6 @@
 // @author: flylongwang
 
 import store from '../store/index.js'
-import { reformParameter, strParseXml, parseContentInfo } from './xmlParse.js'
-
-
-
-
-
 
 /**
  * @description:实现对condition逻辑表达式的校验分析
@@ -22,7 +16,7 @@ export const conditionParametersCheck = (value) => {
   checkString = checkString.replaceAll(')', '')
   // traverse the string to replace all operators
   for (const operator of operator_array) {
-    if (checkString.indexOf(operator) != -1) {
+    if (checkString.indexOf(operator) !== -1) {
       checkString = checkString.replaceAll(operator, '-')
     }
   }
@@ -31,7 +25,7 @@ export const conditionParametersCheck = (value) => {
   // tell whether the check is pass or not
   let finalJudge = true
   // if only one element
-  if (parts.length == 1 && value) {
+  if (parts.length === 1 && value) {
     return false
   } else {
     for (const part of parts) {
@@ -42,10 +36,14 @@ export const conditionParametersCheck = (value) => {
   }
   if (value) {
     for (const part of parts) {
-      if (part == '') { return false }
+      if (part === '') {
+        return false
+      }
     }
     return finalJudge
-  } else { return true }
+  } else {
+    return true
+  }
 }
 
 /**
@@ -61,7 +59,7 @@ export const memoryParametersCheck = (value) => {
   checkString = checkString.replaceAll(')', '')
   // traverse the string to replace all operators
   for (const operator of operator_array) {
-    if (checkString.indexOf(operator) != -1) {
+    if (checkString.indexOf(operator) !== -1) {
       checkString = checkString.replaceAll(operator, '-')
     }
   }
@@ -70,8 +68,12 @@ export const memoryParametersCheck = (value) => {
   // tell whether the check is pass or not
   let finalJudge = true
   // if only one element
-  if (parts.length == 1) {
-    if (isParameters(parts[0]) || isNumbers(parts[0])) { finalJudge = true } else { finalJudge = false }
+  if (parts.length === 1) {
+    if (isParameters(parts[0]) || isNumbers(parts[0])) {
+      finalJudge = true
+    } else {
+      finalJudge = false
+    }
   } else {
     for (const part of parts) {
       if (!isParameters(part) && !isNumbers(part)) {
@@ -81,10 +83,14 @@ export const memoryParametersCheck = (value) => {
   }
   if (value) {
     for (const part of parts) {
-      if (part == '') { return false }
+      if (part === '') {
+        return false
+      }
     }
     return finalJudge
-  } else { return true }
+  } else {
+    return true
+  }
 }
 
 /**
@@ -92,17 +98,19 @@ export const memoryParametersCheck = (value) => {
  * @author:flylongwang
  */
 function isParameters(value) {
-  const additionalPar = ['MEM', 'Timer1', 'Timer2','True','False']
+  const additionalPar = ['MEM', 'Timer1', 'Timer2', 'True', 'False']
   const formedParameter = store.state.parameters.reformedParameter
   for (const parameter of formedParameter) {
-    let tmpstr = parameter['function'] + parameter['parameter']
-    if (value.replaceAll(" ", "") == tmpstr.replaceAll(" ", "")) {
+    const tmpstr = parameter['function'] + parameter['parameter']
+    if (value.replaceAll(' ', '') === tmpstr.replaceAll(' ', '')) {
       return true
     }
   }
 
   for (const addPar of additionalPar) {
-    if (value.indexOf(addPar) != -1) { return true }
+    if (value.indexOf(addPar) !== -1) {
+      return true
+    }
   }
 
   return false
@@ -114,7 +122,11 @@ function isParameters(value) {
  */
 function isNumbers(value) {
   const number = Number(value)
-  if (isNaN(number)) { return false } else { return true }
+  if (isNaN(number)) {
+    return false
+  } else {
+    return true
+  }
 }
 
 // @intro: 对rule中editbox做参数合法性判断
@@ -130,15 +142,15 @@ export const conditionParametersCheck1 = (value) => {
   checkString1 = '(' + checkString1 + ')'
   for (const parameter of formedParameter) {
     const tmpstr = parameter['function'] + '(' + parameter['parameter'] + ')'
-    if (checkString.indexOf(tmpstr) != -1) {
+    if (checkString.indexOf(tmpstr) !== -1) {
       checkString = checkString.replaceAll(tmpstr, '')
     }
-    if (checkString1.indexOf(tmpstr) != -1) {
+    if (checkString1.indexOf(tmpstr) !== -1) {
       checkString1 = checkString1.replaceAll(tmpstr, '1')
     }
   }
   for (const operator of operator_array) {
-    if (checkString.indexOf(operator) != -1) {
+    if (checkString.indexOf(operator) !== -1) {
       checkString = checkString.replaceAll(operator, '')
       isSingle = false
     }
@@ -168,8 +180,14 @@ export const conditionParametersCheck1 = (value) => {
     }
   }
   if (value) {
-    if ((isValid && !isSingle)) { return true } else { return false }
-  } else { return true }
+    if (isValid && !isSingle) {
+      return true
+    } else {
+      return false
+    }
+  } else {
+    return true
+  }
 }
 
 // @intro: 对rule中editbox做参数合法性判断
@@ -183,15 +201,15 @@ export const memoryParametersCheck1 = (value) => {
   checkString1 = '(' + checkString1 + ')'
   for (const parameter of formedParameter) {
     const tmpstr = parameter['function'] + '(' + parameter['parameter'] + ')'
-    if (checkString.indexOf(tmpstr) != -1) {
+    if (checkString.indexOf(tmpstr) !== -1) {
       checkString = checkString.replaceAll(tmpstr, '')
     }
-    if (checkString1.indexOf(tmpstr) != -1) {
+    if (checkString1.indexOf(tmpstr) !== -1) {
       checkString1 = checkString1.replaceAll(tmpstr, '1')
     }
   }
   for (const operator of operator_array) {
-    if (checkString.indexOf(operator) != -1) {
+    if (checkString.indexOf(operator) !== -1) {
       checkString = checkString.replaceAll(operator, '')
     }
     checkString1 = checkString1.replaceAll(operator, '+')
@@ -221,8 +239,14 @@ export const memoryParametersCheck1 = (value) => {
     }
   }
   if (value) {
-    if ((isValid)) { return true } else { return false }
-  } else { return true }
+    if (isValid) {
+      return true
+    } else {
+      return false
+    }
+  } else {
+    return true
+  }
 }
 
 /** *
@@ -239,7 +263,7 @@ export const nearOperatorString = (value) => {
   checkString = '(' + checkString + ')'
   for (const parameter of formedParameter) {
     const tmpstr = parameter['function'] + '(' + parameter['parameter'] + ')'
-    if (checkString.indexOf(tmpstr) != -1) {
+    if (checkString.indexOf(tmpstr) !== -1) {
       checkString = checkString.replaceAll(tmpstr, '-')
     }
   }
@@ -255,7 +279,9 @@ export const nearOperatorString = (value) => {
     }
   }
   for (const each of allNearArray) {
-    if (checkString.indexOf(each) != -1) { nearJudge = false }
+    if (checkString.indexOf(each) !== -1) {
+      nearJudge = false
+    }
   }
   return nearJudge
 }
@@ -273,14 +299,16 @@ export const nearParameterString = (value) => {
   let nearJudge = true
   for (const parameter of formedParameter) {
     const tmpstr = parameter['function'] + '(' + parameter['parameter'] + ')'
-    if (checkString.indexOf(tmpstr) != -1) {
+    if (checkString.indexOf(tmpstr) !== -1) {
       checkString = checkString.replaceAll(tmpstr, '-')
     }
   }
   checkString = checkString.replaceAll('MEM', '-')
   checkString = checkString.replaceAll('Timer1', '-')
   checkString = checkString.replaceAll('Timer2', '-')
-  if (checkString.indexOf('--') != -1) { nearJudge = false }
+  if (checkString.indexOf('--') !== -1) {
+    nearJudge = false
+  }
   return nearJudge
 }
 
@@ -290,7 +318,9 @@ export const conditionBracketCheck = (value) => {
 
   checkString = '(' + checkString + ')'
   // 首先匹配括号
-  if (!checkBracket(checkString)) { return false } else {
+  if (!checkBracket(checkString)) {
+    return false
+  } else {
     // checkString = getElementByBracket(checkString)
     // checkString = groupByDepth(checkString)
 
@@ -315,13 +345,17 @@ function checkBracket(value) {
   const strArr = tmpStr.split('')
   const left = []
   for (let i = 0; i < strArr.length; i++) {
-    if (strArr[i] == '(') { left.push(strArr[i]) } else {
-      if (strArr[i] == ')' && left.pop() != '(') {
+    if (strArr[i] === '(') {
+      left.push(strArr[i])
+    } else {
+      if (strArr[i] === ')' && left.pop() !== '(') {
         return false
       }
     }
   }
-  if (left.length != 0) { return false } else {
+  if (left.length !== 0) {
+    return false
+  } else {
     return true
   }
 }

@@ -18,6 +18,8 @@ Vue.use(Router)
 /* Layout */
 import Layout from '@/layout'
 
+/* Router Modules */
+
 /**
  * Note: sub-menu only appear when route children.length >= 1
  * Detail see: https://panjiachen.github.io/vue-element-admin-site/guide/essentials/router-and-nav.html
@@ -91,7 +93,19 @@ export const constantRoutes = [
     ]
   },
   {
-    path: '/profile',
+    path: '/parametersbus',
+    component: Layout,
+    children: [
+      {
+        path: 'index',
+        component: () => import('@/views/parametersBusNew/index'),
+        name: 'Bus Parameters',
+        meta: { title: 'Bus Parameters', icon: 'list', noCache: true }
+      }
+    ]
+  },
+  {
+    path: '/derivedparameters',
     component: Layout,
     redirect: '/profile/index',
     hidden: true,

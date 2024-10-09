@@ -15,7 +15,10 @@
     </el-row>
     <el-row>
       <el-table :data="totalRule">
-        <el-table-column label="Name" prop="name" />
+        <el-table-column
+          label="Name"
+          prop="name"
+        />
         <!--        <el-table-column
           label="Priority"
           prop="priority"
@@ -24,7 +27,11 @@
         <el-table-column align="right">
           <template slot="header">
             <el-row>
-              <el-input size="mini" style="width: 400px" placeholder="Name" />
+              <el-input
+                size="mini"
+                style="width: 400px"
+                placeholder="Name"
+              />
             </el-row>
           </template>
           <template slot-scope="scope">
@@ -45,7 +52,6 @@
     </el-row>
   </div>
 </template>
-
 <script>
 // import qs from "qs";
 // import axios from "axios";
@@ -59,6 +65,7 @@ import {
   strParseXml
 } from '../../../utils/xmlParse.js'
 import builder from 'xmlbuilder'
+import { ruleGet } from '@/api/ruleInfo.js'
 
 export default {
   data() {
@@ -80,12 +87,16 @@ export default {
     //   ])
   },
   mounted() {
+    console.log('hhahaa')
+    ruleGet({}).then((res) => {
+      console.log(res)
+    })
     console.time('ruleIndex')
     this.ruleLibraryInit()
     this.taskLibraryInit()
     this.$bus.$on('totalRule', (data) => {
       this.$router.push({ name: 'Rule' })
-      Promise.all([this.ruleLibraryInit()]).then(() => {})
+      Promise.all([this.ruleLibraryInit()]).then(() => { })
     })
     console.timeEnd('ruleIndex')
   },
@@ -603,9 +614,9 @@ export default {
         '>': 'GREATERTHAN',
         '!=': 'NOTEQUALTO',
         '==': 'EQUALTO',
-        'AND': 'AND',
-        'XOR': 'XOR',
-        'OR': 'OR'
+        AND: 'AND',
+        XOR: 'XOR',
+        OR: 'OR'
       }
 
       // 针对对象的左分支处理
@@ -917,8 +928,8 @@ export default {
     deleteRule(index, row) {
       this.totalRule.splice(index, 1)
       this.$store.commit('rules/ruleChange1', this.totalRule)
-      ruleLibrary({ gettype: 'delete', name: row.name }).then((res) => {})
-      ruleToTask({ gettype: 'delete', name: row.name }).then((res) => {})
+      ruleLibrary({ gettype: 'delete', name: row.name }).then((res) => { })
+      ruleToTask({ gettype: 'delete', name: row.name }).then((res) => { })
     },
     ruleLibraryInit() {
       return new Promise((resolve, reject) => {

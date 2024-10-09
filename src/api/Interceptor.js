@@ -2,14 +2,15 @@
 // author:flylongwang
 // introduce:API封装前置
 
-import axios from 'axios'// 原生的axios
+import axios from 'axios' // 原生的axios
 // 用来拦截用的
 // axios.defaults.headers.post["Content-Type"] = "application/json;charset=utf-8";
 // 创建一个单例
 const http = axios.create({
-  baseURL: 'http://localhost/fidab/app/development/OGBT/customer/php',
+  // baseURL: "http://localhost:8000/acmt/php/",
+  baseURL: 'http://127.0.0.1:8000/',
   // baseURL:'./php',
-  timeout: 5000// 响应时间
+  timeout: 5000 // 响应时间
 })
 // 拦截器  -请求拦截
 // http.interceptors.request.use(config=>{

@@ -2,14 +2,49 @@
 // author:flylongwang
 // introduce:参数获取等相关功能API封装
 
-import request from '@/api/Interceptor.js'// 导入已经写好的拦截器
+// import request from "@/api/Interceptor.js"; // 导入已经写好的拦截器
+import request from '@/utils/request'
+
+export const apiPrefix = 'http://127.0.0.1:8000/api/system/parameter/'
 
 // 封装所有的API接口
-export function parameterGet(data) {
+export function getParameter(query) {
+  // 从 query 对象中过滤出非空的属性
+  const queryParams = Object.entries(query)
+    .filter(([key, value]) => value !== null && value !== '')
+    .map(([key, value]) => `${key}=${encodeURIComponent(value)}`)
+    .join('&')
+
+  // 构建最终的 URL
+  const url = apiPrefix + (queryParams ? `?${queryParams}` : '')
+
   return request({
-    url: '/getInfo/getInfo.php',
-    method: 'post',
-    data
+    url,
+    method: 'get',
+    query
   })
 }
 
+export function addParameter(obj) {
+  return request({
+    url: apiPrefix,
+    method: 'post',
+    data: obj
+  })
+}
+
+export function updateParameter(obj) {
+  return request({
+    url: apiPrefix + obj.id + '/',
+    method: 'put',
+    data: obj
+  })
+}
+
+export function deleteParameter(id) {
+  return request({
+    url: apiPrefix + id + '/',
+    method: 'delete',
+    data: { id }
+  })
+}

@@ -1,4 +1,10 @@
-import { login, logout, getInfo } from '@/api/user'
+import {
+  login,
+  logout,
+  GetInfo,
+  updateUserInfo,
+  updatePassword
+} from '@/api/user'
 import { getToken, setToken, removeToken } from '@/utils/auth'
 import router, { resetRouter } from '@/router'
 
@@ -7,7 +13,21 @@ const state = {
   name: '',
   avatar: '',
   introduction: '',
-  roles: []
+  roles: [],
+  username: '',
+  email: '',
+  mobile: '',
+  gender: '',
+  dept_info: {
+    dept_id: 0,
+    dept_name: ''
+  },
+  role_info: [
+    {
+      id: 0,
+      name: ''
+    }
+  ]
 }
 
 const mutations = {
@@ -31,70 +51,102 @@ const mutations = {
 const actions = {
   // user login
   login({ commit }, userInfo) {
-    const { username, password } = userInfo
     return new Promise((resolve, reject) => {
-      login({ username: username.trim(), password: password }).then(response => {
-        const { data } = response
-        commit('SET_TOKEN', data.token)
-        setToken(data.token)
-        resolve()
-      }).catch(error => {
-        reject(error)
-      })
+      login(userInfo)
+        .then((response) => {
+          commit('SET_TOKEN', response.data.access)
+          setToken(response.data.access)
+          resolve()
+        })
+        .catch((error) => {
+          console.log('response', error)
+          reject(error)
+        })
+    })
+  },
+
+  // get user info
+  updateUserInfo({ state }, userInfo) {
+    return new Promise((resolve, reject) => {
+      updateUserInfo(userInfo)
+        .then((response) => {
+          console.log('response', response.data)
+          resolve(response.data)
+        })
+        .catch((error) => {
+          reject(error)
+        })
+    })
+  },
+
+  // get user info
+  updatePassword({ state }, userPasswordInfo) {
+    return new Promise((resolve, reject) => {
+      console.log('userPasswordInfo', userPasswordInfo)
+      updatePassword(userPasswordInfo)
+        .then((response) => {
+          console.log('response', response.data)
+          resolve(response.data)
+        })
+        .catch((error) => {
+          reject(error)
+        })
     })
   },
 
   // get user info
   getInfo({ commit, state }) {
     return new Promise((resolve, reject) => {
-      getInfo(state.token).then(response => {
-        const { data } = response
+      GetInfo(state.token)
+        .then((response) => {
+          console.log('response', response.data)
 
-        if (!data) {
-          reject('Verification failed, please Login again.')
-        }
+          if (!response.data) {
+            reject('Verification failed, please Login again.')
+          }
 
-        const { roles, name, avatar, introduction } = data
+          // roles must be a non-empty array
+          // if (!response.data.role_info || response.data.role_info.length <= 0) {
+          //   reject("getInfo: roles must be a non-null array!");
+          // }
 
-        // roles must be a non-empty array
-        if (!roles || roles.length <= 0) {
-          reject('getInfo: roles must be a non-null array!')
-        }
-
-        commit('SET_ROLES', roles)
-        commit('SET_NAME', name)
-        commit('SET_AVATAR', avatar)
-        commit('SET_INTRODUCTION', introduction)
-        resolve(data)
-      }).catch(error => {
-        reject(error)
-      })
+          // commit("SET_ROLES", response.data.role_info);
+          commit('SET_NAME', response.data.username)
+          // commit("SET_AVATAR", response.data.avatar);
+          // commit("SET_INTRODUCTION", response.data.introduction);
+          resolve(response.data)
+        })
+        .catch((error) => {
+          reject(error)
+        })
     })
   },
 
   // user logout
   logout({ commit, state, dispatch }) {
     return new Promise((resolve, reject) => {
-      logout(state.token).then(() => {
-        commit('SET_TOKEN', '')
-        commit('SET_ROLES', [])
-        removeToken()
-        resetRouter()
+      logout(state.token)
+        .then(() => {
+          commit('SET_TOKEN', '')
+          commit('SET_ROLES', [])
+          removeToken()
+          resetRouter()
 
-        // reset visited views and cached views
-        // to fixed https://github.com/PanJiaChen/vue-element-admin/issues/2485
-        dispatch('tagsView/delAllViews', null, { root: true })
+          // reset visited views and cached views
+          // to fixed https://github.com/PanJiaChen/vue-element-admin/issues/2485
+          dispatch('tagsView/delAllViews', null, { root: true })
 
-        resolve()
-      }).catch(error => {
-        reject(error)
-      })
+          resolve()
+        })
+        .catch((error) => {
+          reject(error)
+        })
     })
   },
 
   // remove token
   resetToken({ commit }) {
-    return new Promise(resolve => {
+    return new Promise((resolve) => {
       commit('SET_TOKEN', '')
       commit('SET_ROLES', [])
       removeToken()
@@ -114,7 +166,9 @@ const actions = {
     resetRouter()
 
     // generate accessible routes map based on roles
-    const accessRoutes = await dispatch('permission/generateRoutes', roles, { root: true })
+    const accessRoutes = await dispatch('permission/generateRoutes', roles, {
+      root: true
+    })
     // dynamically add accessible routes
     router.addRoutes(accessRoutes)
 

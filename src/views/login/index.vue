@@ -1,93 +1,118 @@
 <template>
   <div class="login-container">
-    <el-form ref="loginForm" :model="loginForm" :rules="loginRules" class="login-form" autocomplete="on" label-position="left">
-
-      <div class="title-container">
-        <h3 class="title">Login Form</h3>
-      </div>
-
-      <el-form-item prop="username">
-        <span class="svg-container">
-          <svg-icon icon-class="user" />
-        </span>
-        <el-input
-          ref="username"
-          v-model="loginForm.username"
-          placeholder="Username"
-          name="username"
-          type="text"
-          tabindex="1"
-          autocomplete="on"
-        />
-      </el-form-item>
-
-      <el-tooltip v-model="capsTooltip" content="Caps lock is On" placement="right" manual>
-        <el-form-item prop="password">
+    <el-card class="login-form">
+      <el-form
+        ref="loginForm"
+        :model="loginForm"
+        :rules="loginRules"
+        autocomplete="on"
+        label-position="left"
+      >
+        <div class="title-container">
+          <h3 class="title">WELCOME TO ACMT! </h3>
+        </div>
+        <el-form-item prop="username">
           <span class="svg-container">
-            <svg-icon icon-class="password" />
+            <svg-icon icon-class="user" />
           </span>
           <el-input
-            :key="passwordType"
-            ref="password"
-            v-model="loginForm.password"
-            :type="passwordType"
-            placeholder="Password"
-            name="password"
-            tabindex="2"
+            ref="username"
+            v-model="loginForm.username"
+            placeholder="Username"
+            name="username"
+            type="text"
+            clearable
+            tabindex="1"
             autocomplete="on"
-            @keyup.native="checkCapslock"
-            @blur="capsTooltip = false"
-            @keyup.enter.native="handleLogin"
           />
-          <span class="show-pwd" @click="showPwd">
-            <svg-icon :icon-class="passwordType === 'password' ? 'eye' : 'eye-open'" />
-          </span>
         </el-form-item>
-      </el-tooltip>
-
-      <el-button :loading="loading" type="primary" style="width:100%;margin-bottom:30px;" @click.native.prevent="handleLogin">Login</el-button>
-
-      <div style="position:relative">
-        <div class="tips">
-          <span>Username : admin</span>
-          <span>Password : any</span>
-        </div>
-        <div class="tips">
-          <span style="margin-right:18px;">Username : editor</span>
-          <span>Password : any</span>
-        </div>
-
-        <el-button class="thirdparty-button" type="primary" @click="showDialog=true">
-          Or connect with
-        </el-button>
-      </div>
-    </el-form>
-
-    <el-dialog title="Or connect with" :visible.sync="showDialog">
-      Can not be simulated on local, so please combine you own business simulation! ! !
-      <br>
-      <br>
-      <br>
-      <social-sign />
-    </el-dialog>
+        <el-tooltip
+          v-model="capsTooltip"
+          content="Caps lock is On"
+          placement="right"
+          manual
+        >
+          <el-form-item prop="password">
+            <span class="svg-container">
+              <svg-icon icon-class="password" />
+            </span>
+            <el-input
+              :key="passwordType"
+              ref="password"
+              v-model="loginForm.password"
+              :type="passwordType"
+              placeholder="Password"
+              name="password"
+              tabindex="2"
+              clearable
+              autocomplete="on"
+              @keyup.native="checkCapslock"
+              @blur="capsTooltip = false"
+            />
+            <span
+              class="show-pwd"
+              @click="showPwd"
+            >
+              <svg-icon :icon-class="passwordType === 'password' ? 'eye' : 'eye-open'" />
+            </span>
+          </el-form-item>
+        </el-tooltip>
+        <el-form-item prop="captcha">
+          <el-col :span="17">
+            <span class="svg-container">
+              <svg-icon icon-class="password" />
+            </span>
+            <el-input
+              v-model="loginForm.captcha"
+              type="text"
+              maxlength="4"
+              placeholder="请输入验证码"
+              clearable
+              autocomplete="off"
+            >
+              <template #prefix>
+                <el-icon class="el-input__icon"><ele-Position /></el-icon>
+              </template>
+            </el-input>
+          </el-col>
+          <el-col :span="7">
+            <el-button class="login-content-captcha">
+              <el-image
+                :src="loginForm.captchaImgBase"
+                @click="refreshCaptcha"
+              />
+            </el-button>
+          </el-col>
+        </el-form-item>
+        <el-button
+          :loading="loading"
+          class="login-content-submit"
+          @click.native.prevent="handleLogin"
+        >Login</el-button>
+      </el-form>
+    </el-card>
+    <div class="login-authorization z-10">
+      <p>Copyright © COMAC 版权所有</p>
+    </div>
   </div>
 </template>
-
 <script>
-import { validUsername } from '@/utils/validate'
-import SocialSign from './components/SocialSignin'
+import { getSystemMenu } from '@/api/login'
+// import { validUsername } from '@/utils/validate'
+import { generateRoutesFromBackendData, insertChildrenToParent } from '@/utils/route'
+import { resetRouter } from '@/router/index'
 
 export default {
   name: 'Login',
-  components: { SocialSign },
+
   data() {
-    const validateUsername = (rule, value, callback) => {
-      if (!validUsername(value)) {
-        callback(new Error('Please enter the correct user name'))
-      } else {
-        callback()
-      }
-    }
+    // const validateUsername = (rule, value, callback) => {
+    //   if (!validUsername(value)) {
+    //     callback(new Error('Please enter the correct user name'))
+    //   } else {
+    //     callback()
+    //   }
+    // }
     const validatePassword = (rule, value, callback) => {
       if (value.length < 6) {
         callback(new Error('The password can not be less than 6 digits'))
@@ -97,17 +122,21 @@ export default {
     }
     return {
       loginForm: {
-        username: 'admin',
-        password: '111111'
+        username: '',
+        password: '',
+        captcha: '',
+        captchaKey: '',
+        captchaImgBase: ''
       },
       loginRules: {
-        username: [{ required: true, trigger: 'blur', validator: validateUsername }],
+        // username: [{ required: true, trigger: 'blur', validator: validateUsername }],
+        username: [{ required: true, trigger: 'blur' }],
         password: [{ required: true, trigger: 'blur', validator: validatePassword }]
       },
       passwordType: 'password',
       capsTooltip: false,
       loading: false,
-      showDialog: false,
+      // showDialog: false,
       redirect: undefined,
       otherQuery: {}
     }
@@ -125,9 +154,10 @@ export default {
     }
   },
   created() {
-    // window.addEventListener('storage', this.afterQRScan)
   },
   mounted() {
+    this.getCaptcha()
+
     if (this.loginForm.username === '') {
       this.$refs.username.focus()
     } else if (this.loginForm.password === '') {
@@ -141,6 +171,19 @@ export default {
     checkCapslock(e) {
       const { key } = e
       this.capsTooltip = key && key.length === 1 && (key >= 'A' && key <= 'Z')
+    },
+    getCaptcha() {
+      this.$axios.get('/api/captcha/').then((response) => {
+        this.loginForm.captchaImgBase = response.data.data.image_base
+        this.loginForm.captchaKey = response.data.data.key
+      })
+    },
+    refreshCaptcha() {
+      this.loginForm.captcha = ''
+      this.$axios.get('/api/captcha/').then((response) => {
+        this.loginForm.captchaImgBase = response.data.data.image_base
+        this.loginForm.captchaKey = response.data.data.key
+      })
     },
     showPwd() {
       if (this.passwordType === 'password') {
@@ -158,18 +201,42 @@ export default {
           this.loading = true
           this.$store.dispatch('user/login', this.loginForm)
             .then(() => {
+              this.initBackEndControlRoutes()
+
               this.$router.push({ path: this.redirect || '/', query: this.otherQuery })
+              this.$message({
+                type: 'success',
+                message: 'Login successful!'
+              })
               this.loading = false
-            })
-            .catch(() => {
+            }).catch(() => {
+              this.refreshCaptcha()
               this.loading = false
             })
         } else {
-          console.log('error submit!!')
+          this.refreshCaptcha()
+          this.loading = false
           return false
         }
-      })
+      }
+      )
     },
+
+    /**
+     * 本函数用于接收后端传来的本账号对应的路由信息，生成新路由表并在路由模块中加载
+     */
+    async initBackEndControlRoutes() {
+      const res = await getSystemMenu()
+      const routerConfig = generateRoutesFromBackendData(res.data)
+      const backendRoutes = insertChildrenToParent(routerConfig)
+
+      // 设置全局state.routes，供路由重置函数调用
+      this.$store.commit('permission/SET_ROUTES', backendRoutes)
+
+      // 路由重置
+      resetRouter(backendRoutes)
+    },
+
     getOtherQuery(query) {
       return Object.keys(query).reduce((acc, cur) => {
         if (cur !== 'redirect') {
@@ -178,35 +245,14 @@ export default {
         return acc
       }, {})
     }
-    // afterQRScan() {
-    //   if (e.key === 'x-admin-oauth-code') {
-    //     const code = getQueryObject(e.newValue)
-    //     const codeMap = {
-    //       wechat: 'code',
-    //       tencent: 'code'
-    //     }
-    //     const type = codeMap[this.auth_type]
-    //     const codeName = code[type]
-    //     if (codeName) {
-    //       this.$store.dispatch('LoginByThirdparty', codeName).then(() => {
-    //         this.$router.push({ path: this.redirect || '/' })
-    //       })
-    //     } else {
-    //       alert('第三方登录失败')
-    //     }
-    //   }
-    // }
   }
 }
 </script>
-
 <style lang="scss">
-/* 修复input 背景不协调 和光标变色 */
-/* Detail see https://github.com/PanJiaChen/vue-element-admin/pull/927 */
-
-$bg:#283443;
-$light_gray:#fff;
-$cursor: #fff;
+$bg: #7897a3;
+$dark_gray: #154159;
+$light_gray: #363c43;
+$cursor: #707070;
 
 @supports (-webkit-mask: none) and (not (cater-color: $cursor)) {
   .login-container .el-input input {
@@ -219,7 +265,7 @@ $cursor: #fff;
   .el-input {
     display: inline-block;
     height: 47px;
-    width: 85%;
+    width: 80%;
 
     input {
       background: transparent;
@@ -232,25 +278,18 @@ $cursor: #fff;
       caret-color: $cursor;
 
       &:-webkit-autofill {
-        box-shadow: 0 0 0px 1000px $bg inset !important;
+        box-shadow: 0 0 0px 1000px rgba(114, 114, 114, 0.1) inset !important;
         -webkit-text-fill-color: $cursor !important;
       }
     }
   }
 
   .el-form-item {
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    background: rgba(0, 0, 0, 0.1);
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    background: rgba(72, 72, 72, 0.1);
     border-radius: 5px;
-    color: #454545;
   }
 }
-</style>
-
-<style lang="scss" scoped>
-$bg:#2d3a4b;
-$dark_gray:#889aa4;
-$light_gray:#eee;
 
 .login-container {
   min-height: 100%;
@@ -259,12 +298,54 @@ $light_gray:#eee;
   overflow: hidden;
 
   .login-form {
-    position: relative;
-    width: 520px;
+    width: 600px;
+    height: 550px;
     max-width: 100%;
-    padding: 160px 35px 0;
-    margin: 0 auto;
+    padding: 50px 55px;
+    margin: 15vh auto;
     overflow: hidden;
+    border-radius: 10px;
+    /* 添加圆角 */
+    box-shadow: 0 0 30px rgba(0, 0, 0, 0.2);
+    /* 增加阴影 */
+    background-color: #e9e9e9;
+    /* 变更背景颜色 */
+  }
+
+  .login-content-captcha {
+    width: 90%;
+    height: 3vh;
+    padding: 0;
+    margin-top: 1vh;
+  }
+
+  .login-authorization {
+    position: fixed;
+    bottom: 30px;
+    left: 0;
+    right: 0;
+    text-align: center;
+
+    p {
+      font-size: 14px;
+      color: rgba(0, 0, 0, 0.5);
+    }
+
+    a {
+      color: var(--el-color-primary);
+      margin: 0 5px;
+    }
+  }
+
+  .login-content-submit {
+    width: 100%;
+    margin-bottom: 30px;
+    height: 60px;
+    background-color: #51899b;
+    color: aliceblue;
+    box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(178, 178, 178, 0.1);
+    border-radius: 5px;
   }
 
   .tips {
@@ -291,7 +372,7 @@ $light_gray:#eee;
     position: relative;
 
     .title {
-      font-size: 26px;
+      font-size: 30px;
       color: $light_gray;
       margin: 0px auto 40px auto;
       text-align: center;

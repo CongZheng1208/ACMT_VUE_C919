@@ -1,0 +1,574 @@
+<template>
+  <el-row style="margin-left: 10px; margin-right: 10px">
+    <el-row style="margin-top: -20px; margin-bottom: 10px">
+      <el-col :span="22">
+        <!-- <el-button
+          type="primary"
+          style="margin-left: 10px; width: 8em;"
+          size="small"
+          @click="goExcel"
+        >ImportExcel</el-button>-->
+        <el-button type="primary"
+                   icon="el-icon-folder-opened"
+                   @click="goExcel">ImportExcel</el-button>
+        <el-button type="success"
+                   icon="el-icon-edit-outline"
+                   @click="derivedParameter">DerivedParameter</el-button>
+        <UpLoadExcel :is-show.sync="excelShow" />
+      </el-col>
+      <el-col :span="2">
+        <el-button type="primary"
+                   style="width: 8em"
+                   size="mini"
+                   icon="el-icon-collection"
+                   @click="sendInfo">RuleEdit</el-button>
+      </el-col>
+    </el-row>
+    <el-row>
+      <el-col>
+        <el-descriptions :column="6"
+                         size="mini"
+                         border>
+          <el-descriptions-item :content-style="{}">
+            <template slot="label">Frequency</template>
+            <el-select v-model="postInfo['samplerate']"
+                       clearable
+                       style="width: 8vw; border: none"
+                       placeholder="Select">
+              <el-option v-for="item in optionSample"
+                         :key="item.value"
+                         :label="item.label"
+                         :value="item.value" />
+            </el-select>
+          </el-descriptions-item>
+          <el-descriptions-item>
+            <template slot="label">Type</template>
+            <el-select v-model="postInfo['type']"
+                       clearable
+                       style="width: 8vw">
+              <el-option v-for="item in optionType"
+                         :key="item.value"
+                         :label="item.label"
+                         :value="item.value" />
+            </el-select>
+          </el-descriptions-item>
+          <el-descriptions-item>
+            <template slot="label">Size</template>
+            <el-select v-model="postInfo['size']"
+                       clearable
+                       style="width: 8vw">
+              <el-option v-for="item in optionSize"
+                         :key="item.value"
+                         :label="item.label"
+                         :value="item.value" />
+            </el-select>
+          </el-descriptions-item>
+          <el-descriptions-item>
+            <template slot="label">Name</template>
+            <el-input v-model="postInfo['name']"
+                      style="width: 10vw" />
+          </el-descriptions-item>
+          <el-descriptions-item>
+            <template slot="label">GUID</template>
+            <el-input v-model="postInfo['guid']"
+                      style="width: 10vw; border: none" />
+          </el-descriptions-item>
+          <el-descriptions-item>
+            <template slot="label">
+              <i class="el-icon-s-data" />
+            </template>
+            <div style="margin-left: 1em; margin-right: auto">
+              <el-button type="primary"
+                         style="width: 6em"
+                         size="mini"
+                         @click="findInfo">Search</el-button>
+              <el-popover placement="left"
+                          width="400px"
+                          trigger="click">
+                <el-table ref="multipleTable"
+                          :row-key="getRowKeys"
+                          height="calc(100vh - 150px)"
+                          :data="$store.state.parameters.checkParameter.slice(
+                            (currentPage - 1) * pageSize,
+                            currentPage * pageSize
+                          )
+                            "
+                          @selection-change="handleSelectionChange">
+                  <el-table-column type="selection"
+                                   width="55"
+                                   :reserve-selection="true" />
+                  <el-table-column width="300"
+                                   prop="Name"
+                                   label="Name"
+                                   align="center" />
+                  <!-- 实现双击可编辑功能 -->
+                  <el-table-column width="300"
+                                   prop="updatedTimeout"
+                                   label="Updated Timeout"
+                                   align="center">
+                    <template slot-scope="scope">
+                      <div>
+                        <div v-if="!isShow[scope.$index]"
+                             @dblclick="editCell(scope.row, scope.$index)"> {{ scope.row.updatedTimeout }}sec </div>
+                        <el-input-number v-if="isShow[scope.$index]"
+                                         v-model="updatedTimeout[scope.$index]"
+                                         size="mini"
+                                         controls-position="right" />
+                        <el-button v-if="isShow[scope.$index]"
+                                   size="mini"
+                                   type="primary"
+                                   icon="el-icon-check"
+                                   circle
+                                   @click="saveChanges(scope.row, scope.$index)" />
+                        <el-button v-if="isShow[scope.$index]"
+                                   size="mini"
+                                   type="danger"
+                                   icon="el-icon-close"
+                                   circle
+                                   @click="cancelEdit(scope.$index)" />
+                      </div>
+                    </template>
+                  </el-table-column>
+                  <el-table-column width="400"
+                                   prop="Guid"
+                                   label="Guid"
+                                   align="center">
+                    <template slot="header">
+                      <el-row>
+                        <el-col :span="3">
+                          <div style="margin-top: 3px">Guid</div>
+                        </el-col>
+                        <el-col :span="5">
+                          <el-button type="primary"
+                                     size="small"
+                                     style="width: 60px"
+                                     @click="
+                                      selectAll($store.state.parameters.checkParameter)
+                                      ">ALL</el-button>
+                        </el-col>
+                        <el-col :span="5">
+                          <el-button type="primary"
+                                     size="small"
+                                     style="width: 60px"
+                                     @click="exportA767XML">A767</el-button>
+                        </el-col>
+                        <el-col :span="5">
+                          <el-button type="primary"
+                                     size="small"
+                                     style="width: 60px"
+                                     @click="exportRecordParsXML">record</el-button>
+                        </el-col>
+                        <el-col :span="5">
+                          <el-button type="danger"
+                                     size="small"
+                                     style="width: 60px"
+                                     @click="removeInfo">Delete</el-button>
+                        </el-col>
+                      </el-row>
+                    </template>
+                  </el-table-column>
+                </el-table>
+                <el-row>
+                  <el-col>
+                    <el-pagination background
+                                   layout="prev, pager, next"
+                                   :total="totalCount"
+                                   :page-size="pageSize"
+                                   :current-page="currentPage"
+                                   @current-change="handleCurrentChange" />
+                  </el-col>
+                </el-row>
+                <el-button slot="reference"
+                           style="width: 6em; margin-left: 2em"
+                           size="mini"
+                           type="primary">Check</el-button>
+              </el-popover>
+            </div>
+          </el-descriptions-item>
+        </el-descriptions>
+      </el-col>
+    </el-row>
+  </el-row>
+</template>
+<script>
+import qs from 'qs'
+import { getParameter } from '@/api/parameterInfo.js'
+import { parameterTo767XML, parameterToFile } from '@/api/toXML.js'
+import { clickExportFile } from '@/xml/exportXML'
+import builder from 'xmlbuilder'
+import UpLoadExcel from '../UpLoadExcel/index.vue'
+
+export default {
+  components: {
+    UpLoadExcel
+  },
+  directives: {
+    clickOutside: {
+      // 初始化指令
+      bind(el, binding, vnode) {
+        function documentHandler(e) {
+          // 这里判断点击的元素是否是本身，是本身，则返回
+          if (el.contains(e.target)) {
+            return false
+          }
+          // 判断指令中是否绑定了函数
+          if (binding.expression) {
+            // 如果绑定了函数 则调用那个函数，此处binding.value就是handleClose方法
+            binding.value(e)
+            // this.showOff()
+          }
+        }
+        // 给当前元素绑定个私有变量，方便在unbind中可以解除事件监听
+        el.__vueClickOutside__ = documentHandler
+        document.addEventListener('click', documentHandler)
+      },
+      update() { },
+      unbind(el, binding) {
+        // 解除事件监听
+        document.removeEventListener('click', el.__vueClickOutside__)
+        delete el.__vueClickOutside__
+      }
+    }
+  },
+  data() {
+    return {
+      postInfo: {
+        samplerate: '',
+        type: '',
+        size: '',
+        name: '',
+        guid: ''
+      },
+      returnInfo: [],
+      totalCount: 0,
+      pageSize: 50,
+      currentPage: 1,
+      selectedInfo: [],
+      binInfo: [],
+      optionType: [],
+      optionSize: [],
+      optionSample: [],
+      isShow: [],
+      updatedTimeout: [],
+      excelShow: false,
+      dataForGet: {
+        page: 1,
+        limit: 50,
+        ordering: 'id',
+        ata: '',
+        guid: '',
+        state: '',
+        attributes: '',
+        name: '',
+        sample_frame: '',
+        sample_rate: '',
+        updated_timeout: null,
+        record_rate: '',
+        recording_data_group: '',
+        global_guid: ''
+      },
+      dataForAdd: {
+        id: 1,
+        name: 'fuck',
+        guid: 'a2759fb56-8616-4973-ac12-6fb29691aeeea',
+        attributes: { 'Name': 'TempSensor1_Load1_2', 'Guid': 'a646db1db-6193-484e-9e7b-47f59cd58563a', 'NameDef': 'PAA_L1Class.TempSensor1_Load1_2', 'GuidDef': 'ad50ac4c7-96a1-4429-9608-2e5d719680ffa' },
+        state: 1,
+        sample_frame: '1',
+        sample_rate: '1',
+        updated_timeout: 1,
+        record_rate: '1',
+        recording_data_group: 'Default_File_Recorded_Parameter',
+        global_guid: 'b8dac496-643b-11ef-999b-00ff25e836c4'
+      },
+      dataForUpdate: {
+        'id': 2,
+
+        'parameter_name': 'TempSensor1_Load1_2',
+
+        'acquired': 1,
+        'sample_frame': '1'
+
+      }
+    }
+  },
+  computed: {
+    trigger: function () {
+      return this.$store.state.parameters.checkParameter
+    }
+  },
+  watch: {
+    trigger: function (newVal, oldVal) {
+      this.totalCount = newVal.length
+      const hashTable = []
+      for (const obj of newVal) {
+        hashTable[obj['Guid']] = obj
+      }
+      this.$store.commit('parameters/checkParHash', hashTable)
+    }
+  },
+  mounted() {
+    this.initInfo()
+    this.findInfo()
+  },
+  methods: {
+    // 展开上传表格页面
+    goExcel() {
+      this.excelShow = true
+    },
+
+    // /////////////////////////////////////////可编辑表格功能///////////////////////////////////////////////
+    // 保存更改
+    saveChanges(row, index) {
+      this.$set(row, 'updatedTimeout', this.updatedTimeout[index])
+      this.$set(this.isShow, index, false)
+    },
+    // 取消更改
+    cancelEdit(index) {
+      this.$set(this.isShow, index, false)
+    },
+    // 对单元格进行编辑
+    editCell(row, index) {
+      // 双击编辑时，前面的选择框应该消失
+      this.$refs.multipleTable.toggleRowSelection(row, false)
+      this.$set(this.isShow, index, true)
+      this.$set(this.updatedTimeout, index, row.updatedTimeout)
+    },
+    // 跳转至参数编辑页面
+    derivedParameter() {
+      this.$router.push({ name: 'DerivedParameters' })
+    },
+    // 跳转至计算页面
+    sendInfo() {
+      this.$store.commit(
+        'parameters/checkParameter',
+        this.$store.state.parameters.checkParameter
+      )
+      this.$router.push({ name: 'Rule' })
+      // this.$bus.$emit('changeTab', 'icd_rules')
+    },
+    // 移除数据
+    removeInfo() {
+      const tmp = this.$store.state.parameters.checkParameter
+      const tmpSelect = JSON.parse(JSON.stringify(this.selectedInfo))
+      for (let i = 0; i < tmp.length; i++) {
+        let judge = 0
+        for (let j = 0; j < tmpSelect.length; j++) {
+          if (tmp[i]['Guid'] === tmpSelect[j]['Guid']) {
+            judge = 1
+          }
+        }
+        if (judge === 1) {
+          tmp.splice(i, 1)
+          // 这里要注意splice在循环中的坑,要减一
+          i--
+        }
+      }
+      this.$store.commit('parameters/checkParameter', tmp)
+    },
+    // 导出记录参数配置文件
+    exportRecordParsXML() {
+      // 根节点Record
+      const record = builder.create('Record')
+      // 对每一个参数进行记录
+      for (const par of this.$store.state.parameters.checkParameter) {
+        const parameter = record.ele('parameter')
+        parameter.att('Name', par['Name'])
+        parameter.att('Guid', par['Guid'])
+        parameter.att('Updated_Timeout', par['updatedTimeout'])
+      }
+
+      const xml = record.end({ pretty: true })
+      clickExportFile(xml)
+    },
+    // 导出A767XM文件
+    exportA767XML() {
+      if (this.selectedInfo === 0) {
+        this.$message.error({
+          message: '未选择任何参数',
+          type: 'danger'
+        })
+        return
+      }
+
+      const tmpExport = JSON.parse(JSON.stringify(this.selectedInfo))
+      this.binInfo = tmpExport.sort((a, b) => {
+        let comparison = 0
+        if (a['SampleRate'] > b['SampleRate']) {
+          comparison = 1
+        } else if (a['SampleRate'] < b['SampleRate']) {
+          comparison = -1
+        }
+        return comparison
+      })
+      const toBinInfo = qs.stringify({
+        toBin: JSON.stringify(this.binInfo)
+      })
+      parameterToFile(toBinInfo).then((res) => {
+        parameterTo767XML(toBinInfo).then((res) => {
+          clickExportFile(res.data)
+        })
+      })
+    },
+    getRowKeys(row) {
+      return row.Guid
+    },
+
+    // 初始化表头下拉框
+    async initInfo() {
+      // let tmpObj = this.postInfo
+      // tmpObj = qs.stringify({
+      //   data: tmpObj
+      // })
+
+      const res = await getParameter(this.dataForGet)
+
+      console.log('res!!!', res)
+
+      // parameterGet(tmpObj).then((res) => {
+      //   let tmpType = []
+      //   let tmpSize = []
+      //   let tmpHZ = []
+      //   for (let i = 0; i < res.data.length; i++) {
+      //     tmpType[i] = res.data[i]['DataFormatType']
+      //     tmpSize[i] = res.data[i]['ParameterSize']
+      //     tmpHZ[i] = res.data[i]['SampleRate']
+      //   }
+      //   tmpType = Array.from(new Set(tmpType))
+      //   tmpSize = Array.from(new Set(tmpSize))
+      //   tmpHZ = Array.from(new Set(tmpHZ))
+
+      //   for (let i = 0; i < tmpType.length; i++) {
+      //     this.optionType.push({
+      //       value: tmpType[i],
+      //       label: tmpType[i]
+      //     })
+      //   }
+      //   for (let i = 0; i < tmpSize.length; i++) {
+      //     this.optionSize.push({
+      //       value: tmpSize[i],
+      //       label: tmpSize[i]
+      //     })
+      //   }
+      //   for (let i = 0; i < tmpHZ.length; i++) {
+      //     this.optionSample.push({
+      //       value: tmpHZ[i],
+      //       label: tmpHZ[i]
+      //     })
+      //   }
+      //   this.optionSize = this.optionSize.sort((a, b) => {
+      //     let comparison = 0
+      //     if (parseFloat(a['value']) > parseFloat(b['value'])) {
+      //       comparison = 1
+      //     } else if (parseFloat(a['value']) < parseFloat(b['value'])) {
+      //       comparison = -1
+      //     }
+      //     return comparison
+      //   })
+      //   this.optionSample = this.optionSample.sort((a, b) => {
+      //     let comparison = 0
+      //     if (parseFloat(a['value']) > parseFloat(b['value'])) {
+      //       comparison = 1
+      //     } else if (parseFloat(a['value']) < parseFloat(b['value'])) {
+      //       comparison = -1
+      //     }
+      //     return comparison
+      //   })
+      // })
+    },
+    // 从数据库中拿取数据
+    async findInfo() {
+      this.$store.commit('parameters/loading', true)
+      // 判断数据是否为空
+      // 根据Head选择框是否为""作为指标
+      // const tmpObj = qs.stringify({ data: this.postInfo })
+
+      // const queryExpression = Object.keys(this.dataForGet)
+      //   .filter(key => this.dataForGet[key] !== null && this.dataForGet[key] !== "")
+      //   .map(key => `${key}=${encodeURIComponent(this.dataForGet[key])}`)
+      //   .join('&');
+
+      // console.log(queryExpression)
+
+      const res = await getParameter(this.dataForGet)
+
+      console.log('res!!!', res)
+
+      // const { data } = await addParameter(this.dataForAdd)
+      // console.log("data!!!!", data)
+
+      // await deleteParameter(1)
+
+      // await updateParameter(this.dataForUpdate)
+
+      // parameterGet(tmpObj).then((res) => {
+      //   //  将所有数据转换为哈希表备用
+      //   const hashMap = new Map()
+      //   for (const element of res.data) {
+      //     hashMap.set(element['Guid'], element['Name'])
+      //   }
+      //   this.$store.commit('parameters/harshParData', hashMap)
+      //   this.$store.commit('parameters/totalParameter', res.data)
+      //   // 点击add时需要记录重组函数
+      //   const contentInfo = []
+      //   for (
+      //     let i = 0;
+      //     i < this.$store.state.parameters.totalParameter.length;
+      //     i++
+      //   ) {
+      //     const temp = {
+      //       key: i,
+      //       value: this.$store.state.parameters.totalParameter[i].Name,
+      //       Guid: this.$store.state.parameters.totalParameter[i].Guid,
+      //       info: this.$store.state.parameters.totalParameter[i]
+      //     }
+      //     contentInfo.push(temp)
+      //   }
+      //   this.$store.commit('parameters/contentInfo', contentInfo)
+
+      //   setTimeout(() => {
+      //     this.$store.commit('parameters/loading', false)
+      //   }, 1000)
+      // })
+    },
+    handleCurrentChange(currentPage) {
+      this.currentPage = currentPage
+    },
+    // 一个按钮实现全选
+    selectAll(rows) {
+      if (rows.length === this.selectedInfo.length) {
+        this.$refs.multipleTable.clearSelection()
+        return
+      }
+      if (rows) {
+        rows.forEach((row) => {
+          let jugde = 0
+          for (let i = 0; i < this.selectedInfo.length; i++) {
+            if (this.selectedInfo[i]['Guid'] === row['Guid']) {
+              jugde = 1
+            }
+          }
+          if (jugde === 0) {
+            this.$refs.multipleTable.toggleRowSelection(row)
+          }
+        })
+      }
+    },
+    handleSelectionChange(val) {
+      // 注意编辑和保存最好别同时出现，防止数据出现错误
+      this.isShow = []
+      this.selectedInfo = val
+    }
+  }
+}
+</script>
+<style scoped>
+.margin-top {
+  margin-top: -20px;
+  margin-bottom: 10px;
+  font-weight: 300;
+}
+
+.label-descript {
+  display: none;
+}
+</style>

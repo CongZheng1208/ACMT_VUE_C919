@@ -1,16 +1,22 @@
 import Vue from 'vue'
 import Router from 'vue-router'
+import parametersBus from '@/views/parametersBus/index'
+import derivedparameters from '@/views/derivedparameters/index'
+import acmfHome from '@/views/acmf/home'
+import acmfRule from '@/views/acmf/rule'
+import acmfTask from '@/views/acmf/task'
+import ruleEditPage from '@/views/acmf/rule/EditPage'
+import taskEditPage from '@/views/acmf/task/EditPage'
+import acars from '@/views/acars'
+import acarsFormat from '@/views/acarsFormat'
+import roleManagement from '@/views/roleManagement'
+import userManagement from '@/views/userManagement'
+import projectManagement from '@/views/projectManagement'
 
 Vue.use(Router)
 
 /* Layout */
 import Layout from '@/layout'
-
-/* Router Modules */
-import componentsRouter from './modules/components'
-import chartsRouter from './modules/charts'
-import tableRouter from './modules/table'
-import nestedRouter from './modules/nested'
 
 /**
  * Note: sub-menu only appear when route children.length >= 1
@@ -85,436 +91,433 @@ export const constantRoutes = [
     ]
   },
   {
-    path: '/parametersbus',
+    path: '/profile',
     component: Layout,
+    redirect: '/profile/index',
+    hidden: true,
     children: [
       {
         path: 'index',
-        component: () => import('@/views/parametersBus/index'),
-        name: 'Bus Parameters',
-        meta: { title: 'Bus Parameters', icon: 'list', noCache: true }
+        component: () => import('@/views/profile/index'),
+        name: 'Profile',
+        meta: { title: 'Profile', icon: 'user', noCache: true }
       }
     ]
-  },
-  {
-    path: '/derivedparameters',
-    component: Layout,
-    children: [
-      {
-        path: 'index',
-        component: () => import('@/views/derivedparameters/index'),
-        name: 'Derived Parameters',
-        meta: { title: 'Derived Parameters', icon: 'el-icon-edit', noCache: true }
-      }
-    ]
-  },
-  {
-    path: '/acmf',
-    component: Layout,
-    name: 'ACMF',
-    meta: {
-      title: 'ACMF',
-      icon: 'el-icon-document'
-    },
-    children: [
-      {
-        path: 'home',
-        component: () => import('@/views/acmf/home'),
-        name: 'Home',
-        meta: { title: 'Home', noCache: true }
-      },
-      {
-        path: 'rule',
-        component: () => import('@/views/acmf/rule'),
-        name: 'Rule',
-        meta: { title: 'Rule', noCache: true }
-      },
-      {
-        path: 'task',
-        component: () => import('@/views/acmf/task'),
-        name: 'Task',
-        meta: { title: 'Task', noCache: true }
-      },
-      {
-        path: 'editrule',
-        component: () => import('@/views/acmf/rule/EditPage'),
-        name: 'EditRule',
-        hidden: true,
-        meta: { title: 'EditRule', noCache: false, breadcrumb: false }
-      },
-
-      {
-        path: 'editTask',
-        component: () => import('@/views/acmf/task/EditPage'),
-        name: 'EditTask',
-        hidden: true,
-        meta: { title: 'EditTask', noCache: false, breadcrumb: false }
-
-      }
-    ]
-  },
-
-  {
-    path: '/acars',
-    component: Layout,
-    name: 'ACARS',
-    meta: {
-      title: 'Acars',
-      icon: 'el-icon-reading'
-    },
-    children: [
-      {
-        path: 'acarsReport',
-        component: () => import('@/views/acars'),
-        name: 'Acars Report',
-        meta: { title: 'Acars Report', noCache: true }
-      },
-      {
-        path: 'acarsFormat',
-        component: () => import('@/views/acarsFormat'),
-        name: 'Acars Format',
-        meta: { title: 'Acars Format', noCache: true }
-      }
-    ]
-
-
-  },
-
-
-
-
-
-
-  // {
-  //   path: '/acars',
-  //   component: Layout,
-  //   children: [
-  //     {
-  //       path: 'edit',
-  //       component: () => import('@/views/acars'),
-  //       name: 'ACARS',
-  //       meta: { title: 'ACARS Report', icon: 'el-icon-reading', affix: true }
-  //     }
-  //   ]
-  // },
-  // {
-  //   path: '/acarsformat',
-  //   component: Layout,
-  //   children: [
-  //     {
-  //       path: 'edit',
-  //       component: () => import('@/views/acarsFormat'),
-  //       name: 'ACARS Formats',
-  //       meta: { title: 'ACARS Formats', icon: 'el-icon-paperclip', affix: true }
-  //     }
-  //   ]
-  // }
-  // {
-  //   path: '/documentation',
-  //   component: Layout,
-  //   children: [
-  //     {
-  //       path: 'index',
-  //       component: () => import('@/views/documentation/index'),
-  //       name: 'Documentation',
-  //       meta: { title: 'Documentation', icon: 'documentation', affix: true }
-  //     }
-  //   ]
-  // },
-  // {
-  //   path: '/guide',
-  //   component: Layout,
-  //   redirect: '/guide/index',
-  //   children: [
-  //     {
-  //       path: 'index',
-  //       component: () => import('@/views/guide/index'),
-  //       name: 'Guide',
-  //       meta: { title: 'Guide', icon: 'guide', noCache: true }
-  //     }
-  //   ]
-  // },
-  // {
-  //   path: '/profile',
-  //   component: Layout,
-  //   redirect: '/profile/index',
-  //   hidden: true,
-  //   children: [
-  //     {
-  //       path: 'index',
-  //       component: () => import('@/views/profile/index'),
-  //       name: 'Profile',
-  //       meta: { title: 'Profile', icon: 'user', noCache: true }
-  //     }
-  //   ]
-  // }
+  }
 ]
-
+export const dynamicRoutes = [
+  {
+    path: '/',
+    name: '/',
+    component: () => import('@/views/redirect/index'),
+    redirect: '/home',
+    meta: {
+      isKeepAlive: true
+    },
+    children: []
+  }
+]
 /**
  * asyncRoutes
  * the routes that need to be dynamically loaded based on user roles
  */
 export const asyncRoutes = [
   // {
-  //   path: '/permission',
-  //   component: Layout,
-  //   redirect: '/permission/page',
-  //   alwaysShow: true, // will always show the root menu
-  //   name: 'Permission',
-  //   meta: {
-  //     title: 'Permission',
-  //     icon: 'lock',
-  //     roles: ['admin', 'editor'] // you can set roles in root nav
-  //   },
+  //   id: 3,
+  //   parent: null,
+  //   path: "/acmf",
   //   children: [
   //     {
-  //       path: 'page',
-  //       component: () => import('@/views/permission/page'),
-  //       name: 'PagePermission',
+  //       id: 4,
+  //       parent: 3,
+  //       path: "home",
+  //       componentTest: "@/views/acmf/home",
+  //       name: "Home",
+  //       hidden: false,
   //       meta: {
-  //         title: 'Page Permission',
-  //         roles: ['admin'] // or you can only set roles in sub nav
-  //       }
+  //         title: "Home",
+  //         icon: "",
+  //         noCache: false,
+  //         affix: false,
+  //       },
+  //       component: parametersBus,
   //     },
   //     {
-  //       path: 'directive',
-  //       component: () => import('@/views/permission/directive'),
-  //       name: 'DirectivePermission',
+  //       id: 5,
+  //       parent: 3,
+  //       path: "rule",
+  //       componentTest: "@/views/acmf/rule",
+  //       name: "Rule",
+  //       hidden: false,
   //       meta: {
-  //         title: 'Directive Permission'
-  //         // if do not set roles, means: this page does not require permission
-  //       }
+  //         title: "Rule",
+  //         icon: "",
+  //         noCache: false,
+  //         affix: false,
+  //       },
+  //       component: parametersBus,
   //     },
   //     {
-  //       path: 'role',
-  //       component: () => import('@/views/permission/role'),
-  //       name: 'RolePermission',
+  //       id: 6,
+  //       parent: 3,
+  //       path: "task",
+  //       componentTest: "@/views/acmf/task",
+  //       name: "Task",
+  //       hidden: false,
   //       meta: {
-  //         title: 'Role Permission',
-  //         roles: ['admin']
-  //       }
-  //     }
-  //   ]
+  //         title: "Task",
+  //         icon: "",
+  //         noCache: false,
+  //         affix: false,
+  //       },
+  //       component: parametersBus,
+  //     },
+  //     {
+  //       id: 7,
+  //       parent: 3,
+  //       path: "editrule",
+  //       componentTest: "@/views/acmf/rule/EditPage",
+  //       name: "EditRule",
+  //       hidden: false,
+  //       meta: {
+  //         title: "EditRule",
+  //         icon: "",
+  //         noCache: true,
+  //         affix: false,
+  //       },
+  //       component: parametersBus,
+  //     },
+  //     {
+  //       id: 8,
+  //       parent: 3,
+  //       path: "editTask",
+  //       componentTest: "@/views/acmf/task/EditPage",
+  //       name: "EditTask",
+  //       hidden: false,
+  //       meta: {
+  //         title: "EditTask",
+  //         icon: "",
+  //         noCache: true,
+  //         affix: false,
+  //       },
+  //       component: parametersBus,
+  //     },
+  //   ],
+  //   meta: {
+  //     title: "ACMF",
+  //     icon: "el-icon-document",
+  //     noCache: false,
+  //     affix: false,
+  //   },
+  // },
+  // {
+  //   id: 9,
+  //   parent: null,
+  //   path: "/acars",
+  //   children: [
+  //     {
+  //       id: 10,
+  //       parent: 9,
+  //       path: "acarsReport",
+  //       componentTest: "@/views/acars",
+  //       name: "Acars Report",
+  //       hidden: false,
+  //       meta: {
+  //         title: "Acars Report",
+  //         icon: "",
+  //         noCache: false,
+  //         affix: false,
+  //       },
+  //       component: parametersBus,
+  //     },
+  //     {
+  //       id: 11,
+  //       parent: 9,
+  //       path: "acarsFormat",
+  //       componentTest: "@/views/acarsFormat",
+  //       name: "Acars Format",
+  //       hidden: false,
+  //       meta: {
+  //         title: "Acars Format",
+  //         icon: "",
+  //         noCache: false,
+  //         affix: false,
+  //       },
+  //       component: parametersBus,
+  //     },
+  //   ],
+  //   meta: {
+  //     title: "Acars",
+  //     icon: "el-icon-reading",
+  //     noCache: false,
+  //     affix: false,
+  //   },
+  // },
+  // {
+  //   id: 12,
+  //   parent: null,
+  //   path: "/userManagement",
+  //   children: [
+  //     {
+  //       id: 13,
+  //       parent: 12,
+  //       path: "roleManagement",
+  //       componentTest: "@/views/roleManagement",
+  //       name: "Role Management",
+  //       hidden: false,
+  //       meta: {
+  //         title: "Role Management",
+  //         icon: "",
+  //         noCache: false,
+  //         affix: false,
+  //       },
+  //       component: parametersBus,
+  //     },
+  //     {
+  //       id: 14,
+  //       parent: 12,
+  //       path: "userManagement",
+  //       componentTest: "@/views/userManagement",
+  //       name: "User Management",
+  //       hidden: false,
+  //       meta: {
+  //         title: "User Management",
+  //         icon: "",
+  //         noCache: false,
+  //         affix: false,
+  //       },
+  //       component: parametersBus,
+  //     },
+  //   ],
+  //   meta: {
+  //     title: "Management",
+  //     icon: "el-icon-setting",
+  //     noCache: false,
+  //     affix: false,
+  //   },
+  // },
+  // {
+  //   id: 15,
+  //   parent: null,
+  //   path: "/parameters",
+  //   component: Layout,
+  //   children: [
+  //     {
+  //       id: 1,
+  //       parent: 15,
+  //       path: "parametersbus",
+  //       componentTest: "@/views/parametersBus/index",
+  //       name: "Bus Parameters",
+  //       hidden: false,
+  //       meta: {
+  //         title: "Bus Parameters",
+  //         icon: "",
+  //         noCache: false,
+  //         affix: false,
+  //       },
+  //       component: parametersBus,
+  //     },
+  //     {
+  //       id: 2,
+  //       parent: 15,
+  //       path: "derivedparameters",
+  //       componentTest: "@/views/derivedparameters/index",
+  //       name: "Derived Parameters",
+  //       hidden: false,
+  //       meta: {
+  //         title: "Derived Parameters",
+  //         icon: "",
+  //         noCache: false,
+  //         affix: false,
+  //       },
+  //       component: derivedparameters,
+  //     },
+  //   ],
+  //   meta: {
+  //     title: "Parameters",
+  //     icon: "list",
+  //     noCache: false,
+  //     affix: false,
+  //   },
   // },
 
-
-
-  /** when your routing map is too long, you can split it into small modules **/
-  // componentsRouter,
-  // chartsRouter,
-  // nestedRouter,
-  // tableRouter,
-
   // {
-  //   path: '/example',
+  //   path: "/parameters1",
   //   component: Layout,
-  //   redirect: '/example/list',
-  //   name: 'Example',
+  //   name: "Parameters",
   //   meta: {
-  //     title: 'Example',
-  //     icon: 'el-icon-s-help'
+  //     title: "Parameters",
+  //     icon: "list",
   //   },
   //   children: [
   //     {
-  //       path: 'create',
-  //       component: () => import('@/views/example/create'),
-  //       name: 'CreateArticle',
-  //       meta: { title: 'Create Article', icon: 'edit' }
+  //       path: "parametersbus",
+  //       component: parametersBus,
+  //       name: "Bus Parameters",
+  //       meta: { title: "Bus Parameters", noCache: true },
   //     },
   //     {
-  //       path: 'edit/:id(\\d+)',
-  //       component: () => import('@/views/example/edit'),
-  //       name: 'EditArticle',
-  //       meta: { title: 'Edit Article', noCache: true, activeMenu: '/example/list' },
-  //       hidden: true
+  //       path: "derivedparameters",
+  //       component: derivedparameters,
+  //       name: "Derived Parameters",
+  //       meta: {
+  //         title: "Derived Parameters",
+  //         noCache: true,
+  //       },
   //     },
-  //     {
-  //       path: 'list',
-  //       component: () => import('@/views/example/list'),
-  //       name: 'ArticleList',
-  //       meta: { title: 'Article List', icon: 'list' }
-  //     }
-  //   ]
+  //   ],
   // },
-
   // {
-  //   path: '/tab',
+  //   path: "/acmf",
   //   component: Layout,
-  //   children: [
-  //     {
-  //       path: 'index',
-  //       component: () => import('@/views/tab/index'),
-  //       name: 'Tab',
-  //       meta: { title: 'Tab', icon: 'tab' }
-  //     }
-  //   ]
-  // },
-
-  // {
-  //   path: '/error',
-  //   component: Layout,
-  //   redirect: 'noRedirect',
-  //   name: 'ErrorPages',
+  //   name: "ACMF",
   //   meta: {
-  //     title: 'Error Pages',
-  //     icon: '404'
+  //     title: "ACMF",
+  //     icon: "el-icon-document",
   //   },
   //   children: [
   //     {
-  //       path: '401',
-  //       component: () => import('@/views/error-page/401'),
-  //       name: 'Page401',
-  //       meta: { title: '401', noCache: true }
+  //       path: "home",
+  //       component: () => import("@/views/acmf/home"),
+  //       name: "Home",
+  //       meta: { title: "Home", noCache: true },
   //     },
   //     {
-  //       path: '404',
-  //       component: () => import('@/views/error-page/404'),
-  //       name: 'Page404',
-  //       meta: { title: '404', noCache: true }
-  //     }
-  //   ]
-  // },
-
-  // {
-  //   path: '/error-log',
-  //   component: Layout,
-  //   children: [
+  //       path: "rule",
+  //       component: () => import("@/views/acmf/rule"),
+  //       name: "Rule",
+  //       meta: { title: "Rule", noCache: true },
+  //     },
   //     {
-  //       path: 'log',
-  //       component: () => import('@/views/error-log/index'),
-  //       name: 'ErrorLog',
-  //       meta: { title: 'Error Log', icon: 'bug' }
-  //     }
-  //   ]
+  //       path: "task",
+  //       component: () => import("@/views/acmf/task"),
+  //       name: "Task",
+  //       meta: { title: "Task", noCache: true },
+  //     },
+  //     {
+  //       path: "editrule",
+  //       component: () => import("@/views/acmf/rule/EditPage"),
+  //       name: "EditRule",
+  //       hidden: true,
+  //       meta: { title: "EditRule", noCache: false, breadcrumb: false },
+  //     },
+  //     {
+  //       path: "editTask",
+  //       component: () => import("@/views/acmf/task/EditPage"),
+  //       name: "EditTask",
+  //       hidden: true,
+  //       meta: { title: "EditTask", noCache: false, breadcrumb: false },
+  //     },
+  //   ],
   // },
-
   // {
-  //   path: '/excel',
+  //   path: "/acars",
   //   component: Layout,
-  //   redirect: '/excel/export-excel',
-  //   name: 'Excel',
+  //   name: "ACARS",
   //   meta: {
-  //     title: 'Excel',
-  //     icon: 'excel'
+  //     title: "Acars",
+  //     icon: "el-icon-reading",
   //   },
   //   children: [
   //     {
-  //       path: 'export-excel',
-  //       component: () => import('@/views/excel/export-excel'),
-  //       name: 'ExportExcel',
-  //       meta: { title: 'Export Excel' }
+  //       path: "acarsReport",
+  //       component: () => import("@/views/acars"),
+  //       name: "Acars Report",
+  //       meta: { title: "Acars Report", noCache: true },
   //     },
   //     {
-  //       path: 'export-selected-excel',
-  //       component: () => import('@/views/excel/select-excel'),
-  //       name: 'SelectExcel',
-  //       meta: { title: 'Export Selected' }
+  //       path: "acarsFormat",
+  //       component: () => import("@/views/acarsFormat"),
+  //       name: "Acars Format",
+  //       meta: { title: "Acars Format", noCache: true },
+  //     },
+  //   ],
+  // },
+  // {
+  //   path: "/userManagement",
+  //   component: Layout,
+  //   name: "Management",
+  //   meta: {
+  //     title: "Management",
+  //     icon: "el-icon-setting",
+  //   },
+  //   children: [
+  //     {
+  //       path: "roleManagement",
+  //       component: () => import("@/views/roleManagement"),
+  //       name: "roleManagement",
+  //       meta: { title: "Role Management", noCache: true },
   //     },
   //     {
-  //       path: 'export-merge-header',
-  //       component: () => import('@/views/excel/merge-header'),
-  //       name: 'MergeHeader',
-  //       meta: { title: 'Merge Header' }
+  //       path: "userManagement",
+  //       component: () => import("@/views/userManagement"),
+  //       name: "userManagement",
+  //       meta: { title: "User Management", noCache: true },
   //     },
-  //     {
-  //       path: 'upload-excel',
-  //       component: () => import('@/views/excel/upload-excel'),
-  //       name: 'UploadExcel',
-  //       meta: { title: 'Upload Excel' }
-  //     }
-  //   ]
+  //   ],
   // },
-
-  // {
-  //   path: '/zip',
-  //   component: Layout,
-  //   redirect: '/zip/download',
-  //   alwaysShow: true,
-  //   name: 'Zip',
-  //   meta: { title: 'Zip', icon: 'zip' },
-  //   children: [
-  //     {
-  //       path: 'download',
-  //       component: () => import('@/views/zip/index'),
-  //       name: 'ExportZip',
-  //       meta: { title: 'Export Zip' }
-  //     }
-  //   ]
-  // },
-
-  // {
-  //   path: '/pdf',
-  //   component: Layout,
-  //   redirect: '/pdf/index',
-  //   children: [
-  //     {
-  //       path: 'index',
-  //       component: () => import('@/views/pdf/index'),
-  //       name: 'PDF',
-  //       meta: { title: 'PDF', icon: 'pdf' }
-  //     }
-  //   ]
-  // },
-  // {
-  //   path: '/pdf/download',
-  //   component: () => import('@/views/pdf/download'),
-  //   hidden: true
-  // },
-
-  // {
-  //   path: '/theme',
-  //   component: Layout,
-  //   children: [
-  //     {
-  //       path: 'index',
-  //       component: () => import('@/views/theme/index'),
-  //       name: 'Theme',
-  //       meta: { title: 'Theme', icon: 'theme' }
-  //     }
-  //   ]
-  // },
-
-  // {
-  //   path: '/clipboard',
-  //   component: Layout,
-  //   children: [
-  //     {
-  //       path: 'index',
-  //       component: () => import('@/views/clipboard/index'),
-  //       name: 'ClipboardDemo',
-  //       meta: { title: 'Clipboard', icon: 'clipboard' }
-  //     }
-  //   ]
-  // },
-
-  // {
-  //   path: 'external-link',
-  //   component: Layout,
-  //   children: [
-  //     {
-  //       path: 'https://github.com/PanJiaChen/vue-element-admin',
-  //       meta: { title: 'External Link', icon: 'link' }
-  //     }
-  //   ]
-  // },
-
-  // 404 page must be placed at the end !!!
+  //   // 404 page must be placed at the end !!!
   { path: '*', redirect: '/404', hidden: true }
 ]
 
-const createRouter = () => new Router({
-  // mode: 'history', // require service support
-  scrollBehavior: () => ({ y: 0 }),
-  routes: constantRoutes
-})
+// 定义一个字典来映射组件名称与实际组件
+const componentDictionary = {
+  parametersBus,
+  derivedparameters,
+  acmfHome,
+  acmfRule,
+  acmfTask,
+  ruleEditPage,
+  taskEditPage,
+  acars,
+  acarsFormat,
+  roleManagement,
+  userManagement,
+  projectManagement
+  // 其他组件
+}
 
+const createRouter = () =>
+  new Router({
+    // mode: 'history', // require service support
+    scrollBehavior: () => ({ y: 0 }),
+    routes: constantRoutes
+  })
+
+// 创建一个新的变量来保存 router 对象
 const router = createRouter()
 
-// Detail see: https://github.com/vuejs/vue-router/issues/1234#issuecomment-357941465
-export function resetRouter() {
-  const newRouter = createRouter()
-  router.matcher = newRouter.matcher // reset router
-  // router.matcher =  new Router({mode: 'history'}).matcher // reset router
+// 导出重置路由函数
+export function resetRouter(routes) {
+  if (routes) {
+    // 预加载所有使用到的组件
+    routes.forEach((route) => {
+      route.component = Layout
+      route.children.forEach((child) => {
+        if (child.componentTest) {
+          child.component = componentDictionary[child.componentTest]
+        }
+      })
+    })
+
+    // 创建新的路由实例
+    const newRouter = new Router({
+      // mode: 'history', // require service support
+      scrollBehavior: () => ({ y: 0 }),
+      routes: routes // 使用传入的新路由配置
+    })
+
+    asyncRoutes.length = 0 // 清空数组
+    asyncRoutes.push(...routes)
+    console.log('clear routes is used, and asyncRoutes is:', asyncRoutes)
+
+    // 更新现有的路由实例
+    Vue.use(Router) // 使用Vue.use()来注册Router插件
+    router.matcher = newRouter.matcher // 更新router的matcher，这样就更新了路由
+  } else {
+    const newRouter = createRouter()
+    router.matcher = newRouter.matcher
+  }
 }
 
 export default router

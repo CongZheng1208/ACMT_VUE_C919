@@ -2,6 +2,7 @@
 // author:flylongwang
 // introduce:参数format表中参数内容
 import request from "@/api/Interceptor.js"; // 导入已经写好的拦截器
+// import request from "@/api/request.js";
 
 // 封装所有的API接口
 export function formatInfoGet() {

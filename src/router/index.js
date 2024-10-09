@@ -1,16 +1,16 @@
-import Vue from 'vue'
-import Router from 'vue-router'
+import Vue from "vue";
+import Router from "vue-router";
 
-Vue.use(Router)
+Vue.use(Router);
 
 /* Layout */
-import Layout from '@/layout'
+import Layout from "@/layout";
 
 /* Router Modules */
-import componentsRouter from './modules/components'
-import chartsRouter from './modules/charts'
-import tableRouter from './modules/table'
-import nestedRouter from './modules/nested'
+import componentsRouter from "./modules/components";
+import chartsRouter from "./modules/charts";
+import tableRouter from "./modules/table";
+import nestedRouter from "./modules/nested";
 
 /**
  * Note: sub-menu only appear when route children.length >= 1
@@ -41,149 +41,145 @@ import nestedRouter from './modules/nested'
 
 export const constantRoutes = [
   {
-    path: '/redirect',
+    path: "/redirect",
     component: Layout,
     hidden: true,
     children: [
       {
-        path: '/redirect/:path(.*)',
-        component: () => import('@/views/redirect/index')
-      }
-    ]
+        path: "/redirect/:path(.*)",
+        component: () => import("@/views/redirect/index"),
+      },
+    ],
   },
   {
-    path: '/login',
-    component: () => import('@/views/login/index'),
-    hidden: true
+    path: "/login",
+    component: () => import("@/views/login/index"),
+    hidden: true,
   },
   {
-    path: '/auth-redirect',
-    component: () => import('@/views/login/auth-redirect'),
-    hidden: true
+    path: "/auth-redirect",
+    component: () => import("@/views/login/auth-redirect"),
+    hidden: true,
   },
   {
-    path: '/404',
-    component: () => import('@/views/error-page/404'),
-    hidden: true
+    path: "/404",
+    component: () => import("@/views/error-page/404"),
+    hidden: true,
   },
   {
-    path: '/401',
-    component: () => import('@/views/error-page/401'),
-    hidden: true
+    path: "/401",
+    component: () => import("@/views/error-page/401"),
+    hidden: true,
   },
   {
-    path: '/',
+    path: "/",
     component: Layout,
-    redirect: '/dashboard',
+    redirect: "/dashboard",
     children: [
       {
-        path: 'dashboard',
-        component: () => import('@/views/dashboard/index'),
-        name: 'Dashboard',
-        meta: { title: 'Dashboard', icon: 'dashboard', affix: true }
-      }
-    ]
+        path: "dashboard",
+        component: () => import("@/views/dashboard/index"),
+        name: "Dashboard",
+        meta: { title: "Dashboard", icon: "dashboard", affix: true },
+      },
+    ],
   },
   {
-    path: '/parametersbus',
-    component: Layout,
-    children: [
-      {
-        path: 'index',
-        component: () => import('@/views/parametersBus/index'),
-        name: 'Bus Parameters',
-        meta: { title: 'Bus Parameters', icon: 'list', noCache: true }
-      }
-    ]
-  },
-  {
-    path: '/derivedparameters',
+    path: "/parametersbus",
     component: Layout,
     children: [
       {
-        path: 'index',
-        component: () => import('@/views/derivedparameters/index'),
-        name: 'Derived Parameters',
-        meta: { title: 'Derived Parameters', icon: 'el-icon-edit', noCache: true }
-      }
-    ]
+        path: "index",
+        component: () => import("@/views/parametersBusNew/index"),
+        name: "Bus Parameters",
+        meta: { title: "Bus Parameters", icon: "list", noCache: true },
+      },
+    ],
   },
   {
-    path: '/acmf',
+    path: "/derivedparameters",
     component: Layout,
-    name: 'ACMF',
+    children: [
+      {
+        path: "index",
+        component: () => import("@/views/derivedparameters/index"),
+        name: "Derived Parameters",
+        meta: {
+          title: "Derived Parameters",
+          icon: "el-icon-edit",
+          noCache: true,
+        },
+      },
+    ],
+  },
+  {
+    path: "/acmf",
+    component: Layout,
+    name: "ACMF",
     meta: {
-      title: 'ACMF',
-      icon: 'el-icon-document'
+      title: "ACMF",
+      icon: "el-icon-document",
     },
     children: [
       {
-        path: 'home',
-        component: () => import('@/views/acmf/home'),
-        name: 'Home',
-        meta: { title: 'Home', noCache: true }
+        path: "home",
+        component: () => import("@/views/acmfNew/home"),
+        name: "Home",
+        meta: { title: "Home", noCache: true },
       },
       {
-        path: 'rule',
-        component: () => import('@/views/acmf/rule'),
-        name: 'Rule',
-        meta: { title: 'Rule', noCache: true }
+        path: "rule",
+        component: () => import("@/views/acmfNew/rule"),
+        name: "Rule",
+        meta: { title: "Rule", noCache: true },
       },
       {
-        path: 'task',
-        component: () => import('@/views/acmf/task'),
-        name: 'Task',
-        meta: { title: 'Task', noCache: true }
+        path: "task",
+        component: () => import("@/views/acmfNew/task"),
+        name: "Task",
+        meta: { title: "Task", noCache: true },
       },
       {
-        path: 'editrule',
-        component: () => import('@/views/acmf/rule/EditPage'),
-        name: 'EditRule',
+        path: "editrule",
+        component: () => import("@/views/acmfNew/rule/EditPage"),
+        name: "EditRule",
         hidden: true,
-        meta: { title: 'EditRule', noCache: false, breadcrumb: false }
+        meta: { title: "EditRule", noCache: false, breadcrumb: false },
       },
 
       {
-        path: 'editTask',
-        component: () => import('@/views/acmf/task/EditPage'),
-        name: 'EditTask',
+        path: "editTask",
+        component: () => import("@/views/acmfNew/task/EditPage"),
+        name: "EditTask",
         hidden: true,
-        meta: { title: 'EditTask', noCache: false, breadcrumb: false }
-
-      }
-    ]
+        meta: { title: "EditTask", noCache: false, breadcrumb: false },
+      },
+    ],
   },
 
   {
-    path: '/acars',
+    path: "/acars",
     component: Layout,
-    name: 'ACARS',
+    name: "ACARS",
     meta: {
-      title: 'Acars',
-      icon: 'el-icon-reading'
+      title: "ACARS",
+      icon: "el-icon-reading",
     },
     children: [
       {
-        path: 'acarsReport',
-        component: () => import('@/views/acars'),
-        name: 'Acars Report',
-        meta: { title: 'Acars Report', noCache: true }
+        path: "acarsReport",
+        component: () => import("@/views/acars"),
+        name: "Acars Report",
+        meta: { title: "ACARS Report", noCache: true },
       },
       {
-        path: 'acarsFormat',
-        component: () => import('@/views/acarsFormat'),
-        name: 'Acars Format',
-        meta: { title: 'Acars Format', noCache: true }
-      }
-    ]
-
-
+        path: "acarsFormat",
+        component: () => import("@/views/acarsFormat"),
+        name: "Acars Format",
+        meta: { title: "ACARS Format", noCache: true },
+      },
+    ],
   },
-
-
-
-
-
 
   // {
   //   path: '/acars',
@@ -248,7 +244,7 @@ export const constantRoutes = [
   //     }
   //   ]
   // }
-]
+];
 
 /**
  * asyncRoutes
@@ -296,8 +292,6 @@ export const asyncRoutes = [
   //     }
   //   ]
   // },
-
-
 
   /** when your routing map is too long, you can split it into small modules **/
   // componentsRouter,
@@ -499,22 +493,23 @@ export const asyncRoutes = [
   // },
 
   // 404 page must be placed at the end !!!
-  { path: '*', redirect: '/404', hidden: true }
-]
+  { path: "*", redirect: "/404", hidden: true },
+];
 
-const createRouter = () => new Router({
-  // mode: 'history', // require service support
-  scrollBehavior: () => ({ y: 0 }),
-  routes: constantRoutes
-})
+const createRouter = () =>
+  new Router({
+    // mode: 'history', // require service support
+    scrollBehavior: () => ({ y: 0 }),
+    routes: constantRoutes,
+  });
 
-const router = createRouter()
+const router = createRouter();
 
 // Detail see: https://github.com/vuejs/vue-router/issues/1234#issuecomment-357941465
 export function resetRouter() {
-  const newRouter = createRouter()
-  router.matcher = newRouter.matcher // reset router
+  const newRouter = createRouter();
+  router.matcher = newRouter.matcher; // reset router
   // router.matcher =  new Router({mode: 'history'}).matcher // reset router
 }
 
-export default router
+export default router;

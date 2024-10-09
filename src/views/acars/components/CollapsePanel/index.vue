@@ -401,7 +401,7 @@ export default {
         name: option,
         type: ''
       }
-      
+
       this.taskList = Array.from(this.taskList)
       console.log(this.taskList)
       this.taskList.push(tmpObj)

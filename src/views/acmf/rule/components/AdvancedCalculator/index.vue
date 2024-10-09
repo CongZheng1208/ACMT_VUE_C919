@@ -9,8 +9,7 @@
       type="info"
       icon="el-icon-edit-outline"
       @click="analysisData()"
-      >generate</el-button
-    >
+    >generate</el-button>
     <el-drawer
       title="Advanced Calculator"
       :visible.sync="outerVisible"
@@ -25,15 +24,13 @@
               type="primary"
               round
               @click="saveCondition()"
-              >save</el-button
-            >
+            >save</el-button>
             <el-button
               style="width: 6em"
               type="primary"
               round
               @click="cancelEdit()"
-              >cancel</el-button
-            >
+            >cancel</el-button>
           </div>
         </el-header>
         <!-- <el-aside width="250px">
@@ -62,7 +59,7 @@
               key="drag"
               :canvas-conf="canvasConf"
               :base-canvas="baseCanvas"
-              className="drag"
+              class-name="drag"
               :canvas-data="mockData"
               @onLoaded="finishLoaded"
               @del="deleteNode"
@@ -96,44 +93,44 @@
 </template>
 
 <script>
-import { ButterflyVue } from "butterfly-vue";
-import { TreeCanvas } from "butterfly-dag";
+import { ButterflyVue } from 'butterfly-vue'
+import { TreeCanvas } from 'butterfly-dag'
 
-import parNode from "./node/parNode.vue";
-import opNode from "./node/opNode.vue";
-import comNode from "./node/comNode.vue";
+import parNode from './node/parNode.vue'
+import opNode from './node/opNode.vue'
+import comNode from './node/comNode.vue'
 
 import {
   conditionBracketCheck,
   conditionParametersCheck,
   nearOperatorString,
-  nearParameterString,
-} from "../../../../../utils/ruleValidator.js";
+  nearParameterString
+} from '../../../../../utils/ruleValidator.js'
 
 import {
   reformParameter,
   parseContentInfo,
-  strParseXml,
-} from "@/utils/xmlParse.js";
-import { integer } from "vuelidate/lib/validators";
+  strParseXml
+} from '@/utils/xmlParse.js'
+import { integer } from 'vuelidate/lib/validators'
 
 export default {
   components: {
     ButterflyVue,
     parNode,
     opNode,
-    comNode,
+    comNode
   },
   props: {
     computeStr: {
-      type: String,
+      type: String
     },
     showStyle: {
-      type: Number,
+      type: Number
     },
     replace: {
-      type: Function,
-    },
+      type: Function
+    }
   },
   data() {
     return {
@@ -147,17 +144,17 @@ export default {
         theme: {
           // 主题定制(可传)
           group: {
-            type: "normal", // 节点组类型(可传): normal(随意拖入拖出),inner(只能拖入不能拖出)
+            type: 'normal' // 节点组类型(可传): normal(随意拖入拖出),inner(只能拖入不能拖出)
           },
           edge: {
-            shapeType: "Manhattan", // 线条默认类型：贝塞尔曲线，折线，直线，曼哈顿路由线，更美丽的贝塞尔曲线。分别为Bezier/Flow/Straight/Manhattan/AdvancedBezier
+            shapeType: 'Manhattan', // 线条默认类型：贝塞尔曲线，折线，直线，曼哈顿路由线，更美丽的贝塞尔曲线。分别为Bezier/Flow/Straight/Manhattan/AdvancedBezier
             // label: "test", // 线条默认label
             arrow: true, // 线条默认是否带箭头
             arrowPosition: 0.5, // 箭头位置(0 ~ 1)
             arrowOffset: 0.0, // 箭头偏移
             // Class: XXClass, // 自己拓展的class,拖动连线的时候会采用该拓展类
             isExpandWidth: false, // 增加线条交互区域
-            defaultAnimate: false, // 默认开启线条动画
+            defaultAnimate: false // 默认开启线条动画
           },
           endpoint: {
             position: [], // 限制锚点位置['Top', 'Bottom', 'Left', 'Right'],
@@ -168,80 +165,80 @@ export default {
               left: 10,
               right: 10,
               top: 10,
-              botton: 10,
-            },
+              botton: 10
+            }
           },
           zoomGap: 0.001, // 鼠标放大缩小间隙设置
           autoFixCanvas: {
             // 节点拖动或连线拖动到画布边缘时，画布自动延展
             enable: false,
-            autoMovePadding: [20, 20, 20, 20], // 触发自动延展的画布内边距
+            autoMovePadding: [20, 20, 20, 20] // 触发自动延展的画布内边距
           },
-          autoResizeRootSize: false, // 自动适配root大小，默认为true
+          autoResizeRootSize: false // 自动适配root大小，默认为true
         },
         global: {
           // 自定义配置，会贯穿所有canvas，group，node，edge，endpoint对象
-          isScopeStrict: false, // scope是否为严格模式(默认为false)
+          isScopeStrict: false // scope是否为严格模式(默认为false)
         },
         layout: {
-          type: "compactBox",
+          type: 'compactBox',
           isFlatNode: true,
           options: {
-            direction: "RL", // H / V / LR / RL / TB / BT   https://github.com/antvis/hierarchy (V, TB, BT 不可用)
+            direction: 'RL', // H / V / LR / RL / TB / BT   https://github.com/antvis/hierarchy (V, TB, BT 不可用)
             isHorizontal: true,
             indent: 100, // 水平间隔
             getHeight: function getHeight() {
-              return 200;
+              return 200
             },
             getWidth: function getWidth() {
-              return 100;
-            },
-          },
-        },
+              return 100
+            }
+          }
+        }
       },
       parameters: {
-        ref: "parameters",
+        ref: 'parameters',
         userData: {
-          title: "Parameters",
-          inputPar: "",
-          inputFunc: "",
+          title: 'Parameters',
+          inputPar: '',
+          inputFunc: '',
           arrayFunc: [
-            { value: "param_value_scaled" },
-            { value: "param_is_valid" },
-            { value: "param_is_acquired" },
-            { value: "param_is_updated" },
-            { value: "param_is_derived" },
-            { value: "param_value_unscaled" },
-            { value: "param_validity_unmasked" },
-            { value: "event_current_state" },
-            { value: "event_current_state_time" },
-            { value: "event_previous_state" },
-            { value: "event_previous_state_time" },
-          ],
-        },
+            { value: 'param_value_scaled' },
+            { value: 'param_is_valid' },
+            { value: 'param_is_acquired' },
+            { value: 'param_is_updated' },
+            { value: 'param_is_derived' },
+            { value: 'param_value_unscaled' },
+            { value: 'param_validity_unmasked' },
+            { value: 'event_current_state' },
+            { value: 'event_current_state_time' },
+            { value: 'event_previous_state' },
+            { value: 'event_previous_state_time' }
+          ]
+        }
       },
       operators: {
-        ref: "operators",
+        ref: 'operators',
         userData: {
-          title: "Operators",
-          input: "",
+          title: 'Operators',
+          input: '',
           opArray: [
-            { value: "<" },
-            { value: "<=" },
-            { value: ">" },
-            { value: ">=" },
-            { value: "!=" },
-            { value: "==" },
-            { value: "AND" },
-            { value: "OR" },
-            { value: "XOR" },
-          ],
-        },
+            { value: '<' },
+            { value: '<=' },
+            { value: '>' },
+            { value: '>=' },
+            { value: '!=' },
+            { value: '==' },
+            { value: 'AND' },
+            { value: 'OR' },
+            { value: 'XOR' }
+          ]
+        }
       },
       mockData: {
         nodes: [],
         groups: [],
-        edges: [],
+        edges: []
       },
       canvansRef: {},
       butterflyVue: {},
@@ -255,7 +252,7 @@ export default {
       judgeRoot: 0,
 
       // 用户选择的新增节点类型
-      newNodeType: "Parameters",
+      newNodeType: 'Parameters',
 
       // 控制用户选择节点类型的页面开关
       typeOptionVisible: false,
@@ -263,8 +260,8 @@ export default {
       // 保存新增过程接收到的id值
       newFatherID: false,
       // 拼接完成的字符串
-      validateRule: "",
-    };
+      validateRule: ''
+    }
   },
 
   mounted() {},
@@ -278,8 +275,8 @@ export default {
       conditionBracketCheck,
       conditionParametersCheck,
       nearOperatorString,
-      nearParameterString,
-    },
+      nearParameterString
+    }
   },
 
   methods: {
@@ -289,7 +286,7 @@ export default {
      *
      */
     cancelEdit() {
-      this.outerVisible = false;
+      this.outerVisible = false
     },
 
     /**
@@ -298,8 +295,8 @@ export default {
      *
      */
     handleTypeVisible(id) {
-      this.typeOptionVisible = true;
-      this.newFatherID = id;
+      this.typeOptionVisible = true
+      this.newFatherID = id
     },
 
     /**
@@ -309,117 +306,117 @@ export default {
      */
     generateNodeObj() {
       // 存储新节点对象
-      let newNodeObj = {};
+      let newNodeObj = {}
       // 定义节点有可能会出现的三种连接点
       const endpointLeft = {
-        id: "left",
+        id: 'left',
         orientation: [-1, 0],
-        pos: [0, 0.5],
-      };
+        pos: [0, 0.5]
+      }
       const endpointRight = {
-        id: "right",
+        id: 'right',
         orientation: [1, 0],
-        pos: [0, 0.5],
-      };
+        pos: [0, 0.5]
+      }
 
       const endpointPar = {
-        id: "rightPar",
+        id: 'rightPar',
         orientation: [1, 0],
-        pos: [0, 0.5],
-      };
+        pos: [0, 0.5]
+      }
       // Parameters类型节点
-      if (this.newNodeType == "Parameters") {
-        let parID = this.guid();
+      if (this.newNodeType == 'Parameters') {
+        const parID = this.guid()
         newNodeObj = {
           id: parID,
           idUP: this.newFatherID,
-          groupId: "1",
+          groupId: '1',
           render: parNode,
           children: [],
           userData: {
-            title: "Parameters",
-            inputPar: "",
-            inputFunc: "",
+            title: 'Parameters',
+            inputPar: '',
+            inputFunc: '',
             arrayFunc: [
-              { value: "param_value_scaled" },
-              { value: "param_is_valid" },
-              { value: "param_is_acquired" },
-              { value: "param_is_updated" },
-              { value: "param_is_derived" },
-              { value: "param_value_unscaled" },
-              { value: "param_validity_unmasked" },
-            ],
+              { value: 'param_value_scaled' },
+              { value: 'param_is_valid' },
+              { value: 'param_is_acquired' },
+              { value: 'param_is_updated' },
+              { value: 'param_is_derived' },
+              { value: 'param_value_unscaled' },
+              { value: 'param_validity_unmasked' }
+            ]
           },
-          endpoints: [endpointPar],
-        };
+          endpoints: [endpointPar]
+        }
       }
       // Events类型节点
-      if (this.newNodeType == "Events") {
-        let parID = this.guid();
+      if (this.newNodeType == 'Events') {
+        const parID = this.guid()
         newNodeObj = {
           id: parID,
           idUP: this.newFatherID,
           children: [],
-          groupId: "1",
+          groupId: '1',
           render: parNode,
           userData: {
-            title: "Events",
-            inputPar: "",
-            inputFunc: "",
+            title: 'Events',
+            inputPar: '',
+            inputFunc: '',
             arrayFunc: [
-              { value: "event_current_state" },
-              { value: "event_current_state_time" },
-              { value: "event_previous_state" },
-              { value: "event_previous_state_time" },
-            ],
+              { value: 'event_current_state' },
+              { value: 'event_current_state_time' },
+              { value: 'event_previous_state' },
+              { value: 'event_previous_state_time' }
+            ]
           },
-          endpoints: [endpointPar],
-        };
+          endpoints: [endpointPar]
+        }
       }
       // Operators类型节点
-      if (this.newNodeType == "Operators") {
-        let parID = this.guid();
+      if (this.newNodeType == 'Operators') {
+        const parID = this.guid()
         newNodeObj = {
           id: parID,
           idUP: this.newFatherID,
           children: [],
-          groupId: "1",
+          groupId: '1',
           render: opNode,
           userData: {
-            title: "Operators",
-            input: "==",
+            title: 'Operators',
+            input: '==',
             opArray: [
-              { value: "<" },
-              { value: "<=" },
-              { value: ">" },
-              { value: ">=" },
-              { value: "!=" },
-              { value: "==" },
-              { value: "AND" },
-              { value: "OR" },
-              { value: "XOR" },
-            ],
+              { value: '<' },
+              { value: '<=' },
+              { value: '>' },
+              { value: '>=' },
+              { value: '!=' },
+              { value: '==' },
+              { value: 'AND' },
+              { value: 'OR' },
+              { value: 'XOR' }
+            ]
           },
-          endpoints: [endpointLeft, endpointRight],
-        };
+          endpoints: [endpointLeft, endpointRight]
+        }
       }
       // Values类型节点
-      if (this.newNodeType == "Values") {
-        let parID = this.guid();
+      if (this.newNodeType == 'Values') {
+        const parID = this.guid()
         newNodeObj = {
           id: parID,
           children: [],
           idUP: this.newFatherID,
-          groupId: "1",
+          groupId: '1',
           render: comNode,
           userData: {
-            title: "Values",
-            inputPar: "",
+            title: 'Values',
+            inputPar: ''
           },
-          endpoints: [endpointPar],
-        };
+          endpoints: [endpointPar]
+        }
       }
-      return newNodeObj;
+      return newNodeObj
     },
 
     /**
@@ -428,116 +425,116 @@ export default {
      *
      */
     clickAddNode() {
-      let nowNodes = this.allNodes[0];
+      const nowNodes = this.allNodes[0]
       if (nowNodes != null) {
         // 判断新增节点的父节点是根节点时执行的操作
         if (nowNodes.id == this.newFatherID) {
           // 当当前节点已经有两个子节点时，提示无法增加节点
           if (nowNodes.children.length == 2) {
             this.$message({
-              type: "warning",
-              message: "This node already has two child nodes!",
-            });
+              type: 'warning',
+              message: 'This node already has two child nodes!'
+            })
           } else {
             // 生成新的节点
-            let newNode = this.generateNodeObj();
+            const newNode = this.generateNodeObj()
             // 生成新的线
-            let newEdge = {};
-            if (this.newNodeType != "Operators") {
+            let newEdge = {}
+            if (this.newNodeType != 'Operators') {
               newEdge = {
-                id: newNode["id"] + "-" + this.newFatherID,
-                sourceNode: newNode["id"],
+                id: newNode['id'] + '-' + this.newFatherID,
+                sourceNode: newNode['id'],
                 targetNode: this.newFatherID,
-                source: "rightPar",
-                target: "left",
-              };
+                source: 'rightPar',
+                target: 'left'
+              }
             } else {
               newEdge = {
-                id: newNode["id"] + "-" + this.newFatherID,
-                sourceNode: newNode["id"],
+                id: newNode['id'] + '-' + this.newFatherID,
+                sourceNode: newNode['id'],
                 targetNode: this.newFatherID,
-                source: "right",
-                target: "left",
-              };
+                source: 'right',
+                target: 'left'
+              }
             }
             // 添加节点
-            nowNodes.children.push(newNode);
-            this.allEdges.push(newEdge);
+            nowNodes.children.push(newNode)
+            this.allEdges.push(newEdge)
             // 赋值所有的节点数据
-            console.log(newEdge);
-            this.mockData["nodes"] = nowNodes;
+            console.log(newEdge)
+            this.mockData['nodes'] = nowNodes
             // 赋值所有的线型数据
-            this.mockData["edges"] = this.allEdges;
+            this.mockData['edges'] = this.allEdges
             this.$message({
-              type: "success",
-              message: "successfully added!",
-            });
-            this.typeOptionVisible = false;
-            return;
+              type: 'success',
+              message: 'successfully added!'
+            })
+            this.typeOptionVisible = false
+            return
           }
         }
-        const stack = [];
+        const stack = []
         // 栈中放入所有的节点
-        stack.push(nowNodes);
+        stack.push(nowNodes)
         // 栈中元素总数不为0时
         while (stack.length != 0) {
-          const item = stack.pop();
-          const children = item.children;
+          const item = stack.pop()
+          const children = item.children
           // 存在子元素时
           if (children && children.length > 0) {
             // 去寻找子元素数组中符合条件的元素位置
             const idIndex = children.findIndex(
               (item) => item.id === this.newFatherID
-            );
+            )
             if (idIndex > -1) {
-              console.log("children", children);
+              console.log('children', children)
               if (children[idIndex].children.length == 2) {
                 this.$message({
-                  type: "warning",
-                  message: "This node already has two child nodes!",
-                });
+                  type: 'warning',
+                  message: 'This node already has two child nodes!'
+                })
               } else {
                 // 生成新的节点
-                let newNode = this.generateNodeObj();
+                const newNode = this.generateNodeObj()
                 // 生成新的线
-                let newEdge = {};
-                if (this.newNodeType != "Operators") {
+                let newEdge = {}
+                if (this.newNodeType != 'Operators') {
                   newEdge = {
-                    id: newNode["id"] + "-" + this.newFatherID,
-                    sourceNode: newNode["id"],
+                    id: newNode['id'] + '-' + this.newFatherID,
+                    sourceNode: newNode['id'],
                     targetNode: this.newFatherID,
-                    source: "rightPar",
-                    target: "left",
-                  };
+                    source: 'rightPar',
+                    target: 'left'
+                  }
                 } else {
                   newEdge = {
-                    id: newNode["id"] + "-" + this.newFatherID,
-                    sourceNode: newNode["id"],
+                    id: newNode['id'] + '-' + this.newFatherID,
+                    sourceNode: newNode['id'],
                     targetNode: this.newFatherID,
-                    source: "right",
-                    target: "left",
-                  };
+                    source: 'right',
+                    target: 'left'
+                  }
                 }
 
                 // 添加节点
-                children[idIndex].children.push(newNode);
-                this.allEdges.push(newEdge);
+                children[idIndex].children.push(newNode)
+                this.allEdges.push(newEdge)
 
                 // 赋值所有的节点数据
-                this.mockData["nodes"] = nowNodes;
+                this.mockData['nodes'] = nowNodes
                 // 赋值所有的线型数据
-                this.mockData["edges"] = this.allEdges;
-                this.$refs.butterflyVue.redraw();
+                this.mockData['edges'] = this.allEdges
+                this.$refs.butterflyVue.redraw()
                 this.$message({
-                  type: "success",
-                  message: "successfully added!",
-                });
-                this.typeOptionVisible = false;
+                  type: 'success',
+                  message: 'successfully added!'
+                })
+                this.typeOptionVisible = false
               }
             }
             // 继续将子元素放入栈中循环操作
             for (let i = children.length - 1; i >= 0; i--) {
-              stack.push(children[i]);
+              stack.push(children[i])
             }
           }
         }
@@ -551,14 +548,14 @@ export default {
      */
     deleteNode(id) {
       // 重置根节点判断符
-      this.$store.commit("rules/judgeRoot", 0);
+      this.$store.commit('rules/judgeRoot', 0)
       // 删除节点
-      let deleteID = this.deepFirstSearch(this.mockData.nodes, id);
+      const deleteID = this.deepFirstSearch(this.mockData.nodes, id)
       // 当删除的是根节点时禁止操作
       if (deleteID == 0) {
         // 删除的是根节点
-        this.$store.commit("rules/judgeRoot", 1);
-        return;
+        this.$store.commit('rules/judgeRoot', 1)
+        return
       }
       // 只需要满足对象结构，不需要对线进行后续操作
       // 遍历线数组实现删除连线
@@ -573,7 +570,7 @@ export default {
       //     this.mockData.edges.splice(index, 1);
       //   }
       // }
-      this.$refs.butterflyVue.redraw();
+      this.$refs.butterflyVue.redraw()
     },
 
     /**
@@ -585,28 +582,28 @@ export default {
       if (node != null) {
         // 判断删除的是根节点时返回标识符0
         if (node.id == id) {
-          return 0;
+          return 0
         }
-        const stack = [];
+        const stack = []
         // 栈中放入所有的节点
-        stack.push(node);
+        stack.push(node)
         // 栈中元素总数不为0时
         while (stack.length != 0) {
-          const item = stack.pop();
-          const children = item.children;
+          const item = stack.pop()
+          const children = item.children
           // 存在子元素时
           if (children && children.length > 0) {
             // 去寻找子元素数组中符合条件的元素位置
-            const idIndex = children.findIndex((item) => item.id === id);
+            const idIndex = children.findIndex((item) => item.id === id)
             if (idIndex > -1) {
-              let returnArray = this.deepIDSearch(children[idIndex]);
+              const returnArray = this.deepIDSearch(children[idIndex])
               // 当满足时切割该元素
-              children.splice(idIndex, 1);
-              return returnArray;
+              children.splice(idIndex, 1)
+              return returnArray
             }
             // 继续将子元素放入栈中循环操作
             for (let i = children.length - 1; i >= 0; i--) {
-              stack.push(children[i]);
+              stack.push(children[i])
             }
           }
         }
@@ -620,32 +617,32 @@ export default {
      */
     deepIDSearch(node) {
       // 定义保存ID的数组
-      let deleteID = [];
+      const deleteID = []
       // 放入删除节点的ID
-      deleteID.push(node.id);
+      deleteID.push(node.id)
       if (node != null) {
-        const stack = [];
+        const stack = []
         // 栈中放入所有的节点
-        stack.push(node);
+        stack.push(node)
         // 栈中元素总数不为0时
         while (stack.length != 0) {
-          const item = stack.pop();
-          const children = item.children;
+          const item = stack.pop()
+          const children = item.children
           // 存在子元素时
           if (children && children.length > 0) {
             // 保存删除节点的子节点的ID
-            for (let child of children) {
-              deleteID.push(child.id);
+            for (const child of children) {
+              deleteID.push(child.id)
             }
             // 继续将子元素放入栈中循环操作,确保保存完整的ID组
             for (let i = children.length - 1; i >= 0; i--) {
-              stack.push(children[i]);
+              stack.push(children[i])
             }
           }
         }
       }
       // 返回ID数组
-      return deleteID;
+      return deleteID
     },
 
     /**
@@ -655,9 +652,9 @@ export default {
      */
     dragstart(e, opDemo) {
       // 保存数据至opDemo中
-      e.dataTransfer.setData("opDemo", JSON.stringify(opDemo));
+      e.dataTransfer.setData('opDemo', JSON.stringify(opDemo))
       // 设定拖拽式图像的样式以及鼠标和图片的偏移点
-      e.dataTransfer.setDragImage(this.$refs[opDemo.ref], 0, 0);
+      e.dataTransfer.setDragImage(this.$refs[opDemo.ref], 0, 0)
     },
 
     /**
@@ -667,7 +664,7 @@ export default {
      */
     dragover(e) {
       // 阻止默认事件的触发
-      e.preventDefault();
+      e.preventDefault()
     },
 
     /**
@@ -677,48 +674,48 @@ export default {
      */
     addNode(e) {
       const endpointLeft = {
-        id: "left",
+        id: 'left',
         orientation: [-1, 0],
-        pos: [0, 0.5],
-      };
+        pos: [0, 0.5]
+      }
       const endpointRight = {
-        id: "right",
+        id: 'right',
         orientation: [1, 0],
-        pos: [0, 0.5],
-      };
-      const { clientX, clientY } = e;
-      const coordinates = this.canvansRef.terminal2canvas([clientX, clientY]);
-      const opDemo = JSON.parse(e.dataTransfer.getData("opDemo"));
-      if (opDemo.ref == "operators") {
+        pos: [0, 0.5]
+      }
+      const { clientX, clientY } = e
+      const coordinates = this.canvansRef.terminal2canvas([clientX, clientY])
+      const opDemo = JSON.parse(e.dataTransfer.getData('opDemo'))
+      if (opDemo.ref == 'operators') {
         this.mockData.nodes.children.push({
           id: this.guid(),
           render: opNode,
-          groupId: "1",
+          groupId: '1',
           userData: opDemo.userData,
-          endpoints: [endpointLeft, endpointRight],
-        });
+          endpoints: [endpointLeft, endpointRight]
+        })
       }
-      this.$refs.butterflyVue.redraw();
+      this.$refs.butterflyVue.redraw()
     },
 
-    /***
+    /** *
      * @description:保存流程图并按照一定格式将其转换为字符串
      * @author:flylongwang
      */
     saveCondition() {
       // 校验基本格式是否符合要求
       if (this.judgeObjFormat(this.mockData.nodes) == 0) {
-        this.$message.error("wrong nodes format!");
+        this.$message.error('wrong nodes format!')
       } else {
         // 拼接形成新的字符串
-        const exportString = this.formString(this.mockData["nodes"]);
+        const exportString = this.formString(this.mockData['nodes'])
         if (this.validateChildData(exportString) == 0) {
-          this.$message.error("invalid input!");
+          this.$message.error('invalid input!')
         } else {
-          this.$emit("replace", exportString);
+          this.$emit('replace', exportString)
           // this.replace(exportString);
 
-          this.outerVisible = false;
+          this.outerVisible = false
         }
       }
     },
@@ -729,13 +726,13 @@ export default {
      */
     validateChildData(Data) {
       // 将输入框的值赋予变量
-      this.validateRule = Data;
-      this.$v.validateRule.$touch();
-      if (this.$v.$invalid) return 0;
-      else return 1;
+      this.validateRule = Data
+      this.$v.validateRule.$touch()
+      if (this.$v.$invalid) return 0
+      else return 1
     },
 
-    /***
+    /** *
      * @description:校验最后形成的节点对象数组是否满足要求
      * @author:flylongwang
      */
@@ -743,33 +740,33 @@ export default {
       if (node != null) {
         // 根节点必为两个子代
         if (node.children.length != 2) {
-          return 0;
+          return 0
         }
-        const stack = [];
+        const stack = []
         // 栈中放入所有的节点
-        stack.push(node);
+        stack.push(node)
         // 栈中元素总数不为0时
         while (stack.length != 0) {
-          const item = stack.pop();
-          const children = item.children;
+          const item = stack.pop()
+          const children = item.children
           // 存在子元素时
           if (children) {
             if (children.length > 0) {
-              if (children.length != 2) return 0;
+              if (children.length != 2) return 0
             } else {
-              if (item.userData.title == "Operators") {
-                return 0;
+              if (item.userData.title == 'Operators') {
+                return 0
               }
             }
 
             // 继续将子元素放入栈中循环操作
             for (let i = children.length - 1; i >= 0; i--) {
-              stack.push(children[i]);
+              stack.push(children[i])
             }
           }
         }
       }
-      return 1;
+      return 1
     },
 
     /**
@@ -778,24 +775,24 @@ export default {
     formString(object) {
       // 数组中包含“children”则左右继续deep
       if (
-        Object.keys(object).includes("children") &&
-        object["children"].length != 0
+        Object.keys(object).includes('children') &&
+        object['children'].length != 0
       ) {
-        const strLeft = this.formString(object["children"][0]);
-        const strRight = this.formString(object["children"][1]);
-        const operator = object["userData"]["input"];
-        if (operator == "") return;
-        return "(" + strLeft + " " + operator + " " + strRight + ")";
+        const strLeft = this.formString(object['children'][0])
+        const strRight = this.formString(object['children'][1])
+        const operator = object['userData']['input']
+        if (operator == '') return
+        return '(' + strLeft + ' ' + operator + ' ' + strRight + ')'
       } else {
-        if (object["userData"]["title"] == "Parameters"||object["userData"]["title"] == "Events") {
+        if (object['userData']['title'] == 'Parameters' || object['userData']['title'] == 'Events') {
           return (
-            object["userData"]["inputFunc"] +
-            "(" +
-            object["userData"]["inputPar"] +
-            ")"
-          );
+            object['userData']['inputFunc'] +
+            '(' +
+            object['userData']['inputPar'] +
+            ')'
+          )
         } else {
-          return object["userData"]["inputPar"];
+          return object['userData']['inputPar']
         }
       }
     },
@@ -805,46 +802,46 @@ export default {
      */
     analysisData() {
       // 初始化流程图页面所需内容
-      this.mockData = {};
-      this.allNodes = [];
-      this.allEdges = [];
+      this.mockData = {}
+      this.allNodes = []
+      this.allEdges = []
 
       // 在出现输入错误时进行提示
-      if (this.showStyle == 2 && this.computeStr.trim() != "") {
+      if (this.showStyle == 2 && this.computeStr.trim() != '') {
         this.$message({
-          type: "warning",
-          message: "Please make sure the expression is correct!",
-        });
-        return;
+          type: 'warning',
+          message: 'Please make sure the expression is correct!'
+        })
+        return
       }
       // 当用户输入为空值时触发空白输入界面
-      if (this.computeStr.trim() == "") {
+      if (this.computeStr.trim() == '') {
         // 生成空白情况下的节点数据
-        this.generateEmptyCondition();
+        this.generateEmptyCondition()
       } else {
         // const tmpStr = reformParameter();
         // this.$store.commit("parameters/reformedParameter", tmpStr);
-        const resultArray = parseContentInfo(this.computeStr);
-        const resultObject = strParseXml(resultArray);
-        this.generateDataNode(resultObject, "");
-        this.generateEdge();
-        this.generateTreeNode();
+        const resultArray = parseContentInfo(this.computeStr)
+        const resultObject = strParseXml(resultArray)
+        this.generateDataNode(resultObject, '')
+        this.generateEdge()
+        this.generateTreeNode()
       }
 
-      let nodeData = {};
-      nodeData = this.allNodes[0];
-      nodeData["isRoot"] = true;
-      this.mockData["nodes"] = nodeData;
-      this.mockData["edges"] = this.allEdges;
-      this.outerVisible = true;
+      let nodeData = {}
+      nodeData = this.allNodes[0]
+      nodeData['isRoot'] = true
+      this.mockData['nodes'] = nodeData
+      this.mockData['edges'] = this.allEdges
+      this.outerVisible = true
 
       // 重新聚焦画布内容
       this.$nextTick(() => {
         this.$refs.butterflyVue.canvas.focusCenterWithAnimate({
-          offset: [0, 0],
-        });
-        this.$refs.butterflyVue.canvas.setZoomable(true, true);
-      });
+          offset: [0, 0]
+        })
+        this.$refs.butterflyVue.canvas.setZoomable(true, true)
+      })
     },
 
     /**
@@ -855,43 +852,43 @@ export default {
     generateEmptyCondition() {
       // 定义锚点结构
       const endpointLeft = {
-        id: "left",
+        id: 'left',
         orientation: [-1, 0],
-        pos: [0, 0.5],
-      };
+        pos: [0, 0.5]
+      }
       const endpointRight = {
-        id: "right",
+        id: 'right',
         orientation: [1, 0],
-        pos: [0, 0.5],
-      };
+        pos: [0, 0.5]
+      }
       // 获取初始锚点的唯一标识符
-      const opId = this.guid();
-      let tmpNode = {
+      const opId = this.guid()
+      const tmpNode = {
         id: opId,
-        groupId: "1",
-        idUP: "",
+        groupId: '1',
+        idUP: '',
         left: 10,
         top: 100,
         children: [],
         render: opNode,
         userData: {
-          title: "Operators",
-          input: "==",
+          title: 'Operators',
+          input: '==',
           opArray: [
-            { value: "<" },
-            { value: "<=" },
-            { value: ">" },
-            { value: ">=" },
-            { value: "!=" },
-            { value: "==" },
-            { value: "AND" },
-            { value: "OR" },
-            { value: "XOR" },
-          ],
+            { value: '<' },
+            { value: '<=' },
+            { value: '>' },
+            { value: '>=' },
+            { value: '!=' },
+            { value: '==' },
+            { value: 'AND' },
+            { value: 'OR' },
+            { value: 'XOR' }
+          ]
         },
-        endpoints: [endpointLeft, endpointRight],
-      };
-      this.allNodes.push(tmpNode);
+        endpoints: [endpointLeft, endpointRight]
+      }
+      this.allNodes.push(tmpNode)
     },
 
     /**
@@ -899,123 +896,123 @@ export default {
      */
     generateDataNode(inputObj, parentID) {
       const endpointLeft = {
-        id: "left",
+        id: 'left',
         orientation: [-1, 0],
-        pos: [0, 0.5],
-      };
+        pos: [0, 0.5]
+      }
       const endpointRight = {
-        id: "right",
+        id: 'right',
         orientation: [1, 0],
-        pos: [0, 0.5],
-      };
+        pos: [0, 0.5]
+      }
 
       const endpointPar = {
-        id: "leftPar",
+        id: 'leftPar',
         orientation: [1, 0],
-        pos: [0, 0.5],
-      };
+        pos: [0, 0.5]
+      }
 
-      const opId = this.guid();
+      const opId = this.guid()
       let tmpNode = {
         id: opId,
-        groupId: "1",
+        groupId: '1',
         idUP: parentID,
         left: 10,
         top: 100,
         render: opNode,
         userData: {
-          title: "Operators",
-          input: inputObj["Operator"],
+          title: 'Operators',
+          input: inputObj['Operator'],
           opArray: [
-            { value: "<" },
-            { value: "<=" },
-            { value: ">" },
-            { value: ">=" },
-            { value: "!=" },
-            { value: "==" },
-            { value: "AND" },
-            { value: "OR" },
-            { value: "XOR" },
-          ],
+            { value: '<' },
+            { value: '<=' },
+            { value: '>' },
+            { value: '>=' },
+            { value: '!=' },
+            { value: '==' },
+            { value: 'AND' },
+            { value: 'OR' },
+            { value: 'XOR' }
+          ]
         },
-        endpoints: [endpointLeft, endpointRight],
-      };
-      this.allNodes.push(tmpNode);
-      let parID = "";
+        endpoints: [endpointLeft, endpointRight]
+      }
+      this.allNodes.push(tmpNode)
+      let parID = ''
       for (const eachPart of Object.keys(inputObj)) {
-        if (eachPart != "Operator") {
-          if (typeof inputObj[eachPart] === "object") {
-            this.generateDataNode(inputObj[eachPart], opId);
+        if (eachPart != 'Operator') {
+          if (typeof inputObj[eachPart] === 'object') {
+            this.generateDataNode(inputObj[eachPart], opId)
           } else {
             // 是字符串类型且包含‘-’的操作
-            if (inputObj[eachPart].indexOf("-") != -1) {
+            if (inputObj[eachPart].indexOf('-') != -1) {
               // 函数类型
               if (
-                inputObj[eachPart].indexOf("event_current_state") != -1 ||
-                inputObj[eachPart].indexOf("event_current_state_time") != -1 ||
-                inputObj[eachPart].indexOf("event_previous_state") != -1 ||
-                inputObj[eachPart].indexOf("event_previous_state_time") != -1
+                inputObj[eachPart].indexOf('event_current_state') != -1 ||
+                inputObj[eachPart].indexOf('event_current_state_time') != -1 ||
+                inputObj[eachPart].indexOf('event_previous_state') != -1 ||
+                inputObj[eachPart].indexOf('event_previous_state_time') != -1
               ) {
-                parID = this.guid();
+                parID = this.guid()
                 tmpNode = {
                   id: parID,
                   idUP: opId,
-                  groupId: "1",
+                  groupId: '1',
                   render: parNode,
                   userData: {
-                    title: "Events",
-                    inputPar: inputObj[eachPart].split("-")[1],
-                    inputFunc: inputObj[eachPart].split("-")[0],
+                    title: 'Events',
+                    inputPar: inputObj[eachPart].split('-')[1],
+                    inputFunc: inputObj[eachPart].split('-')[0],
                     arrayFunc: [
-                      { value: "event_current_state" },
-                      { value: "event_current_state_time" },
-                      { value: "event_previous_state" },
-                      { value: "event_previous_state_time" },
-                    ],
+                      { value: 'event_current_state' },
+                      { value: 'event_current_state_time' },
+                      { value: 'event_previous_state' },
+                      { value: 'event_previous_state_time' }
+                    ]
                   },
-                  endpoints: [endpointPar],
-                };
+                  endpoints: [endpointPar]
+                }
               } else {
-                parID = this.guid();
+                parID = this.guid()
                 tmpNode = {
                   id: parID,
                   idUP: opId,
-                  groupId: "1",
+                  groupId: '1',
                   render: parNode,
                   userData: {
-                    title: "Parameters",
-                    inputPar: inputObj[eachPart].split("-")[1],
-                    inputFunc: inputObj[eachPart].split("-")[0],
+                    title: 'Parameters',
+                    inputPar: inputObj[eachPart].split('-')[1],
+                    inputFunc: inputObj[eachPart].split('-')[0],
                     arrayFunc: [
-                      { value: "param_value_scaled" },
-                      { value: "param_is_valid" },
-                      { value: "param_is_acquired" },
-                      { value: "param_is_updated" },
-                      { value: "param_is_derived" },
-                      { value: "param_value_unscaled" },
-                      { value: "param_validity_unmasked" },
-                    ],
+                      { value: 'param_value_scaled' },
+                      { value: 'param_is_valid' },
+                      { value: 'param_is_acquired' },
+                      { value: 'param_is_updated' },
+                      { value: 'param_is_derived' },
+                      { value: 'param_value_unscaled' },
+                      { value: 'param_validity_unmasked' }
+                    ]
                   },
-                  endpoints: [endpointPar],
-                };
+                  endpoints: [endpointPar]
+                }
               }
             }
             // 是字符串类型且不包含‘-’的操作
             else {
-              parID = this.guid();
+              parID = this.guid()
               tmpNode = {
                 id: parID,
                 idUP: opId,
-                groupId: "1",
+                groupId: '1',
                 render: comNode,
                 userData: {
-                  title: "Values",
-                  inputPar: inputObj[eachPart],
+                  title: 'Values',
+                  inputPar: inputObj[eachPart]
                 },
-                endpoints: [endpointPar],
-              };
+                endpoints: [endpointPar]
+              }
             }
-            this.allNodes.push(tmpNode);
+            this.allNodes.push(tmpNode)
           }
         }
       }
@@ -1025,29 +1022,29 @@ export default {
      *@param:实现迭代生成所有的Edge数组
      */
     generateEdge() {
-      let tmpEdge = {};
+      let tmpEdge = {}
       for (const eachChild of this.allNodes) {
-        if (eachChild["idUP"] != "") {
+        if (eachChild['idUP'] != '') {
           for (const eachParents of this.allNodes) {
-            if (eachChild["idUP"] == eachParents["id"]) {
-              if (eachChild["userData"]["title"] == "Oeprators") {
+            if (eachChild['idUP'] == eachParents['id']) {
+              if (eachChild['userData']['title'] == 'Oeprators') {
                 tmpEdge = {
-                  id: eachChild["id"] + "-" + eachParents["id"],
-                  sourceNode: eachChild["id"],
-                  targetNode: eachParents["id"],
-                  source: "right",
-                  target: "left",
-                };
-                this.allEdges.push(tmpEdge);
+                  id: eachChild['id'] + '-' + eachParents['id'],
+                  sourceNode: eachChild['id'],
+                  targetNode: eachParents['id'],
+                  source: 'right',
+                  target: 'left'
+                }
+                this.allEdges.push(tmpEdge)
               } else {
                 tmpEdge = {
-                  id: eachChild["id"] + "-" + eachParents["id"],
-                  sourceNode: eachChild["id"],
-                  targetNode: eachParents["id"],
-                  source: "leftPar",
-                  target: "left",
-                };
-                this.allEdges.push(tmpEdge);
+                  id: eachChild['id'] + '-' + eachParents['id'],
+                  sourceNode: eachChild['id'],
+                  targetNode: eachParents['id'],
+                  source: 'leftPar',
+                  target: 'left'
+                }
+                this.allEdges.push(tmpEdge)
               }
             }
           }
@@ -1059,16 +1056,16 @@ export default {
      *@param:实现迭代生成所有的treeNode数组
      */
     generateTreeNode() {
-      const tmpEdge = {};
+      const tmpEdge = {}
       for (const eachChild of this.allNodes) {
-        if (eachChild["idUP"] != "") {
+        if (eachChild['idUP'] != '') {
           for (const eachParents of this.allNodes) {
-            if (eachChild["idUP"] == eachParents["id"]) {
-              if (eachParents["children"]) {
-                eachParents["children"].push(eachChild);
+            if (eachChild['idUP'] == eachParents['id']) {
+              if (eachParents['children']) {
+                eachParents['children'].push(eachChild)
               } else {
-                eachParents["children"] = [];
-                eachParents["children"].push(eachChild);
+                eachParents['children'] = []
+                eachParents['children'].push(eachChild)
               }
             }
           }
@@ -1078,23 +1075,23 @@ export default {
 
     guid() {
       function S4() {
-        return (((1 + Math.random()) * 0x10000) | 0).toString(16).substring(1);
+        return (((1 + Math.random()) * 0x10000) | 0).toString(16).substring(1)
       }
-      return S4() + S4() + "-" + S4();
+      return S4() + S4() + '-' + S4()
     },
 
     finishLoaded(VueCom) {
-      this.butterflyVue = VueCom;
-      this.canvansRef = VueCom.canvas;
-      window.butterflyVue = VueCom;
+      this.butterflyVue = VueCom
+      this.canvansRef = VueCom.canvas
+      window.butterflyVue = VueCom
       this.canvansRef.setMinimap(true, {
         height: 100,
-        nodeColor: "rgb(234,217,162)",
-        activeNodeColor: "rgb(234,162,176)",
-      });
-    },
-  },
-};
+        nodeColor: 'rgb(234,217,162)',
+        activeNodeColor: 'rgb(234,162,176)'
+      })
+    }
+  }
+}
 </script>
 
 <style scoped>

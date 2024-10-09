@@ -44,7 +44,6 @@ import PropertyPage from "../components/PropertyPage";
 import TaskPage from "../components/TasksPage";
 import Utils from "@/api/util.js";
 import axios from "axios";
-import { ruleLibrary, ruleToTask } from "../../../../api/ruleInfo";
 export default {
   components: {
     RuleHeader,
@@ -58,13 +57,7 @@ export default {
 
   // 每次路由传参进来都向vuex中保存数据并且触发页面更新
   mounted() {
-    console.time("editPage");
 
-    this.$store.commit("rules/ruleInfoEach", this.$route.query);
-    this.$refs["property"].rulePropertyInitial();
-    this.$refs["condition"].conditionInitial();
-    this.$refs["taskMap"].relateTaskInitial();
-    console.timeEnd("editPage");
   },
   methods: {
     returnToRules() {

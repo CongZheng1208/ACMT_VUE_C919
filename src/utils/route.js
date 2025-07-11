@@ -31,7 +31,7 @@ export function generateRoutesFromBackendData(data) {
       route.componentTest = item.component_name
       route.name = item.name
       route.hidden = !item.visible
-      route.meta = {
+      route.meta = {  
         title: item.name,
         icon: item.icon,
         noCache: item.cache,
@@ -40,7 +40,6 @@ export function generateRoutesFromBackendData(data) {
     }
     routerConfig.push(route)
   })
-
   return routerConfig
 }
 

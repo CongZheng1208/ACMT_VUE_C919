@@ -1,52 +1,41 @@
 <template>
-  <el-row style="margin-left: -10px;margin-left: -20px;">
+  <el-row v-if="$store.state.parameters.calculationPage == 'Standard' || $store.state.parameters.calculationPage == 'Conditional' || $store.state.parameters.calculationPage == 'Reversion' || $store.state.parameters.calculationPage == 'Source Selection'"
+          style="margin-left: -10px;margin-left: -20px;">
     <el-row>
-      <el-table
-        :data="$store.state.parameters.parameterWithValue"
-        height="calc(100vh - 450px)"
-      >
-        <el-table-column
-          prop="parameter"
-          label="Parameter"
-          header-align="center"
-          align="center"
-          width="120px"
-        />
-        <el-table-column
-          prop="value"
-          label="Value"
-          header-align="center"
-          align="center"
-        >
+      <el-table :data="$store.state.parameters.parameterWithValue"
+                height="calc(88vh - 450px)">
+        <el-table-column prop="parameter"
+                         label="Parameter"
+                         header-align="center"
+                         align="center"
+                         width="120px" />
+        <el-table-column prop="value"
+                         label="Value"
+                         header-align="center"
+                         align="center">
           <template slot-scope="scope">
             <!-- 编辑状态下显示 -->
-            <el-input
-              v-if="isshow[scope.$index]"
-              v-model.trim="scope.row.value"
-              type="text"
-              size="mini"
-              clearable
-            />
+            <el-input v-if="isshow[scope.$index]"
+                      v-model.trim="scope.row.value"
+                      type="text"
+                      size="mini"
+                      clearable />
             <!-- 展示状态下显示 -->
             <span v-if="!isshow[scope.$index]">{{ scope.row.value }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="操作">
+        <el-table-column label="Options">
           <template slot-scope="scope">
-            <el-button
-              v-if="isshow[scope.$index]"
-              size="mini"
-              type="success"
-              icon="el-icon-check"
-              @click="handelCheck(scope.$index, scope.row.value)"
-            />
-            <el-button
-              v-if="!isshow[scope.$index]"
-              size="mini"
-              type="primary"
-              icon="el-icon-edit"
-              @click="handleEdit(scope.$index)"
-            />
+            <el-button v-if="isshow[scope.$index]"
+                       size="mini"
+                       type="success"
+                       icon="el-icon-check"
+                       @click="handelCheck(scope.$index, scope.row.value)" />
+            <el-button v-if="!isshow[scope.$index]"
+                       size="mini"
+                       type="primary"
+                       icon="el-icon-edit"
+                       @click="handleEdit(scope.$index)" />
           </template>
         </el-table-column>
       </el-table>
@@ -60,7 +49,6 @@
     </el-row>
   </el-row>
 </template>
-
 <script>
 export default {
   data() {
@@ -70,24 +58,24 @@ export default {
     }
   },
   computed: {
-    trigger1: function() {
+    trigger1: function () {
       return this.$store.state.parameters.sourceNum
     },
-    trigger2: function() {
+    trigger2: function () {
       return this.$store.state.parameters.parameterWithValue
     },
-    triggerTable: function() {
+    triggerTable: function () {
       return this.$store.state.parameters.calculationPage
     }
   },
   watch: {
-    trigger1: function(newVal, oldVal) {
+    trigger1: function (newVal, oldVal) {
       this.valueOfSourceSelection()
     },
-    trigger2: function(newVal, oldVal) {
+    trigger2: function (newVal, oldVal) {
       this.valueOfSourceSelection()
     },
-    triggerTable: function(newVal, oldVal) {
+    triggerTable: function (newVal, oldVal) {
       this.$nextTick(() => {
         if (this.$store.state.parameters.calculationPage === 'Source Selection') {
           this.valueOfSourceSelection()
@@ -161,6 +149,4 @@ export default {
   }
 }
 </script>
-
-<style>
-</style>
+<style></style>

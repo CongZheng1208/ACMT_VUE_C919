@@ -1,16 +1,33 @@
 <template>
-  <el-breadcrumb class="app-breadcrumb" separator="/">
+  <!-- <el-breadcrumb class="app-breadcrumb"
+                 separator="/">
     <transition-group name="breadcrumb">
-      <el-breadcrumb-item v-for="(item,index) in levelList" :key="item.path">
-        <span v-if="item.redirect==='noRedirect'||index==levelList.length-1" class="no-redirect">{{ item.meta.title }}</span>
-        <a v-else @click.prevent="handleLink(item)">{{ item.meta.title }}</a>
+      <el-breadcrumb-item v-for="(item, index) in levelList"
+                          :key="item.path">
+        <span v-if="item.redirect === 'noRedirect' || index == levelList.length - 1"
+              class="no-redirect">{{ item.meta.title }}</span>
+        <a v-else
+           @click.prevent="handleLink(item)">{{ item.meta.title }}</a>
+      </el-breadcrumb-item>
+    </transition-group>
+  </el-breadcrumb> -->
+  <el-breadcrumb class="app-breadcrumb"
+                 separator="/">
+    <transition-group name="breadcrumb">
+      <el-breadcrumb-item v-for="(item, index) in levelList"
+                          :key="item.path">
+        <span v-if="item.redirect === 'noRedirect' || index === levelList.length - 1"
+              class="no-redirect">{{ item.meta.title }}</span>
+        <a v-else-if="item.path === '/projectManagement'"
+           @click.prevent="handleLink(item)">{{ item.meta.title }}</a>
+        <span v-else
+              class="no-redirect">{{ item.meta.title }}</span>
       </el-breadcrumb-item>
     </transition-group>
   </el-breadcrumb>
 </template>
-
 <script>
-import pathToRegexp from 'path-to-regexp'
+import { compile } from 'path-to-regexp';
 
 export default {
   data() {
@@ -20,7 +37,6 @@ export default {
   },
   watch: {
     $route(route) {
-      // if you go to the redirect page, do not update the breadcrumbs
       if (route.path.startsWith('/redirect/')) {
         return
       }
@@ -32,28 +48,26 @@ export default {
   },
   methods: {
     getBreadcrumb() {
-      // only show routes with meta.title
       let matched = this.$route.matched.filter(item => item.meta && item.meta.title)
       const first = matched[0]
 
-      if (!this.isDashboard(first)) {
-        matched = [{ path: '/dashboard', meta: { title: 'Dashboard' }}].concat(matched)
+      if (!this.isProject(first)) {
+        matched = [{ path: '/projectManagement', meta: { title: 'Project' } }].concat(matched)
       }
-
       this.levelList = matched.filter(item => item.meta && item.meta.title && item.meta.breadcrumb !== false)
     },
-    isDashboard(route) {
+    isProject(route) {
       const name = route && route.name
       if (!name) {
         return false
       }
-      return name.trim().toLocaleLowerCase() === 'Dashboard'.toLocaleLowerCase()
+      return name.trim().toLocaleLowerCase() === 'Project'.toLocaleLowerCase()
     },
     pathCompile(path) {
-      // To solve this problem https://github.com/PanJiaChen/vue-element-admin/issues/561
-      const { params } = this.$route
-      var toPath = pathToRegexp.compile(path)
-      return toPath(params)
+      const { params } = this.$route;
+      const toPath = compile(path);
+
+      return toPath(params); // 将参数传入以生成路径
     },
     handleLink(item) {
       const { redirect, path } = item
@@ -61,12 +75,11 @@ export default {
         this.$router.push(redirect)
         return
       }
-      this.$router.push(this.pathCompile(path))
+      this.$router.push(this.pathCompile('/projectManagement/index'))
     }
   }
 }
 </script>
-
 <style lang="scss" scoped>
 .app-breadcrumb.el-breadcrumb {
   display: inline-block;
@@ -78,5 +91,11 @@ export default {
     color: #97a8be;
     cursor: text;
   }
+}
+
+.no-click {
+  cursor: default;
+  color: gray;
+  /* 可根据需要进行修改 */
 }
 </style>

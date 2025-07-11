@@ -6,7 +6,7 @@
         style="float: right; cursor: pointer"
         class="el-icon-close close"
         @click="deleteNode"
-      ></i>
+      />
     </div>
     <div class="drag-content">
       <div class="info">
@@ -25,57 +25,57 @@
 
 <script>
 export default {
-  name: "DragNode",
+  name: 'DragNode',
   props: {
     itemData: {
-      type: Object,
+      type: Object
     },
     canvasNode: {
-      type: Object,
+      type: Object
     },
     judgeRoot: {
-      type: Number,
-    },
+      type: Number
+    }
   },
   created() {},
   methods: {
-    /***
+    /** *
      * @description:触发删除操作，并以弹窗操作确保安全
      * @author:flylongwang
      */
     deleteNode() {
       this.$confirm(
-        "This operation will permanently delete the node and its child nodes. Do you want to continue?",
-        "Notice",
+        'This operation will permanently delete the node and its child nodes. Do you want to continue?',
+        'Notice',
         {
-          confirmButtonText: "confirm",
-          cancelButtonText: "cancel",
-          type: "warning",
+          confirmButtonText: 'confirm',
+          cancelButtonText: 'cancel',
+          type: 'warning'
         }
       )
         .then(() => {
-          this.$emit("del", this.itemData.id);
+          this.$emit('del', this.itemData.id)
           if (this.$store.state.rules.judgeRoot == 0) {
             this.$message({
-              type: "success",
-              message: "successfully deleted!",
-            });
+              type: 'success',
+              message: 'successfully deleted!'
+            })
           } else {
             this.$message({
-              type: "warning",
-              message: "disable deletion of root node!",
-            });
+              type: 'warning',
+              message: 'disable deletion of root node!'
+            })
           }
         })
         .catch(() => {
           this.$message({
-            type: "info",
-            message: "failed deleted!",
-          });
-        });
-    },
-  },
-};
+            type: 'info',
+            message: 'failed deleted!'
+          })
+        })
+    }
+  }
+}
 </script>
 
 <style scoped>

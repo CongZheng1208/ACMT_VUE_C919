@@ -1,74 +1,61 @@
 <template>
   <div>
     <el-row>
-      <el-table
-        ref="parameterTable"
-        v-loading="$store.state.parameters.loading"
-        :row-key="getRowKeys"
-        height="calc(100vh - 220px)"
-        :border="false"
-        :data="
-          tableShow.slice((currentPage - 1) * pageSize, currentPage * pageSize)
-        "
-        @selection-change="handleSelectionChange"
-        @filter-change="filterSizeChange"
-      >
-        <el-table-column
-          type="selection"
-          width="55px"
-          :reserve-selection="true"
-          :selectable="selectable"
-        />
-        <el-table-column label="Name" align="center" prop="Name" />
-        <el-table-column
-          label="ParameterSize"
-          prop="ParameterSize"
-          align="center"
-          :column-key="'ParameterSize'"
-          :filters="filterSize"
-        />
-        <el-table-column
-          align="center"
-          label="DataFormatType"
-          prop="DataFormatType"
-          :column-key="'DataFormatType'"
-          :filters="filterType"
-        />
-        <el-table-column
-          align="center"
-          label="SampleRate"
-          prop="SampleRate"
-          :column-key="'SampleRate'"
-          :filters="filterSample"
-        />
+      <el-table ref="parameterTable"
+                v-loading="$store.state.parameters.loading"
+                :row-key="getRowKeys"
+                height="calc(100vh - 220px)"
+                :border="false"
+                :data="tableShow.slice((currentPage - 1) * pageSize, currentPage * pageSize)
+                  "
+                @selection-change="handleSelectionChange"
+                @filter-change="filterSizeChange">
+        <el-table-column type="selection"
+                         width="55px"
+                         :reserve-selection="true"
+                         :selectable="selectable" />
+        <el-table-column label="Name"
+                         align="center"
+                         prop="Name" />
+        <el-table-column label="ParameterSize"
+                         prop="ParameterSize"
+                         align="center"
+                         :column-key="'ParameterSize'"
+                         :filters="filterSize" />
+        <el-table-column align="center"
+                         label="DataFormatType"
+                         prop="DataFormatType"
+                         :column-key="'DataFormatType'"
+                         :filters="filterType" />
+        <el-table-column align="center"
+                         label="SampleRate"
+                         prop="SampleRate"
+                         :column-key="'SampleRate'"
+                         :filters="filterSample" />
       </el-table>
     </el-row>
     <el-row>
       <el-col :span="20">
-        <el-pagination
-          style="text-align: left; background-color: white; padding-top: 15px"
-          background
-          layout="prev, pager, next"
-          :total="totalCount"
-          :page-size="pageSize"
-          :current-page="currentPage"
-          @current-change="handleCurrentChange"
-        />
+        <el-pagination style="text-align: left; background-color: white; padding-top: 15px"
+                       background
+                       layout="prev, pager, next"
+                       :total="totalCount"
+                       :page-size="pageSize"
+                       :current-page="currentPage"
+                       @current-change="handleCurrentChange" />
       </el-col>
       <el-col :span="4">
         <div style="padding-top: 15px">
-          <el-button type="primary" @click="addInfo">Add</el-button>
-          <el-button
-            style="margin-left: 40px"
-            type="primary"
-            @click="selectAll($store.state.parameters.totalParameter)"
-          >ALL</el-button>
+          <el-button type="primary"
+                     @click="addInfo">Add</el-button>
+          <el-button style="margin-left: 40px"
+                     type="primary"
+                     @click="selectAll($store.state.parameters.totalParameter)">ALL</el-button>
         </div>
       </el-col>
     </el-row>
   </div>
 </template>
-
 <script>
 export default {
   data() {
@@ -87,12 +74,12 @@ export default {
     }
   },
   computed: {
-    trigger: function() {
+    trigger: function () {
       return this.$store.state.parameters.totalParameter
     }
   },
   watch: {
-    trigger: function(newVal, oldVal) {
+    trigger: function (newVal, oldVal) {
       this.tableShow = JSON.parse(JSON.stringify(newVal))
       this.totalCount = this.tableShow.length
       this.initInfo()
@@ -259,6 +246,7 @@ export default {
       for (let i = 0; i < tmp.length; i++) {
         tmp[i].updatedTimeout = 1
       }
+      console.log("tmp??", tmp)
       this.$store.commit('parameters/checkParameter', tmp)
       // 点击add时需要记录重组函数
       const contentInfo = []
@@ -269,13 +257,13 @@ export default {
       ) {
         const temp = {
           key: i,
-          value: this.$store.state.parameters.checkParameter[i].Name,
-          Guid: this.$store.state.parameters.checkParameter[i].Guid,
+          value: this.$store.state.parameters.checkParameter[i].name,
+          Guid: this.$store.state.parameters.checkParameter[i].guid,
           info: this.$store.state.parameters.checkParameter[i]
         }
         contentInfo.push(temp)
       }
-      // this.$store.commit("parameters/contentInfo", contentInfo);
+      this.$store.commit("parameters/contentInfo", contentInfo);
     },
     // 多列筛选功能
     filterSizeChange(filter) {
@@ -376,7 +364,6 @@ export default {
   }
 }
 </script>
-
 <style scoped>
 body {
   margin: 0;

@@ -1,102 +1,201 @@
 <template>
-  <el-form ref="standardForm" :rules="rules" :model="standardForm" label-width="0px">
-    <el-form-item prop="inputText">
-      <el-input v-model="standardForm.inputText" type="textarea" resize="none" :rows="5" @blur="standardBlur" />
+  <el-form ref="standardForm"
+           :rules="rules"
+           :model="standardForm"
+           label-width="80px">
+    <el-form-item prop="condition"
+                  label="Text:">
+      <el-input v-model="standardForm.condition"
+                type="textarea"
+                resize="none"
+                :rows="10"
+                @blur="standardBlur" />
     </el-form-item>
-    <!-- <el-form-item prop="derivedParameterValue" label="derivedParameterValue:">
-      <span>{{standardForm["derivedParameterValue"]}}</span>
-    </el-form-item> -->
+    <el-form-item prop="validity"
+                  label="Validity:">
+      <el-select v-model="standardForm.validity"
+                 @change="onStandardChange"
+                 placeholder="Please select">
+        <el-option v-for="item in options"
+                   :key="item.value"
+                   :label="item.label"
+                   :value="item.value" />
+      </el-select>
+    </el-form-item>
   </el-form>
 </template>
 <script>
-import { checkCompute, checkBracket } from '@/utils/validator.js'
+import { checkCompute, checkBracket, checkNoChinese } from '@/utils/validator.js'
+import { getDerivedParameter } from '@/api/parameterDerivedInfo.js';
+import { parseJsonUntilObject } from '@/utils/json-parser.js'
 export default {
   data() {
     const checkComputeRule = (rule, value, callback) => {
-      if (checkCompute(value)) {
-        callback()
+      const errorMessage = checkCompute(value);
+      if (errorMessage) {
+        callback(new Error(errorMessage));
       } else {
-        callback(new Error('illegal_compute'))
+        callback();
       }
     }
     const checkBracketRule = (rule, value, callback) => {
-      if (checkBracket(value)) {
-        callback()
+      const errorMessage = checkBracket(value);
+      if (errorMessage) {
+        callback(new Error(errorMessage));
       } else {
-        callback(new Error('illegal_bracket'))
+        callback();
+      }
+    }
+    const checkNoChineseRule = (rule, value, callback) => {
+      const errorMessage = checkNoChinese(value);
+      if (errorMessage) {
+        callback(new Error(errorMessage));
+      } else {
+        callback();
       }
     }
     return {
       standardForm: {
-        inputText: '',
+        validity: 'Automatic',
+        condition: '',
         parameterSelect: [],
         derivedParameterValue: NaN
       },
       judgeChange: false,
       parameterCheck: [],
       rules: {
-        inputText: [
+        condition: [
           { required: true, validator: checkComputeRule, trigger: 'change' },
-          { required: true, validator: checkBracketRule, trigger: 'change' }
+          { required: true, validator: checkBracketRule, trigger: 'change' },
+          { required: true, validator: checkNoChineseRule, trigger: 'change' }
         ]
-      }
+      },
+      options: [
+        {
+          value: 'Automatic',
+          label: 'Automatic'
+        },
+        {
+          value: 'Invalid',
+          label: 'Invalid'
+        },
+        {
+          value: 'Valid',
+          label: 'Valid'
+        }
+      ],
     }
   },
   computed: {
-    trigger: function() {
-      return this.standardForm['inputText']
+    trigger: function () {
+      return this.standardForm['condition']
     }
   },
   watch: {
-    trigger: function(newVal, oldVal) {
+    trigger: function (newVal, oldVal) {
       this.submitForm('standardForm')
+    },
+    // 监控 standardForm 的 validity
+    'standardForm.validity': function (newValidity, oldValidity) {
+      this.submitForm('standardForm');
     }
   },
   mounted() {
     this.$bus.$on('standard', (data) => {
-      this.standardForm['parameterSelect'].push(data)
+      // this.standardForm['parameterSelect'].push(data)
       const index = this.$store.state.parameters.calculationBlur.selectionStart
-      this.standardForm['inputText'] = this.standardForm['inputText'].slice(0, index) + data + this.standardForm['inputText'].slice(index)
-    })
-    this.$bus.$on('derivedParameter', (data) => {
-      this.computeStandard()
+      // 去掉开头和结尾的引号
+      const condition = this.standardForm['condition'].replace(/^['"]|['"]$/g, '');
+      // 更新 standardForm 的 condition 字段
+      this.standardForm['condition'] = condition.slice(0, index) + data + condition.slice(index);
     })
   },
+
+  async created() {
+    const rowId = this.$route.query.id; // 从查询参数获取
+
+    if (rowId == "-1") {
+      this.standardForm = {
+        validity: 'Automatic',
+        condition: '',
+        parameterSelect: [],
+        derivedParameterValue: NaN
+      }
+    } else {
+      const parameter_name = this.$route.query.parameter_name; // 从查询参数获取
+      const result = await getDerivedParameter({ project_id: this.$store.getters.project_id, id: this.$route.query.id })
+
+      console.log("0.rowData11111:", result)
+      if (result) {
+        const rowData = result.data[0]
+        console.log("1.rowData111111:", rowData)
+        if (rowData.calculation_standard !== "{}") {
+
+          this.standardForm = parseJsonUntilObject(rowData.calculation_standard);
+          console.log("finally the standardForm is:", this.standardForm)
+          this.$store.dispatch('derivedParameters/clearParameters');
+          this.$store.dispatch('derivedParameters/updateStandardForm', this.standardForm);
+        }
+      }
+    }
+  },
+
   methods: {
     standardBlur(e) {
       this.$store.commit('parameters/calculationBlur', e.srcElement)
     },
     submitForm(formName) {
+      console.log("is changed", this.standardForm.condition)
+      this.$store.dispatch('derivedParameters/clearParameters');
+      // this.$store.dispatch('derivedParameters/updateStandardForm', standardForStore);
+      this.$store.dispatch('derivedParameters/updateStandardForm', this.standardForm);
+
       this.$refs[formName].validate((valid) => {
         if (valid) {
           this.parameterCheck = []
-          const tmpSet = new Set(this.standardForm['parameterSelect'])
-          this.standardForm['parameterSelect'] = Array.from(tmpSet)
-          for (const p of this.standardForm['parameterSelect']) {
-            if (this.standardForm['inputText'].indexOf(p) !== -1) {
-              this.parameterCheck.push({
-                parameter: p,
-                value: '0'
-              })
-            }
-          }
+          // const tmpSet = new Set(this.standardForm['parameterSelect'])
+          // this.standardForm['parameterSelect'] = Array.from(tmpSet)
+          // for (const p of this.standardForm['parameterSelect']) {
+          //   if (this.standardForm['condition'].indexOf(p) !== -1) {
+          //     this.parameterCheck.push({
+          //       parameter: p,
+          //       value: '0'
+          //     })
+          //   }
+          // }
           this.parameterCheck.sort((a, b) => b['parameter'].length - a['parameter'].length)
           this.$store.commit('parameters/parameterWithValue', this.parameterCheck)
-          this.computeStandard()
+          //this.computeStandard()
         } else {
           this.$store.commit('parameters/parameterWithValue', [])
           this.standardForm['derivedParameterValue'] = 'NULL'
         }
+
+        let standardForStore = { condition: JSON.stringify(this.standardForm['condition']), validity: this.standardForm['validity'] }
+
+        this.$store.dispatch('derivedParameters/clearParameters');
+        // this.$store.dispatch('derivedParameters/updateStandardForm', standardForStore);
+        this.$store.dispatch('derivedParameters/updateStandardForm', this.standardForm);
+
       })
     },
-    computeStandard() {
-      let inputStandard = this.standardForm['inputText']
-      for (const p of this.$store.state.parameters.parameterWithValue) {
-        inputStandard = inputStandard.replaceAll(p['parameter'], p['value'])
-      }
-      this.standardForm['derivedParameterValue'] = eval(inputStandard)
-      this.$store.commit('parameters/derivedParameterValue', this.standardForm['derivedParameterValue'])
+    onStandardChange(value) {
+      this.standardForm.validity = value;
+
+      this.$store.dispatch('derivedParameters/clearParameters');
+      this.$store.dispatch('derivedParameters/updateStandardForm', this.standardForm);
+
     },
+    // computeStandard() {
+    // console.log("this.standardForm!!!!!!!", this.standardForm)
+    // let inputStandard = this.standardForm['condition']
+    // for (const p of this.$store.state.parameters.parameterWithValue) {
+    //   inputStandard = inputStandard.replaceAll(p['parameter'], p['value'])
+    // }
+    // this.standardForm['derivedParameterValue'] = eval(inputStandard)
+    // this.$store.commit('parameters/derivedParameterValue', this.standardForm['derivedParameterValue'])
+    // console.log("is?")
+    //  },
     isNumber(val) {
       const regPos = /^\d+(\.\d+)?$/
       const regNeg = /^(-(([0-9]+\.[0-9]*[1-9][0-9]*)|([0-9]*[1-9][0-9]*\.[0-9]+)|([0-9]*[1-9][0-9]*)))$/
@@ -153,6 +252,4 @@ export default {
   }
 }
 </script>
-
-<style>
-</style>
+<style></style>

@@ -1,12 +1,9 @@
 <template>
-  <el-color-picker
-    v-model="theme"
-    :predefine="['#409EFF', '#1890ff', '#304156','#212121','#11a983', '#13c2c2', '#6959CD', '#f5222d', ]"
-    class="theme-picker"
-    popper-class="theme-picker-dropdown"
-  />
+  <el-color-picker v-model="theme"
+                   :predefine="['#409EFF', '#1890ff', '#304156', '#212121', '#11a983', '#13c2c2', '#6959CD', '#f5222d',]"
+                   class="theme-picker"
+                   popper-class="theme-picker-dropdown" />
 </template>
-
 <script>
 const version = require('element-ui/package.json').version // element-ui version from node_modules
 const ORIGINAL_THEME = '#409EFF' // default color
@@ -25,7 +22,7 @@ export default {
   },
   watch: {
     defaultTheme: {
-      handler: function(val, oldVal) {
+      handler: function (val, oldVal) {
         this.theme = val
       },
       immediate: true
@@ -62,7 +59,7 @@ export default {
 
       if (!this.chalk) {
         const url = `https://unpkg.com/element-ui@${version}/lib/theme-chalk/index.css`
-        await this.getCSSString(url, 'chalk')
+        // await this.getCSSString(url, 'chalk')
       }
 
       const chalkHandler = getHandler('chalk', 'chalk-style')
@@ -95,19 +92,19 @@ export default {
       return newStyle
     },
 
-    getCSSString(url, variable) {
-      return new Promise(resolve => {
-        const xhr = new XMLHttpRequest()
-        xhr.onreadystatechange = () => {
-          if (xhr.readyState === 4 && xhr.status === 200) {
-            this[variable] = xhr.responseText.replace(/@font-face{[^}]+}/, '')
-            resolve()
-          }
-        }
-        xhr.open('GET', url)
-        xhr.send()
-      })
-    },
+    // getCSSString(url, variable) {
+    //   return new Promise(resolve => {
+    //     const xhr = new XMLHttpRequest()
+    //     xhr.onreadystatechange = () => {
+    //       if (xhr.readyState === 4 && xhr.status === 200) {
+    //         this[variable] = xhr.responseText.replace(/@font-face{[^}]+}/, '')
+    //         resolve()
+    //       }
+    //     }
+    //     xhr.open('GET', url)
+    //     xhr.send()
+    //   })
+    // },
 
     getThemeCluster(theme) {
       const tintColor = (color, tint) => {
@@ -156,7 +153,6 @@ export default {
   }
 }
 </script>
-
 <style>
 .theme-message,
 .theme-picker-dropdown {

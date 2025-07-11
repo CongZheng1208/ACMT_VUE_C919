@@ -5,41 +5,42 @@
         <span>ELSE IF</span>
       </el-col>
       <el-col :span="20">
-        <div v-clickOutside="clickOutsideShow" contenteditable="false" :class="this.isShow === 1 ? 'content-arrbox-active' : 'content-arrbox'" v-on:click="focusElseSpan()" >
+        <div v-clickOutside="clickOutsideShow" contenteditable="false" :class="this.isShow === 1 ? 'content-arrbox-active' : 'content-arrbox'" @click="focusElseSpan()">
           <draggable
             v-model="tagsElse"
-            group="compute">
-            <div v-for="(item,index) in tagsElse" class="spanbox" contenteditable="false" >
+            group="compute"
+          >
+            <div v-for="(item,index) in tagsElse" class="spanbox" contenteditable="false">
               <!-- 选择区选择后格式 -->
               <div v-if="item.type">
                 <el-popover
                   placement="bottom"
-                  trigger="hover">
-                  <span>Name: {{item.dataHoverShow[0].Name}}</span><br>
-                  <span>DataFormatType: {{item.dataHoverShow[0].DataFormatType}}</span><br>
-                  <span>ParameterSize: {{item.dataHoverShow[0].ParameterSize}}</span><br>
-                  <span>ATA: {{item.dataHoverShow[0].ATA}}</span><br>
-                  <span>Guid: {{item.dataHoverShow[0].Guid}}</span><br>
-                  <span slot="reference" class="tagspandrag">{{item.value}}</span>
-                  <i slot="reference" class="spanclose" @click="removeElseTag(index,item)"></i>
+                  trigger="hover"
+                >
+                  <span>Name: {{ item.dataHoverShow[0].Name }}</span><br>
+                  <span>DataFormatType: {{ item.dataHoverShow[0].DataFormatType }}</span><br>
+                  <span>ParameterSize: {{ item.dataHoverShow[0].ParameterSize }}</span><br>
+                  <span>ATA: {{ item.dataHoverShow[0].ATA }}</span><br>
+                  <span>Guid: {{ item.dataHoverShow[0].Guid }}</span><br>
+                  <span slot="reference" class="tagspandrag">{{ item.value }}</span>
+                  <i slot="reference" class="spanclose" @click="removeElseTag(index,item)" />
                 </el-popover>
               </div>
               <!-- 自行键入格式-->
               <div v-if="!item.type">
-                <span class="tagspantype">{{item.value}}</span>
-                <span class="spanclose" @click="removeElseTag(index,item)"></span>
+                <span class="tagspantype">{{ item.value }}</span>
+                <span class="spanclose" @click="removeElseTag(index,item)" />
               </div>
             </div>
 
             <!-- <span ref="ElseContent" contenteditable="true" class="tagspaninsert" @keyup.enter="addFromElseSpan()"></span> -->
 
             <PopoverElseSel
-            :scroll-page-load="true"
-            :content-array="contentInfoElse"
-            ref="ElseContent"
-            :refName="getRandomString(32)"
-            >
-            </PopoverElseSel>
+              ref="ElseContent"
+              :scroll-page-load="true"
+              :content-array="contentInfoElse"
+              :ref-name="getRandomString(32)"
+            />
 
           </draggable>
 
@@ -50,169 +51,159 @@
 </template>
 
 <script>
-  import draggable from "vuedraggable"
-  import PopoverElseSel from '../PopoverElseSel'
-  export default {
-    components:{
-      draggable,
-      PopoverElseSel
-    },
+import draggable from 'vuedraggable'
+import PopoverElseSel from '../PopoverElseSel'
+export default {
+  components: {
+    draggable,
+    PopoverElseSel
+  },
 
-    data() {
-      return {
-        contentInfoElse:[],
-        elseString:'',
-        tagsElse:[],
-        indexNum:0,
-        isShow:0
+  directives: {
+    clickOutside: {
+    // 初始化指令
+      bind(el, binding, vnode) {
+        function documentHandler(e) {
+          // 这里判断点击的元素是否是本身，是本身，则返回
+          if (el.contains(e.target)) {
+            return false
+          }
+          // 判断指令中是否绑定了函数
+          if (binding.expression) {
+            binding.value(e)
+          }
+        }
+        // 给当前元素绑定个私有变量，方便在unbind中可以解除事件监听
+        el.__vueClickOutside__ = documentHandler
+        document.addEventListener('click', documentHandler)
+      },
+      update() { },
+      unbind(el, binding) {
+        // 解除事件监听
+        document.removeEventListener('click', el.__vueClickOutside__)
+        delete el.__vueClickOutside__
       }
+    }
+  },
+
+  data() {
+    return {
+      contentInfoElse: [],
+      elseString: '',
+      tagsElse: [],
+      indexNum: 0,
+      isShow: 0
+    }
+  },
+  methods: {
+    // 获得else页面中所需的全部信息
+    dataReceive(data) {
+      this.contentInfoElse = data
     },
-    methods: {
-      //获得else页面中所需的全部信息
-      dataReceive(data){
-        this.contentInfoElse=data
-      },
-      focusElseSpan(){
-        this.isShow=1
-        this.$nextTick(() => {
+    focusElseSpan() {
+      this.isShow = 1
+      this.$nextTick(() => {
         this.$refs.ElseContent.test()
-        this.$bus.$emit('idBindClick',this.indexNum)
-        })
-      },
-      removeElseTag(index, item) {
-        this.tagsElse.splice(index, 1)
-      },
+        this.$bus.$emit('idBindClick', this.indexNum)
+      })
+    },
+    removeElseTag(index, item) {
+      this.tagsElse.splice(index, 1)
+    },
 
-      addFromElseSpanShow(data){
-        this.tagsElse.push(data)
-      },
-      addFromElseSpan(data){
+    addFromElseSpanShow(data) {
+      this.tagsElse.push(data)
+    },
+    addFromElseSpan(data) {
+      this.elseString = data
+      // let temp = {
+      //   value:data,
+      //   type: false,
+      //   guid:'',
+      //   dataHoverShow:{},
+      // }
+      // if(this.$refs.ElseContent.textContent){
+      // this.tagsElse.push(temp)
+      //   this.$refs.ElseContent.textContent=''
+      // }
+      // else return
+    },
 
-        this.elseString=data
+    getRandomString(len) {
+      const _charStr = 'abacdefghjklmnopqrstuvwxyzABCDEFGHJKLMNOPQRSTUVWXYZ0123456789'
+      const min = 0
+      const max = _charStr.length - 1
+      let _str = '' // 定义随机字符串 变量
+      // 判断是否指定长度，否则默认长度为15
+      len = len || 15
+      // 循环生成字符串
+      for (var i = 0, index; i < len; i++) {
+        index = (function(randomIndexFunc, i) {
+          return randomIndexFunc(min, max, i, randomIndexFunc)
+        })(function(min, max, i, _self) {
+          let indexTemp = Math.floor(Math.random() * (max - min + 1) + min)
+          const numStart = _charStr.length - 10
+          if (i == 0 && indexTemp >= numStart) {
+            indexTemp = _self(min, max, i, _self)
+          }
+          return indexTemp
+        }, i)
+        _str += _charStr[index]
+      }
+      return _str
+    },
+
+    addFrom(data) {
+      this.tagsElse.push(data)
+    },
+
+    addIndex(data) {
+      this.indexNum = data
+      console.log(this.indexNum)
+    },
+
+    clickOutsideShow() {
+      this.isShow = 0
+      this.$nextTick(() => {
+        const temp = {
+          value: this.elseString,
+          type: false,
+          guid: '',
+          dataHoverShow: {}
+        }
+        if (this.elseString) {
+          this.tagsElse.push(temp)
+          this.$refs.ElseContent.clearAll()
+          this.elseString = ''
+          this.$refs.ElseContent.show_popover = false
+        } else return
+
         // let temp = {
-        //   value:data,
+        //   value:this.$refs.ElseContent.textContent,
         //   type: false,
         //   guid:'',
         //   dataHoverShow:{},
         // }
         // if(this.$refs.ElseContent.textContent){
-          // this.tagsElse.push(temp)
+        //   this.tagsElse.push(temp)
         //   this.$refs.ElseContent.textContent=''
         // }
         // else return
-      },
-
-      getRandomString(len){
-          let _charStr = 'abacdefghjklmnopqrstuvwxyzABCDEFGHJKLMNOPQRSTUVWXYZ0123456789',
-              min = 0,
-              max = _charStr.length-1,
-              _str = '';                    //定义随机字符串 变量
-          //判断是否指定长度，否则默认长度为15
-          len = len || 15;
-          //循环生成字符串
-          for(var i = 0, index; i < len; i++){
-              index = (function(randomIndexFunc, i){
-                          return randomIndexFunc(min, max, i, randomIndexFunc);
-                      })(function(min, max, i, _self){
-                          let indexTemp = Math.floor(Math.random()*(max-min+1)+min),
-                              numStart = _charStr.length - 10;
-                          if(i==0&&indexTemp >=numStart){
-                              indexTemp = _self(min, max, i, _self);
-                          }
-                          return indexTemp ;
-                      }, i);
-              _str += _charStr[index];
-          }
-          return _str;
-      },
-
-
-      addFrom(data){
-        this.tagsElse.push(data)
-      },
-
-      addIndex(data){
-        this.indexNum=data
-        console.log(this.indexNum)
-      },
-
-      clickOutsideShow(){
-        this.isShow=0
-        this.$nextTick(() => {
-          let temp = {
-            value:this.elseString,
-            type: false,
-            guid:'',
-            dataHoverShow:{},
-          }
-          if(this.elseString){
-            this.tagsElse.push(temp)
-            this.$refs.ElseContent.clearAll()
-            this.elseString=''
-            this.$refs.ElseContent.show_popover=false
-          }
-          else return
-
-          // let temp = {
-          //   value:this.$refs.ElseContent.textContent,
-          //   type: false,
-          //   guid:'',
-          //   dataHoverShow:{},
-          // }
-          // if(this.$refs.ElseContent.textContent){
-          //   this.tagsElse.push(temp)
-          //   this.$refs.ElseContent.textContent=''
-          // }
-          // else return
-        })
-      },
-
+      })
+    },
 
     mounted() {
-      this.$bus.$on('idBindButton',(data)=>{
-				this.indexNum=data
-			})
-
-
-
-      this.$bus.$on('valueReceiveElse',(data)=>{
-        this.elseString=data
-
+      this.$bus.$on('idBindButton', (data) => {
+        this.indexNum = data
       })
 
-
-    },
-    },
-
-    directives: {
-      clickOutside: {
-    // 初始化指令
-        bind (el, binding, vnode) {
-            function documentHandler (e) {
-                // 这里判断点击的元素是否是本身，是本身，则返回
-                if (el.contains(e.target)) {
-                    return false
-                }
-                // 判断指令中是否绑定了函数
-                if (binding.expression) {
-                      binding.value(e)
-                }
-            }
-            // 给当前元素绑定个私有变量，方便在unbind中可以解除事件监听
-            el.__vueClickOutside__ = documentHandler
-            document.addEventListener('click', documentHandler)
-        },
-        update () { },
-        unbind (el, binding) {
-            // 解除事件监听
-            document.removeEventListener('click', el.__vueClickOutside__)
-            delete el.__vueClickOutside__
-
-      }
-      }
+      this.$bus.$on('valueReceiveElse', (data) => {
+        this.elseString = data
+      })
     }
-
   }
+
+}
 </script>
 
 <style scoped>

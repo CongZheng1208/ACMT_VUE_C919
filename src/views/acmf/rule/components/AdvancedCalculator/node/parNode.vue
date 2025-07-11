@@ -6,7 +6,7 @@
         style="float: right; cursor: pointer"
         class="el-icon-close close"
         @click="deleteNode"
-      ></i>
+      />
     </div>
 
     <div class="drag-content">
@@ -30,7 +30,7 @@
           </el-select>
         </el-col>
       </el-row>
-      <el-row> </el-row>
+      <el-row />
       <el-row style="margin-top: 5px" type="flex">
         <el-col :span="8" style="display: flex; align-items: center">
           <el-tag>{{ itemData.userData.title }}</el-tag>
@@ -59,84 +59,84 @@
 
 <script>
 export default {
-  name: "DragNode",
-  data() {
-    return {
-      // 定义一个参数变量值来截取搜索到的参数，减轻渲染负担
-      parameterOptions: [],
-    };
-  },
+  name: 'DragNode',
 
   props: {
     itemData: {
-      type: Object,
+      type: Object
     },
     canvasNode: {
-      type: Object,
+      type: Object
     },
     judgeRoot: {
-      type: Number,
-    },
+      type: Number
+    }
+  },
+  data() {
+    return {
+      // 定义一个参数变量值来截取搜索到的参数，减轻渲染负担
+      parameterOptions: []
+    }
   },
   created() {},
   methods: {
-    /***
+    /** *
      * @description:el-select搜索优化，减轻负担
      * @author:flylongwang
      */
     sliceParameters(val) {
-      if (this.itemData.userData.title == "Parameters") {
+      if (this.itemData.userData.title == 'Parameters') {
         this.parameterOptions = this.$store.state.parameters.totalParameter
           .filter((item) => item.Name.indexOf(val) > -1)
-          .slice(0, 10);
+          .slice(0, 10)
       } else {
         for (let i = 0; i < this.$store.state.rules.totalRule.length; i++) {
-          let tmpObj = {
+          const tmpObj = {
             Name: this.$store.state.rules.totalRule[i].name,
-            Guid: this.$store.state.rules.totalRule[i].name,
-          };
-          this.parameterOptions.push(tmpObj);
+            Guid: this.$store.state.rules.totalRule[i].name
+          }
+          this.parameterOptions.push(tmpObj)
         }
         console.log(this.parameterOptions)
       }
     },
-    /***
+    /** *
      * @description:触发删除操作，并以弹窗操作确保安全
      * @author:flylongwang
      */
     deleteNode() {
       this.$confirm(
-        "This operation will permanently delete the node and its child nodes. Do you want to continue?",
-        "Notice",
+        'This operation will permanently delete the node and its child nodes. Do you want to continue?',
+        'Notice',
         {
-          confirmButtonText: "confirm",
-          cancelButtonText: "cancel",
-          type: "warning",
+          confirmButtonText: 'confirm',
+          cancelButtonText: 'cancel',
+          type: 'warning'
         }
       )
         .then(() => {
-          this.$emit("del", this.itemData.id);
+          this.$emit('del', this.itemData.id)
           if (this.$store.state.rules.judgeRoot == 0) {
             this.$message({
-              type: "success",
-              message: "successfully deleted!",
-            });
+              type: 'success',
+              message: 'successfully deleted!'
+            })
           } else {
             this.$message({
-              type: "warning",
-              message: "disable deletion of root node!",
-            });
+              type: 'warning',
+              message: 'disable deletion of root node!'
+            })
           }
         })
         .catch(() => {
           this.$message({
-            type: "info",
-            message: "failed deleted!",
-          });
-        });
-    },
-  },
-};
+            type: 'info',
+            message: 'failed deleted!'
+          })
+        })
+    }
+  }
+}
 </script>
 
 <style scoped>

@@ -1,166 +1,115 @@
 <template>
-  <div class="app-container">
-    <el-row>
-      <el-button
-        type="primary"
-        @click="handleAddRole"
-      >New Role</el-button>
+  <div>
+    <el-row style="padding: 1vh; margin: 1vh;">
+      <el-button type="primary"
+                 @click="handleAddRole">New Role</el-button>
     </el-row>
-    <el-row>
-      <el-table
-        :data="rolesList"
-        style="width: 100%;margin-top:30px;  max-height: 300px; overflow-y: auto;"
-        border
-      >
-        <el-table-column
-          align="center"
-          label="Id"
-          width="100"
-        >
+    <el-row style="margin: 1vh;">
+      <el-table :data="rolesList"
+                style="width: 100%; table-layout: fixed; z-index: 0;"
+                height="80vh">
+        <el-table-column align="center"
+                         label="Id"
+                         width="100">
           <template slot-scope="scope"> {{ scope.row.id }} </template>
         </el-table-column>
-        <el-table-column
-          align="center"
-          label="Role Name"
-          width="220"
-        >
+        <el-table-column align="center"
+                         label="Role Name"
+                         width="270">
           <template slot-scope="scope"> {{ scope.row.name }} </template>
         </el-table-column>
-        <el-table-column
-          align="center"
-          label="Role Key"
-          width="150"
-        >
+        <el-table-column align="center"
+                         label="Role Key"
+                         width="150">
           <template slot-scope="scope"> {{ scope.row.key }} </template>
         </el-table-column>
-        <el-table-column
-          align="center"
-          label="Status"
-          width="120"
-        >
+        <el-table-column align="center"
+                         label="Status"
+                         width="120">
           <template slot-scope="scope"> {{ scope.row.status }} </template>
         </el-table-column>
-        <el-table-column
-          align="center"
-          label="Update Time"
-          width="220"
-        >
+        <el-table-column align="center"
+                         label="Update Time"
+                         width="320">
           <template slot-scope="scope"> {{ scope.row.update_datetime }} </template>
         </el-table-column>
-        <el-table-column
-          align="center"
-          label="Modifier Name"
-          width="220"
-        >
+        <el-table-column align="center"
+                         label="Modifier Name"
+                         width="220">
           <template slot-scope="scope"> {{ scope.row.modifier_name }} </template>
         </el-table-column>
-        <el-table-column
-          align="center"
-          fixed="right"
-          width="320"
-          label="Operations"
-        >
+        <el-table-column align="center"
+                         fixed="right"
+                         width="320"
+                         label="Operations">
           <template slot-scope="scope">
-            <el-button
-              type="primary"
-              size="small"
-              @click="handleEdit(scope)"
-            >Edit</el-button>
-            <el-button
-              type="primary"
-              size="small"
-              @click="handlePremissionEdit(scope)"
-            >Config</el-button>
-            <el-button
-              type="danger"
-              size="small"
-              @click="handleDelete(scope)"
-            >Delete</el-button>
+            <el-button type="primary"
+                       size="small"
+                       @click="handleEdit(scope)">Edit</el-button>
+            <el-button type="primary"
+                       size="small"
+                       @click="handlePremissionEdit(scope)">Config</el-button>
+            <el-button type="danger"
+                       size="small"
+                       @click="handleDelete(scope)">Delete</el-button>
           </template>
         </el-table-column>
       </el-table>
     </el-row>
-    <el-row>
-      <el-pagination
-        background
-        style="width: 100%;margin-top:30px;"
-        layout="total, sizes, prev, pager, next, jumper"
-        :total="total"
-        :page-size="pageSize"
-        :page-sizes="[20, 50, 100, 200]"
-        :current-page.sync="currentPage"
-        @size-change="handleSizeChange"
-        @current-change="handleCurrentChange"
-      />
+    <el-row class="pageTail">
+      <el-pagination background
+                     layout="total, sizes, prev, pager, next, jumper"
+                     :total="total"
+                     :page-size="pageSize"
+                     :page-sizes="[20, 50, 100, 200]"
+                     :current-page.sync="currentPage"
+                     @size-change="handleSizeChange"
+                     @current-change="handleCurrentChange" />
     </el-row>
-    <el-dialog
-      :visible.sync="dialogVisible"
-      :title="dialogType === 'edit' ? 'Edit Role' : 'New Role'"
-    >
-      <el-form
-        :model="role"
-        label-width="80px"
-        label-position="left"
-      >
+    <el-dialog :visible.sync="dialogVisible"
+               :title="dialogType === 'edit' ? 'Edit Role' : 'New Role'">
+      <el-form :model="role"
+               label-width="80px"
+               label-position="left">
         <el-form-item label="Name">
-          <el-input
-            v-model="role.name"
-            placeholder="Role Name"
-          />
+          <el-input v-model="role.name"
+                    placeholder="Role Name" />
         </el-form-item>
         <el-form-item label="Key">
-          <el-input
-            v-model="role.key"
-            placeholder="Role Key"
-          />
+          <el-input v-model="role.key"
+                    placeholder="Role Key" />
         </el-form-item>
       </el-form>
       <div style="text-align:right;">
-        <el-button
-          type="danger"
-          @click="dialogVisible = false"
-        >Cancel</el-button>
-        <el-button
-          type="primary"
-          @click="confirmRole"
-        >Confirm</el-button>
+        <el-button type="danger"
+                   @click="dialogVisible = false">Cancel</el-button>
+        <el-button type="primary"
+                   @click="confirmRole">Confirm</el-button>
       </div>
     </el-dialog>
-    <el-dialog
-      :visible.sync="dialogPremissionVisible"
-      :title="'Configure Role Permissions'"
-    >
-      <el-form
-        :model="role"
-        label-width="80px"
-        label-position="left"
-      >
+    <el-dialog :visible.sync="dialogPremissionVisible"
+               :title="'Configure Role Permissions'">
+      <el-form :model="role"
+               label-width="80px"
+               label-position="left">
         <el-form-item label="Key">
-          <el-input
-            v-model="role.key"
-            placeholder="Role Key"
-          />
+          <el-input v-model="role.key"
+                    placeholder="Role Key" />
         </el-form-item>
         <el-form-item label="Menus">
-          <el-tree
-            ref="tree"
-            show-checkbox
-            :data="routesData"
-            class="permission-tree"
-            node-key="id"
-            :props="defaultProps"
-          />
+          <el-tree ref="tree"
+                   show-checkbox
+                   :data="routesData"
+                   class="permission-tree"
+                   node-key="id"
+                   :props="defaultProps" />
         </el-form-item>
       </el-form>
       <div style="text-align:right;">
-        <el-button
-          type="danger"
-          @click="dialogPremissionVisible = false"
-        >Cancel</el-button>
-        <el-button
-          type="primary"
-          @click="confirmPremissionRole"
-        >Confirm</el-button>
+        <el-button type="danger"
+                   @click="dialogPremissionVisible = false">Cancel</el-button>
+        <el-button type="primary"
+                   @click="confirmPremissionRole">Confirm</el-button>
       </div>
     </el-dialog>
   </div>
@@ -169,7 +118,6 @@
 import path from 'path'
 import { deepClone } from '@/utils'
 import { getRoles, addRole, deleteRole, updateRole, getRolePremission, setRolePremission } from '@/api/role'
-import { getRules, addRule, updateRule } from '@/api/rule'
 
 const defaultRole = {
   key: '',
@@ -197,129 +145,6 @@ export default {
       total: 0,
       pageSize: 20,
       currentPage: 1,
-      dataForAdd: {
-        aircraft_part: '24-0000-HF_RPDU_UP_1',
-        condition: '[{"condition":"","memory":[],"timer":[]}]',
-        delay: 0,
-        event_record: 1,
-        group_info: 'Default_File_Event',
-        init_state: 'No Value',
-        log_limit: 0,
-        name: '123123',
-        rate: '1 Hz',
-        state_filter: 0,
-        trigger: 'changes from False to True',
-        trigger_limit: 0
-      },
-
-      dataForAdd1: {
-        aircraft_part: '1',
-        condition:
-          `[
-          {
-            condition: "(param_value_unscaled( N1_Vibration_Exceedance_LA ) OR param_value_unscaled( N1_Vibration_Exceedance_LB ) OR param_value_unscaled( N1_Vibration_Exceedance_RA ) OR param_value_unscaled( N1_Vibration_Exceedance_RB )) AND MEM == 0",
-            memory: [
-              {
-                type: "Store in memory",
-                condition: "1"
-              }
-            ],
-            timer: [
-              {
-                type: "Timer1",
-                condition: "Reset"
-              },
-              {
-                type: "Timer1",
-                condition: "Start"
-              }
-            ]
-          },
-          {
-            condition: "(MEM == 1) AND (Timer1 > 60000)",
-            memory: [
-              {
-                type: "Clear memory",
-                condition: "1"
-              }
-            ],
-            timer: []
-          },
-          {
-            condition: "MEM==1",
-            memory: [],
-            timer: []
-          }
-        ]`,
-        delay: 0,
-        event_record: null,
-        group_info: 'default',
-        guid: '946c600e-6e81-11ef-acdc-254d13782243',
-        init_state: null,
-        log_limit: 0,
-        modifier_name: null,
-        name: 'N1 Vibration Exceedance_Open',
-        rate: 'e16_0',
-        state_filter: null,
-        task_id: null,
-        trigger: 'change from False to True',
-        trigger_limit: 0
-      },
-      dataForUpload: {
-        id: 182,
-        aircraft_part: '1',
-        condition:
-
-          `[
-          {
-            condition: "(param_value_unscaled( N1_Vibration_Exceedance_LA ) OR param_value_unscaled( N1_Vibration_Exceedance_LB ) OR param_value_unscaled( N1_Vibration_Exceedance_RA ) OR param_value_unscaled( N1_Vibration_Exceedance_RB )) AND MEM == 0",
-            memory: [
-              {
-                type: "Store in memory",
-                condition: "1"
-              }
-            ],
-            timer: [
-              {
-                type: "Timer1",
-                condition: "Reset"
-              },
-              {
-                type: "Timer1",
-                condition: "Start"
-              }
-            ]
-          },
-          {
-            condition: "(MEM == 1) AND (Timer1 > 60000)",
-            memory: [
-              {
-                type: "Clear memory",
-                condition: "1"
-              }
-            ],
-            timer: []
-          },
-          {
-            condition: "MEM==1",
-            memory: [],
-            timer: []
-          }
-        ]`,
-        delay: 0,
-        event_record: null,
-        group_info: 'default',
-        guid: '946c600e-6e81-11ef-acdc-254d13782243',
-        init_state: null,
-        log_limit: 0,
-        modifier_name: null,
-        name: 'N1 Vibration Exceedance_Open',
-        rate: 'e16_0',
-        state_filter: null,
-        task_id: null,
-        trigger: 'change from False to True',
-        trigger_limit: 0
-      }
     }
   },
   computed: {
@@ -332,12 +157,6 @@ export default {
       page: 1,
       limit: 20
     })
-    this.getRules({
-      page: 1,
-      limit: 20
-    })
-    // this.addRule()
-    // this.updateRule()
   },
   methods: {
     fetchDataByPage() {
@@ -359,21 +178,6 @@ export default {
       const res = await getRoles(params)
       this.rolesList = res.data
       this.total = res.total
-    },
-
-    async getRules(params) {
-      console.log(params)
-      const res = await getRules(params)
-      console.log('get:', res)
-    },
-
-    async addRule() {
-      const res = await addRule(this.dataForAdd1)
-      console.log('post:', res)
-    },
-    async updateRule() {
-      const res = await updateRule(this.dataForUpload)
-      console.log('put:', res)
     },
     generateRoutes(routes) {
       // 创建空数组用于存储转换后的路由数据
@@ -459,7 +263,7 @@ export default {
         cancelButtonText: 'Cancel',
         type: 'warning'
       })
-        .then(async() => {
+        .then(async () => {
           await deleteRole(row.id)
           this.rolesList.splice($index, 1)
           this.$message({
@@ -532,14 +336,29 @@ export default {
 }
 </script>
 <style lang="scss" scoped>
-.app-container {
-  .roles-table {
-    margin-top: 30px;
-    height: 100vh
-  }
+.permission-tree {
+  margin-bottom: 30px;
+}
 
-  .permission-tree {
-    margin-bottom: 30px;
-  }
+
+.pageTail {
+  display: flex;
+  position: fixed;
+  /* 使用 fixed 而不是 absolute */
+  background-color: white;
+  bottom: 0;
+  /* 使框固定在底部 */
+  padding: 1vh;
+  /* 可以根据需要调节内边距 */
+  width: 100%;
+  /* 100% 宽度 */
+  height: 7vh;
+  /* 固定高度，可以根据需要调整 */
+  z-index: 100;
+  /* 确保在其他元素之上 */
+  border-top: 1px solid #ddd;
+  /* 上边框样式 */
+  box-sizing: border-box;
+  /* 确保 padding 和 border 包含在总高度内 */
 }
 </style>

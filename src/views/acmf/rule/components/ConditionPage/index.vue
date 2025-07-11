@@ -3,687 +3,668 @@
 @intro: condition2.0
 -->
 <template>
-  <div style="height: 80vh">
+  <div>
     <el-row :gutter="20">
       <el-col :span="16">
-        <div style="height: 70vh; overflowx: auto">
-          <el-row>
-            <p>
-              <b>Formula Editor</b>
-            </p>
-          </el-row>
-          <el-row>
-            <el-col :span="2">
-              <el-row>
-                <span>IF</span>
-              </el-row>
-            </el-col>
-            <el-col :span="22">
-              <EditBox ref="ifIndex" />
-            </el-col>
-          </el-row>
-          <el-row
-            v-for="(item, index) in elseComputeIndex"
-            :key="index"
-            style="margin-top: 10px"
-          >
-            <el-col :span="2">
-              <span>ELSE IF</span>
-            </el-col>
-            <el-col :span="22">
-              <EditBox ref="elseIndex" />
-            </el-col>
-          </el-row>
-          <el-row style="margin-top: 10px">
-            <el-col :push="2" :span="14">
-              <el-button
-                style="width: 90px"
-                type="info"
-                icon="el-icon-plus"
-                size="mini"
-                @click="addElseCompute()"
-              />
-              <el-button
-                style="width: 90px"
-                type="info"
-                icon="el-icon-minus"
-                size="mini"
-                @click="removeElseCompute()"
-              />
-            </el-col>
-          </el-row>
-        </div>
+        <el-tabs type="border-card"
+                 style="height: 80vh; overflow: auto;">
+          <el-tab-pane label="Formula Editor">
+            <el-row v-for="(item, index) in editIndex"
+                    :key="index"
+                    style="margin-top: 10px">
+              <el-col :span="2">
+                <el-row>
+                  <span v-if="index == 0">IF</span>
+                  <span v-if="index != 0">ELSE IF</span>
+                </el-row>
+              </el-col>
+              <el-col :span="22">
+                <EditBox ref="editBox"
+                         :index="index"
+                         :selected-data="$store.getters.parameters"
+                         :content="contentInfo[index]"
+                         @passIndex="handleIndex"
+                         :cursor-position-changed="updateCursorPosition" />
+              </el-col>
+            </el-row>
+            <el-row style="margin-top: 10px">
+              <el-col :push="2"
+                      :span="14">
+                <el-button style="width: 90px"
+                           type="info"
+                           icon="el-icon-plus"
+                           size="mini"
+                           @click="addElseCompute()" />
+                <el-button style="width: 90px"
+                           type="info"
+                           icon="el-icon-minus"
+                           size="mini"
+                           @click="removeElseCompute()" />
+              </el-col>
+            </el-row>
+          </el-tab-pane>
+        </el-tabs>
       </el-col>
-
       <el-col :span="8">
-        <p>
-          <b>Building Blocks</b>
-        </p>
-        <!-- 主面板的右方区域 -->
-        <div>
-          <el-row>
-            <el-col>
-              <el-button
-                v-for="(operator, index) in operator[0]"
-                :key="index"
-                plain
-                :type="operator.type"
-                style="width: 65px"
-                size="mini"
-                @click="addContent(operator.name)"
-                >{{ operator.name }}</el-button
-              >
-            </el-col>
-          </el-row>
-          <el-row>
-            <el-col>
-              <el-button
-                v-for="(operator, index) in operator[1]"
-                :key="index"
-                style="width: 65px"
-                :type="operator.type"
-                plain
-                size="mini"
-                @click="addContent(operator.name)"
-                >{{ operator.name }}</el-button
-              >
-            </el-col>
-          </el-row>
-          <el-row>
-            <el-col>
-              <el-button
-                v-for="(operator, index) in operator[2]"
-                :key="index"
-                style="width: 65px"
-                :type="operator.type"
-                size="mini"
-                plain
-                @click="addContent(operator.name)"
-                >{{ operator.name }}</el-button
-              >
-            </el-col>
-          </el-row>
-          <el-row>
-            <el-col>
-              <el-button
-                v-for="(operator, index) in operator[3]"
-                :key="index"
-                style="width: 65px"
-                :type="operator.type"
-                size="mini"
-                plain
-                @click="addContent(operator.name)"
-                >{{ operator.name }}</el-button
-              >
-            </el-col>
-          </el-row>
-          <el-row>
-            <el-col>
-              <el-button
-                v-for="(operator, index) in operator[4]"
-                :key="index"
-                style="width: 65px"
-                :type="operator.type"
-                size="mini"
-                plain
-                @click="addContent(operator.name)"
-                >{{ operator.name }}</el-button
-              >
-            </el-col>
-          </el-row>
-          <el-row style="margin-top: 10px">
-            <el-col :span="12">
-              <p>
-                <b>Input Parameter Name</b>
-              </p>
-              <el-select
-                v-model="dataSelect"
-                size="small"
-                filterable
-                remote
-                :remote-method="sliceParameters"
-              >
-                <el-option
-                  v-for="item in parameterOptions"
-                  :key="item.Guid"
-                  :value="item.Name"
-                  :label="item.Name"
-                />
-              </el-select>
-            </el-col>
-            <el-col :span="12">
-              <p>
-                <b>Parameter Decoding</b>
-              </p>
-              <el-select
-                v-model="functionSelect"
-                size="small"
-                class="custom-dropdown"
-                filterable
-              >
-                <el-option
-                  v-for="item in functionOptions"
-                  :key="item.label"
-                  :value="item.value"
-                  :label="item.label"
-                />
-              </el-select>
-            </el-col>
-          </el-row>
-          <el-row style="margin-top: 10px">
-            <el-button type="primary" size="mini" @click="addFromSelect"
-              >录入</el-button
-            >
-          </el-row>
-
-          <!-- 处理event -->
-          <el-row style="margin-top: 10px">
-            <el-col :span="12">
-              <p>
-                <b>Input Event Name</b>
-              </p>
-              <el-select v-model="eventNameSelect" size="small" filterable>
-                <el-option
-                  v-for="item in $store.state.rules.totalRule"
-                  :key="item.name"
-                  :value="item.name"
-                  :label="item.name"
-                />
-              </el-select>
-            </el-col>
-            <el-col :span="12">
-              <p>
-                <b>Event Decoding</b>
-              </p>
-              <el-select
-                v-model="eventFunctionSelect"
-                size="small"
-                class="custom-dropdown"
-                filterable
-              >
-                <el-option
-                  v-for="item in eventFunctionOptions"
-                  :key="item.label"
-                  :value="item.value"
-                  :label="item.label"
-                />
-              </el-select>
-            </el-col>
-          </el-row>
-
-          <el-row style="margin-top: 10px">
-            <el-button type="primary" size="mini" @click="addEventFromSelect"
-              >录入</el-button
-            >
-          </el-row>
-        </div>
+        <el-tabs type="border-card"
+                 style="margin-right: 20px; height: 80vh; overflow: auto;">
+          <el-tab-pane label="Building Blocks">
+            <div>
+              <el-row>
+                <el-col>
+                  <el-button v-for="(operator, index) in operator[0]"
+                             :key="index"
+                             plain
+                             :type="operator.type"
+                             style="width: 65px"
+                             size="mini"
+                             @click="addContent(operator.name)">{{ operator.name }}</el-button>
+                </el-col>
+              </el-row>
+              <el-row>
+                <el-col>
+                  <el-button v-for="(operator, index) in operator[1]"
+                             :key="index"
+                             style="width: 65px"
+                             :type="operator.type"
+                             plain
+                             size="mini"
+                             @click="addContent(operator.name)">{{ operator.name }}</el-button>
+                </el-col>
+              </el-row>
+              <el-row>
+                <el-col>
+                  <el-button v-for="(operator, index) in operator[2]"
+                             :key="index"
+                             style="width: 65px"
+                             :type="operator.type"
+                             size="mini"
+                             plain
+                             @click="addContent(operator.name)">{{ operator.name }}</el-button>
+                </el-col>
+              </el-row>
+              <el-row>
+                <el-col>
+                  <el-button v-for="(operator, index) in operator[3]"
+                             :key="index"
+                             style="width: 65px"
+                             :type="operator.type"
+                             size="mini"
+                             plain
+                             @click="addContent(operator.name)">{{ operator.name }}</el-button>
+                </el-col>
+              </el-row>
+              <el-row>
+                <el-col>
+                  <el-button v-for="(operator, index) in operator[4]"
+                             :key="index"
+                             style="width: 65px"
+                             :type="operator.type"
+                             size="mini"
+                             plain
+                             @click="addContent(operator.name)">{{ operator.name }}</el-button>
+                </el-col>
+              </el-row>
+              <el-row>
+                <el-col>
+                  <el-button v-for="(operator, index) in operator[5]"
+                             :key="index"
+                             style="width: 65px"
+                             :type="operator.type"
+                             size="mini"
+                             plain
+                             @click="addContent(operator.name)">{{ operator.name }}</el-button>
+                </el-col>
+              </el-row>
+              <el-row style="margin-top: 10px">
+                <el-col :span="12">
+                  <p>
+                    <b>Input Parameter Name</b>
+                  </p>
+                  <el-select v-model="selectedGuid"
+                             size="small"
+                             filterable
+                             clearable
+                             remote
+                             :remote-method="parameterSearch"
+                             reserve-keyword
+                             placeholder="parameter name"
+                             :loading="select1Loading">
+                    <el-option v-for="item in parameterOptions"
+                               :key="item.Guid"
+                               :value="item.Name"
+                               :label="item.Name" />
+                  </el-select>
+                </el-col>
+                <el-col :span="12">
+                  <p>
+                    <b>Parameter Decoding</b>
+                  </p>
+                  <el-select v-model="functionSelect"
+                             size="small"
+                             filterable
+                             remote
+                             reserve-keyword
+                             :loading="select2Loading">
+                    <el-option v-for="item in functionOptions"
+                               :key="item.id"
+                               :value="item.value"
+                               :label="item.label" />
+                  </el-select>
+                </el-col>
+              </el-row>
+              <el-row style="margin-top: 10px">
+                <el-button type="primary"
+                           size="mini"
+                           @click="addFromSelect">Input</el-button>
+              </el-row>
+              <!-- 处理event -->
+              <el-row style="margin-top: 10px">
+                <el-col :span="12">
+                  <p>
+                    <b>Input Event Name</b>
+                  </p>
+                  <el-select v-model="eventNameSelect"
+                             size="small"
+                             filterable
+                             remote
+                             :remote-method="eventSearch"
+                             reserve-keyword
+                             placeholder="Event name"
+                             :loading="select1Loading">
+                    <el-option v-for="item in eventOptions"
+                               :key="item.Guid"
+                               :value="item.Name"
+                               :label="item.Name" />
+                  </el-select>
+                  <!-- <el-select v-model="eventNameSelect"
+                         size="small"
+                         filterable>
+                <el-option v-for="item in $store.state.rules.totalRule"
+                           :key="item.name"
+                           :value="item.name"
+                           :label="item.name" />
+              </el-select> -->
+                </el-col>
+                <el-col :span="12">
+                  <p>
+                    <b>Event Decoding</b>
+                  </p>
+                  <el-select v-model="eventFunctionSelect"
+                             size="small"
+                             class="custom-dropdown"
+                             filterable>
+                    <el-option v-for="item in eventFunctionOptions"
+                               :key="item.label"
+                               :value="item.value"
+                               :label="item.label" />
+                  </el-select>
+                </el-col>
+              </el-row>
+              <el-row style="margin-top: 10px">
+                <el-button type="primary"
+                           size="mini"
+                           @click="addEventFromSelect">Input</el-button>
+              </el-row>
+            </div>
+          </el-tab-pane>
+        </el-tabs>
       </el-col>
     </el-row>
   </div>
 </template>
-
 <script>
-import EditBox from "../EditBox";
-import { reformParameter } from "@/utils/xmlParse.js";
+import { getParameter } from '@/api/parameterDistinctInfo.js'
+import { getRules } from '@/api/rule.js'
+
+import EditBox from '../EditBox'
 export default {
   components: {
-    EditBox,
+    EditBox
+  },
+  props: {
+    content: {
+      type: Array,
+      required: true
+    }
   },
   data() {
     return {
+      formData: {
+        condition: '',
+        memory: [],
+        timer: [],
+        parameters: []
+      },
+
       // 定义一个参数变量值来截取搜索到的参数，减轻渲染负担
       parameterOptions: [],
+      eventOptions: [],
+      select1Loading: false,
+      select2Loading: false,
       saveJson: [],
-      functionSelect: "",
-      dataSelect: "",
+      functionSelect: '',
+      dataSelect: {},
       contentInfo: [],
+      editIndex: [{}],
       elseComputeIndex: [],
       functionOptions: [
         {
-          label: "Scaled Value",
-          value: "param_value_scaled",
+          label: 'Scaled Value',
+          value: 'param_value_scaled'
         },
         {
-          label: "Is_Valid ?",
-          value: "param_is_valid",
+          label: 'Is_Valid ?',
+          value: 'param_is_valid'
         },
         {
-          label: "Is_Updated ?",
-          value: "param_is_updated",
+          label: 'Is_Updated ?',
+          value: 'param_is_updated'
         },
         {
-          label: "Is_Acquired",
-          value: "param_is_acquired",
+          label: 'Is_Acquired',
+          value: 'param_is_acquired'
         },
         {
-          label: "Is_Derived",
-          value: "param_is_derived",
+          label: 'Is_Derived',
+          value: 'param_is_derived'
         },
         {
-          label: "Unscaled Value",
-          value: "param_value_unscaled",
+          label: 'Unscaled Value',
+          value: 'param_value_unscaled'
         },
         {
-          label: "Unmasked Validity",
-          value: "param_validity_unmasked",
+          label: 'Unmasked Validity',
+          value: 'param_validity_unmasked'
         },
         {
-          label: "Raw Value & Validity",
-          value: "param_raw",
-        },
+          label: 'Raw Value & Validity',
+          value: 'param_raw'
+        }
       ],
       operator: [
         [
           {
-            name: "MEM",
-            type: "primary",
-            icon: "",
+            name: ' MEM ',
+            type: 'primary',
+            icon: ''
           },
           {
-            name: "Timer1",
-            type: "",
-            icon: "el-icon-star-off",
+            name: ' Timer1 ',
+            type: '',
+            icon: 'el-icon-star-off'
           },
           {
-            name: "Timer2",
-            type: "",
-            icon: "el-icon-star-off",
+            name: ' Timer2 ',
+            type: '',
+            icon: 'el-icon-star-off'
           },
           {
-            name: "<",
-            type: "primary",
-            icon: "",
+            name: ' < ',
+            type: 'primary',
+            icon: ''
           },
           {
-            name: "<=",
-            type: "primary",
-            icon: "",
+            name: ' <= ',
+            type: 'primary',
+            icon: ''
+          }
+        ],
+        [
+          {
+            name: ' AND ',
+            type: 'primary',
+            icon: ''
+          },
+          {
+            name: ' (',
+            type: '',
+            icon: ''
+          },
+          {
+            name: ') ',
+            type: '',
+            icon: ''
+          },
+          {
+            name: ' > ',
+            type: 'primary',
+            icon: ''
+          },
+          {
+            name: ' >= ',
+            type: 'primary',
+            icon: ''
+          }
+        ],
+        [
+          {
+            name: ' OR ',
+            type: 'primary',
+            icon: ''
+          },
+          {
+            name: ' 7 ',
+            type: '',
+            icon: ''
+          },
+          {
+            name: ' 8 ',
+            type: '',
+            icon: ''
+          },
+          {
+            name: ' 9 ',
+            type: '',
+            icon: ''
+          },
+          {
+            name: ' != ',
+            type: 'primary',
+            icon: ''
+          }
+        ],
+        [
+          {
+            name: ' XOR ',
+            type: 'primary',
+            icon: ''
+          },
+          {
+            name: ' 4 ',
+            type: '',
+            icon: ''
+          },
+          {
+            name: ' 5 ',
+            type: '',
+            icon: ''
+          },
+          {
+            name: ' 6 ',
+            type: '',
+            icon: ''
+          },
+          {
+            name: ' == ',
+            type: 'primary',
+            icon: ''
+          }
+        ],
+        [
+          {
+            name: ' True ',
+            type: 'primary',
+            icon: ''
+          },
+          {
+            name: ' 1 ',
+            type: '',
+            icon: ''
+          },
+          {
+            name: ' 2 ',
+            type: '',
+            icon: ''
+          },
+          {
+            name: ' 3 ',
+            type: '',
+            icon: ''
           },
         ],
         [
           {
-            name: "AND",
-            type: "primary",
-            icon: "",
+            name: ' False ',
+            type: 'primary',
+            icon: ''
           },
           {
-            name: "(",
-            type: "",
-            icon: "",
+            name: ' 0 ',
+            type: '',
+            icon: ''
           },
           {
-            name: ")",
-            type: "",
-            icon: "",
+            name: '.',
+            type: '',
+            icon: ''
           },
           {
-            name: ">",
-            type: "primary",
-            icon: "",
+            name: ' \' ',
+            type: '',
+            icon: ''
           },
-          {
-            name: ">=",
-            type: "primary",
-            icon: "",
-          },
-        ],
-        [
-          {
-            name: "OR",
-            type: "primary",
-            icon: "",
-          },
-          {
-            name: "7",
-            type: "",
-            icon: "",
-          },
-          {
-            name: "8",
-            type: "",
-            icon: "",
-          },
-          {
-            name: "9",
-            type: "",
-            icon: "",
-          },
-          {
-            name: "!=",
-            type: "primary",
-            icon: "",
-          },
-        ],
-        [
-          {
-            name: "XOR",
-            type: "primary",
-            icon: "",
-          },
-          {
-            name: "4",
-            type: "",
-            icon: "",
-          },
-          {
-            name: "5",
-            type: "",
-            icon: "",
-          },
-          {
-            name: "6",
-            type: "",
-            icon: "",
-          },
-          {
-            name: "=",
-            type: "primary",
-            icon: "",
-          },
-        ],
-        [
-          {
-            name: "TRUE",
-            type: "primary",
-            icon: "",
-          },
-          {
-            name: "1",
-            type: "",
-            icon: "",
-          },
-          {
-            name: "2",
-            type: "",
-            icon: "",
-          },
-          {
-            name: "3",
-            type: "",
-            icon: "",
-          },
-          {
-            name: "FALSE",
-            type: "primary",
-            icon: "",
-          },
-        ],
+        ]
       ],
       eventFunctionOptions: [
         {
-          label: "Current State",
-          value: "event_current_state",
+          label: 'Current State',
+          value: 'event_current_state'
         },
         {
-          label: "Current State Elapsed Time",
-          value: "event_current_state_time",
+          label: 'Current State Elapsed Time',
+          value: 'event_current_state_time'
         },
         {
-          label: "Previous State",
-          value: "event_previous_state",
+          label: 'Previous State',
+          value: 'event_previous_state'
         },
         {
-          label: "Previous State Elapsed Time",
-          value: "event_previous_state_time",
-        },
+          label: 'Previous State Elapsed Time',
+          value: 'event_previous_state_time'
+        }
       ],
-      eventFunctionSelect: "",
-      eventNameSelect: "",
-      cursorPosition: "",
-    };
+      eventFunctionSelect: '',
+      eventNameSelect: '',
+      cursorPosition: '0',
+      index1: -1,
+      index2: -1,
+      // 记录所有选择过的参数和事件
+      selectedData: [],
+      selectedConditionName: "",
+      selectedGuid: null,
+      allParameterOptions: []
+    }
   },
-
-  computed: {
-    trigger: function () {
-      return this.$store.state.parameters.contentInfo;
-    },
+  created() {
+    const storedProjectId = localStorage.getItem('project_id');
+    if (storedProjectId) {
+      this.$store.dispatch('user/setProject', storedProjectId);
+    }
   },
   watch: {
-    // el-tab中v-model中的值貌似并不会直接触发页面的渲染变化
-    trigger: function (newVal, oldVal) {
-      const tmpStr = reformParameter();
-      this.$store.commit("parameters/reformedParameter", tmpStr);
+    content(newValue, oldValue) {
+      this.contentInfo = newValue
+      console.log("this.contentInfo", this.contentInfo)
+      if (newValue.length != 0) {
+        this.selectedData = newValue[0].parameters
+      } else {
+        this.selectedData = []
+      }
+      this.editIndex = [{}]
+      for (let i = 0; i < newValue.length - 1; i++) {
+        this.$set(this.editIndex, this.editIndex.length, {})
+      }
     },
+    deep: true
   },
-
   mounted() {
-    const tmpStr = reformParameter();
-    this.$store.commit("parameters/reformedParameter", tmpStr);
-    let tmpHash = [];
-    let tmpHash1 = [];
-
-    for (const parameter of this.$store.state.parameters.reformedParameter) {
-      const tmpstr = parameter["function"] + "(" + parameter["parameter"] + ")";
-      tmpHash[tmpstr] = tmpstr;
-
-      let tmpstr1 = parameter["function"] + parameter["parameter"];
-      tmpstr1 = tmpstr1.replaceAll(" ", "");
-
-      tmpHash1[tmpstr1] = tmpstr1;
-    }
-    this.$store.commit("parameters/harshValidatePar", tmpHash);
-    this.$store.commit("parameters/harshValidatePar1", tmpHash1);
+    this.conditions = this.contentInfo
+    getParameter({ project_id: this.$store.getters.project_id }).then((res) => {
+      console.log("parameterDistinctInfo:", res)
+      this.allParameterOptions = res.data.map((each) => ({
+        Name: each.parameter_name,
+        Guid: each.guid
+      }))
+    })
+  },
+  computed: {
+    // 计算属性用于获取对应的 Name
+    selectedParameterName() {
+      const selectedItem = this.allParameterOptions.find(item => item.Guid === this.selectedGuid);
+      return selectedItem ? selectedItem.Name : '';
+    },
   },
 
   methods: {
-    /***
+    addMemory() {
+      this.formData.memory.push({ type: '', condition: '' });
+    },
+    removeMemory(index) {
+      this.formData.memory.splice(index, 1);
+    },
+    addTimer() {
+      this.formData.timer.push({ type: '', condition: '' });
+    },
+    removeTimer(index) {
+      this.formData.timer.splice(index, 1);
+    },
+
+    saveSelected(item) {
+      this.selectedData.push(item)
+    },
+
+    updateCursorPosition(position) {
+      const textArea = this.$refs.editBox[this.index1].$el.querySelector('textarea');
+      this.cursorPosition = textArea.selectionStart;
+      console.log("Current cursor position:", this.cursorPosition);  // Optional logging
+    },
+
+    handleIndex(index1, index2) {
+      this.index1 = index1
+      this.index2 = index2
+      this.cursorPosition = this.$refs['editBox'][this.index1].computeStr.length
+      // console.log(index1)
+      // console.log(index2)
+      // console.log(this.cursorPosition)
+    },
+
+    /** *
      * @description:el-select搜索优化，减轻负担
      * @author:flylongwang
      */
-    sliceParameters(val) {
-      console.log("461", val);
-      console.log(this.$store.state.parameters.checkParameter);
-
-      this.parameterOptions = this.$store.state.parameters.totalParameter
-        .filter((item) => item.Name.indexOf(val) > -1)
-        .slice(0, 10);
-    },
-
-    /**
-     * @description:保存当前光标的所在位置
-     * @author:flylongwang
-     */
-    saveCursorPosition() {
-      // 光标位置
-      const range = window.getSelection().getRangeAt(0);
-      this.cursorPosition = {
-        start: range.startOffset,
-        end: range.endOffset,
-      };
-    },
-
-    /**
-     * @description:放置光标于指定位置
-     * @author:flylongwang
-     */
-    placeCursorPosition() {
-      const range = document.createRange();
-      const sel = window.getSelection();
-      const targetNode = this.$refs.onlyIndex; // 这里的divContainer是你想编辑的<div>元素的引用
-      range.setStart(targetNode.firstChild, this.cursorPosition.start);
-      range.setEnd(targetNode.firstChild, this.cursorPosition.end);
-      sel.removeAllRanges();
-      sel.addRange(range);
-    },
-
-    // @intro:向content中光标位置添加内容
-    pasteHtmlAtCaret(txt) {
-      const sel = window.getSelection();
-      if (
-        sel.anchorNode.parentElement.className.includes("tagspaninsert ") ||
-        sel.anchorNode.className.includes("tagspaninsert ")
-      ) {
-        var iEnd = sel.anchorOffset;
-        var htmldata = sel.anchorNode.data;
-
-        if (htmldata) {
-          var finaldata =
-            htmldata.substring(0, iEnd) + txt + htmldata.substring(iEnd);
-          sel.anchorNode.textContent = finaldata;
-          this.cursorPosition.start =
-            this.cursorPosition.start + txt.length - 1;
-          this.cursorPosition.end = this.cursorPosition.end + txt.length - 1;
-        } else {
-          sel.anchorNode.textContent = txt;
-        }
-        this.placeCursorPosition();
+    parameterSearch(query) {
+      if (query !== '') {
+        this.loading = true
+        getParameter({ parameter_name: query, project_id: this.$store.getters.project_id }).then((res) => {
+          this.loading = false
+          this.parameterOptions = res.data.map((each) => ({
+            Name: each.parameter_name,
+            Guid: each.global_guid
+          }))
+        })
+      } else {
+        this.parameterOptions = []
       }
-      // var sel, range;
-      // if (window.getSelection) {
-      //   // IE9 and non-IE
-      //   sel = window.getSelection();
-      //   if (sel.getRangeAt && sel.rangeCount) {
-      //     range = sel.getRangeAt(0);
-      //     range.deleteContents();
-
-      //     // Range.createContextualFragment() would be useful here but is
-      //     // only relatively recently standardized and is not supported in
-      //     // some browsers (IE9, for one)
-      //     var el = document.createElement("div");
-      //     el.innerHTML = html;
-      //     var frag = document.createDocumentFragment(),
-      //       node,
-      //       lastNode;
-      //     while ((node = el.firstChild)) {
-      //       lastNode = frag.appendChild(node);
-      //     }
-      //     range.insertNode(frag);
-
-      //     // Preserve the selection
-      //     if (lastNode) {
-      //       range = range.cloneRange();
-      //       range.setStartAfter(lastNode);
-      //       range.collapse(true);
-      //       sel.removeAllRanges();
-      //       sel.addRange(range);
-      //     }
-      //   }
-      // } else if (document.selection && document.selection.type != "Control") {
-      //   // IE < 9
-      //   document.selection.createRange().pasteHTML(html);
-      // }
     },
+
+    /** *
+   * @description:el-select搜索优化，减轻负担
+   * @author:flylongwang
+   */
+    eventSearch(query) {
+      if (query !== '') {
+        this.loading = true
+        getRules({ name: query, project_id: this.$store.getters.project_id }).then((res) => {
+          this.loading = false
+          this.eventOptions = res.data.map((each) => ({
+            Name: each.name,
+            Guid: each.guid
+          }))
+          console.log("this.eventOptions", this.eventOptions)
+        })
+      } else {
+        this.eventOptions = []
+      }
+    },
+
     // @intro: 保存所有代码
     saveConditionInfo() {
-      this.saveJson = [];
-      this.saveJson.push(this.$refs.ifIndex.saveEditBox());
-      if (this.elseComputeIndex.length) {
-        for (let i = 0; i < this.elseComputeIndex.length; i++) {
-          this.saveJson.push(this.$refs.elseIndex[i].saveEditBox());
-        }
+      const conditionArray = []
+      for (let i = 0; i < this.editIndex.length; i++) {
+        conditionArray.push(this.$refs.editBox[i].generateComputeStr())
       }
-      this.$store.commit("rules/saveRuleConditions", this.saveJson);
+      return { condition: JSON.stringify(conditionArray) }
     },
 
     // @intro: 增加else代码块
     addElseCompute() {
-      this.elseComputeIndex.push({});
+      this.editIndex.push({})
     },
     removeElseCompute() {
-      this.elseComputeIndex.pop();
-    },
-    addContent(str) {
-      str = " " + str + " ";
-      const sel = window.getSelection();
-      if (
-        sel.anchorNode.parentElement.className.includes("tagspaninsert ") ||
-        sel.anchorNode.className.includes("tagspaninsert ")
-      ) {
-        this.pasteHtmlAtCaret(str);
-      }
+      if (this.editIndex.length > 1) this.editIndex.pop()
     },
 
     // @intro: 放事件函数
     addEventFromSelect() {
       if (this.eventNameSelect && this.eventFunctionSelect) {
         const str =
-          this.eventFunctionSelect + "( " + this.eventNameSelect + " )";
-        this.insertTextAtCursor(str);
-        this.$refs["ifIndex"].validateChildData(str);
+          this.eventFunctionSelect + '(' + this.eventNameSelect + ')'
+        if (this.index2 == "-1") {
+          console.log("this.$refs['editBox'][this.index1]", this.$refs['editBox'][this.index1])
+          const textArea = this.$refs['editBox'][this.index1].$el.querySelector('textarea')
+          // this.$refs.editBox[this.index1].$el.querySelector('textarea')
+
+          const cursorPos = textArea.selectionStart // 获取光标位置
+
+          this.$refs['editBox'][this.index1].computeStr =
+            this.$refs['editBox'][this.index1].computeStr.slice(0, cursorPos) +
+            str +
+            this.$refs['editBox'][this.index1].computeStr.slice(cursorPos)
+        } else {
+          this.$refs['editBox'][this.index1].addInfo(this.index2, str)
+        }
+
+        // this.insertTextAtCursor(str)
+        // this.$refs['ifIndex'].validateChildData(str)
       }
     },
     addFromSelect() {
-      if (this.dataSelect && this.functionSelect) {
-        const str = this.functionSelect + "( " + this.dataSelect + " )";
-        this.insertTextAtCursor(str);
-        this.$refs["ifIndex"].validateChildData(str);
-      }
-    },
-    insertTextAtCursor(txt) {
-      const sel = window.getSelection();
-      if (
-        sel.anchorNode.parentElement.className.includes("tagspaninsert ") ||
-        sel.anchorNode.className.includes("tagspaninsert ")
-      ) {
-        var iEnd = sel.anchorOffset;
-        var htmldata = sel.anchorNode.data;
+      if (this.selectedGuid && this.functionSelect) {
 
-        if (htmldata) {
-          var finaldata =
-            htmldata.substring(0, iEnd) + txt + htmldata.substring(iEnd);
-          sel.anchorNode.textContent = finaldata;
+        this.selectedConditionName = this.functionSelect + '(' + this.selectedParameterName + ')'
+        const str = this.functionSelect + '(' + this.selectedGuid + ')'
+
+        if (this.index2 == "-1") {
+          const textArea = this.$refs['editBox'][this.index1].$el.querySelector('textarea')
+          // this.$refs.editBox[this.index1].$el.querySelector('textarea')
+          const cursorPos = textArea.selectionStart // 获取光标位置
+
+          this.$refs['editBox'][this.index1].computeStr =
+            this.$refs['editBox'][this.index1].computeStr.slice(0, cursorPos) +
+            str +
+            this.$refs['editBox'][this.index1].computeStr.slice(cursorPos)
         } else {
-          sel.anchorNode.textContent = txt;
+          this.$refs['editBox'][this.index1].addInfo(this.index2, str)
         }
       }
-      sel.removeAllRanges();
     },
+    addContent(data) {
+      // console.log("this.index1??", this.index1);
+      // console.log("this.index2??", this.index2);
 
-    // 页面跳转时触发页面的初始化
-    conditionInitial11() {
-      const tmpElseLength = this.elseSpanIndex;
-      for (let i = 0; i < tmpElseLength; i++) this.removeElseBlock();
-      this.tagsArr = [];
-      if (this.$route.query.info["saveRuleSpan"]) {
-        const tmp = JSON.parse(
-          JSON.stringify(this.$route.query.info["saveRuleSpan"])
-        );
-        for (let i = 1; i < tmp.length; i++) {
-          this.addElseBlock();
-        }
-        const tmparray = JSON.parse(
-          JSON.stringify(this.$route.query.info["conditions"])
-        );
-        let start = 0;
-        this.tagsArr = tmparray.slice(
-          start,
-          start + this.$route.query.info["saveRuleSpan"][0]
-        );
-        start = start + this.$route.query.info["saveRuleSpan"][0];
-        this.$nextTick(() => {
-          for (let i = 1; i < tmp.length; i++) {
-            this.$refs.index_else[i - 1].tagsElse = [];
-            this.$refs.index_else[i - 1].tagsElse = tmparray.slice(
-              start,
-              start + this.$route.query.info["saveRuleSpan"][i]
-            );
-            start = start + this.$route.query.info["saveRuleSpan"][i];
-          }
-        });
-      }
-    },
+      // 检查 index2 的值是否为 "-1"
+      if (this.index2 == "-1") {
+        const textArea = this.$refs.editBox[this.index1].$el.querySelector('textarea');
+        // let cursorPos = textArea.selectionStart; // 获取光标位置
+        // this.cursorPosition = textArea.selectionStart;
+        console.log("光标位置", this.cursorPosition);
 
-    // 页面跳转时触发页面的初始化
-    conditionInitial() {
-      if (this.$route.query.info) {
-        const conditionInfo = this.$route.query.info.conditions;
-        const conditionElseNum = conditionInfo.length - 1;
-        const currentElseNum = this.elseComputeIndex.length;
-        for (let i = 0; i < currentElseNum; i++) this.removeElseCompute();
-        this.$refs["ifIndex"].editBoxInitial(conditionInfo[0]);
-        console.log("bugger", conditionInfo);
-        for (let i = 0; i < conditionElseNum; i++) {
-          this.addElseCompute();
-          this.$nextTick(() => {
-            this.$refs["elseIndex"][i].editBoxInitial(conditionInfo[i + 1]);
-          });
-        }
+        // 更新 computeStr 以插入新内容
+        this.$refs['editBox'][this.index1].computeStr =
+          this.$refs['editBox'][this.index1].computeStr.slice(0, this.cursorPosition) +
+          data +
+          this.$refs['editBox'][this.index1].computeStr.slice(this.cursorPosition);
+        this.cursorPosition = this.cursorPosition + data.length
+
+        console.log("光标新位置", this.cursorPosition);
+      } else {
+        this.$refs['editBox'][this.index1].addInfo(this.index2, data);
       }
-    },
-  },
-};
+    }
+  }
+}
 </script>
-
 <style scoped>
 .suspendiv {
   width: 100px;
@@ -696,21 +677,6 @@ export default {
 .autoWidth {
   min-width: 120px;
   text-align: start;
-}
-
-.autoWidth >>> .el-input__prefix {
-  position: relative;
-  box-sizing: border-box;
-  border: 1px solid #ffffff00;
-  padding: 0 40px;
-  height: 40px;
-  line-height: 40px;
-  color: #606266;
-  left: 0;
-}
-
-.autoWidth >>> .el-input__inner {
-  position: absolute;
 }
 
 .t4div-button {
@@ -774,7 +740,6 @@ export default {
   padding-top: 2px;
   padding-bottom: 2px;
   margin-left: 3px;
-  background-color: ;
   display: inline;
   color: #000000;
   width: auto;
@@ -841,34 +806,6 @@ export default {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   line-height: 27px;
-}
-
-/deep/ .selectStyle.el-popper[x-placement^="bottom"] .popper__arrow::after {
-  border-bottom-color: rgba(43, 45, 55, 0.8);
-  z-index: 9999;
-  display: none;
-}
-
-/deep/ .popper__arrow {
-  border: none;
-}
-
-/deep/ .el-input--mini .el-input__inner {
-  margin-top: 0px;
-  /* border: none; */
-  background-color: rgb(255 0 0 / 0%);
-  font-size: 17px;
-  width: 100%;
-  cursor: auto;
-  opacity: 0;
-}
-
-/deep/.el-select .el-input .el-select__caret {
-  display: none;
-}
-
-/deep/.el-select .el-popper[x-placement^="bottom"] {
-  margin-top: 25px;
 }
 
 /* el-container 的设置  */

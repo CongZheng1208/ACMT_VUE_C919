@@ -1,98 +1,84 @@
 <template>
   <div class="login-container">
     <el-card class="login-form">
-      <el-form
-        ref="loginForm"
-        :model="loginForm"
-        :rules="loginRules"
-        autocomplete="on"
-        label-position="left"
-      >
+      <el-form ref="loginForm"
+               :model="loginForm"
+               :rules="loginRules"
+               autocomplete="on"
+               label-position="left">
         <div class="title-container">
-          <h3 class="title">WELCOME TO ACMT! </h3>
+          <h3 class="title">WELCOME TO ACMT TOOLS! </h3>
         </div>
         <el-form-item prop="username">
           <span class="svg-container">
-            <svg-icon icon-class="user" />
+            <i class="el-icon-user-solid"></i>
           </span>
-          <el-input
-            ref="username"
-            v-model="loginForm.username"
-            placeholder="Username"
-            name="username"
-            type="text"
-            clearable
-            tabindex="1"
-            autocomplete="on"
-          />
+          <el-input ref="username"
+                    v-model="loginForm.username"
+                    placeholder="Enter your username"
+                    name="username"
+                    type="text"
+                    clearable
+                    tabindex="1"
+                    autocomplete="on" />
         </el-form-item>
-        <el-tooltip
-          v-model="capsTooltip"
-          content="Caps lock is On"
-          placement="right"
-          manual
-        >
+        <el-tooltip v-model="capsTooltip"
+                    content="Caps lock is On"
+                    placement="right"
+                    manual>
           <el-form-item prop="password">
             <span class="svg-container">
-              <svg-icon icon-class="password" />
+              <i class="el-icon-s-check"></i>
             </span>
-            <el-input
-              :key="passwordType"
-              ref="password"
-              v-model="loginForm.password"
-              :type="passwordType"
-              placeholder="Password"
-              name="password"
-              tabindex="2"
-              clearable
-              autocomplete="on"
-              @keyup.native="checkCapslock"
-              @blur="capsTooltip = false"
-            />
-            <span
-              class="show-pwd"
-              @click="showPwd"
-            >
-              <svg-icon :icon-class="passwordType === 'password' ? 'eye' : 'eye-open'" />
+            <el-input :key="passwordType"
+                      ref="password"
+                      v-model="loginForm.password"
+                      :type="passwordType"
+                      placeholder="Enter your password"
+                      name="password"
+                      tabindex="2"
+                      clearable
+                      autocomplete="on"
+                      @keyup.native="checkCapslock"
+                      @blur="capsTooltip = false" />
+            <span class="show-pwd"
+                  @click="showPwd">
+              <i :class="passwordType !== 'password' ? 'el-icon-circle-close' : 'el-icon-view'"></i>
             </span>
           </el-form-item>
         </el-tooltip>
         <el-form-item prop="captcha">
-          <el-col :span="17">
+          <!-- <el-col :span="17">
             <span class="svg-container">
-              <svg-icon icon-class="password" />
+              <i class="el-icon-s-opportunity"></i>
             </span>
-            <el-input
-              v-model="loginForm.captcha"
-              type="text"
-              maxlength="4"
-              placeholder="请输入验证码"
-              clearable
-              autocomplete="off"
-            >
+            <el-input v-model="loginForm.captcha"
+                      type="text"
+                      maxlength="4"
+                      placeholder="Enter the verification code"
+                      clearable
+                      autocomplete="off">
               <template #prefix>
                 <el-icon class="el-input__icon"><ele-Position /></el-icon>
               </template>
-            </el-input>
-          </el-col>
-          <el-col :span="7">
-            <el-button class="login-content-captcha">
-              <el-image
-                :src="loginForm.captchaImgBase"
-                @click="refreshCaptcha"
-              />
-            </el-button>
-          </el-col>
+</el-input>
+</el-col>
+<el-col :span="7">
+  <el-button class="login-content-captcha">
+    <el-image :src="loginForm.captchaImgBase" @click="refreshCaptcha" />
+  </el-button>
+</el-col> --> </el-form-item>
+        <el-button :loading="loading"
+                   class="login-content-submit"
+                   @click.native.prevent="handleLogin">LOGIN</el-button>
+        <el-form-item>
         </el-form-item>
-        <el-button
-          :loading="loading"
-          class="login-content-submit"
-          @click.native.prevent="handleLogin"
-        >Login</el-button>
+        <span> Username: superadmin </span>
+        <span> Password: admin12345 </span>
       </el-form>
     </el-card>
     <div class="login-authorization z-10">
-      <p>Copyright © COMAC 版权所有</p>
+      <p>Copyright © COMAC All rights reserved</p>
     </div>
   </div>
 </template>
@@ -143,7 +129,7 @@ export default {
   },
   watch: {
     $route: {
-      handler: function(route) {
+      handler: function (route) {
         const query = route.query
         if (query) {
           this.redirect = query.redirect
@@ -156,7 +142,7 @@ export default {
   created() {
   },
   mounted() {
-    this.getCaptcha()
+    // this.getCaptcha()
 
     if (this.loginForm.username === '') {
       this.$refs.username.focus()
@@ -199,22 +185,22 @@ export default {
       this.$refs.loginForm.validate(valid => {
         if (valid) {
           this.loading = true
-          this.$store.dispatch('user/login', this.loginForm)
-            .then(() => {
-              this.initBackEndControlRoutes()
+          this.$store.dispatch('user/login', this.loginForm).then(() => {
+            this.initBackEndControlRoutes()
 
-              this.$router.push({ path: this.redirect || '/', query: this.otherQuery })
-              this.$message({
-                type: 'success',
-                message: 'Login successful!'
-              })
-              this.loading = false
-            }).catch(() => {
-              this.refreshCaptcha()
-              this.loading = false
+            // this.$router.push({ path: this.redirect || '/', query: this.otherQuery })
+            this.$router.push({ path: '/projectManagement/index' || '/', query: this.otherQuery })
+            this.$message({
+              type: 'success',
+              message: 'Login successful!'
             })
+            this.loading = false
+          }).catch(() => {
+            // this.refreshCaptcha()
+            this.loading = false
+          })
         } else {
-          this.refreshCaptcha()
+          // this.refreshCaptcha()
           this.loading = false
           return false
         }
@@ -227,7 +213,13 @@ export default {
      */
     async initBackEndControlRoutes() {
       const res = await getSystemMenu()
-      const routerConfig = generateRoutesFromBackendData(res.data)
+
+      console.log("res.data:", res.data)
+
+      const filteredData = res.data.filter(item => item.id == 5 || item.id == 13 || item.id == 14);
+
+      const routerConfig = generateRoutesFromBackendData(filteredData)
+      // const routerConfig = generateRoutesFromBackendData(res.data)
       const backendRoutes = insertChildrenToParent(routerConfig)
 
       // 设置全局state.routes，供路由重置函数调用

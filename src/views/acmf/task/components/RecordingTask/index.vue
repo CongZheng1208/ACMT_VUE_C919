@@ -1,54 +1,53 @@
 <template>
   <el-row>
-    <el-form
-      ref="recordingTaskForm"
-      :model="recordingTaskForm"
-      size="mini"
-      label-width="200px"
-    >
+    <el-form ref="recordingTaskForm"
+             :model="recordingTaskForm"
+             size="mini"
+             label-width="200px">
       <el-row>
-        <el-form-item style="width: 400px;margin-left:100px;" label="Execution Limit" prop="inputLimitNum">
-          <el-input-number
-            v-model="recordingTaskForm.inputLimitNum"
-            controls-position="right"
-            :min="0"
-            :max="4294967295"
-          >
+        <el-form-item style="width: 400px;margin-left:100px;"
+                      label="Execution Limit"
+                      prop="inputLimitNum">
+          <el-input-number v-model="recordingTaskForm.inputLimitNum"
+                           controls-position="right"
+                           :min="0"
+                           :max="4294967295">
             <template slot="append">times</template>
           </el-input-number>
         </el-form-item>
       </el-row>
       <el-row>
-        <el-form-item style="width: 400px;margin-left:100px;" label="Task Record Rate" prop="selectRate">
-          <el-select v-model="recordingTaskForm.selectRate" @change="selectRateChange">
-            <el-option
-              v-for="item in optionsRate"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
+        <el-form-item style="width: 400px;margin-left:100px;"
+                      label="Task Record Rate"
+                      prop="selectRate">
+          <el-select v-model="recordingTaskForm.selectRate"
+                     @change="selectRateChange">
+            <el-option v-for="item in optionsRate"
+                       :key="item.value"
+                       :label="item.label"
+                       :value="item.value" />
           </el-select>
         </el-form-item>
       </el-row>
-      <div v-show="recordingTaskForm.selectRate!=='1'">
+      <div v-show="recordingTaskForm.selectRate !== '1'">
         <el-row>
-          <el-form-item style="width: 400px;margin-left:100px;" label="Raletive Start" prop="inputStart">
-            <el-input-number
-              v-model="recordingTaskForm.inputStart"
-              controls-position="right"
-              :min="-60"
-              :max="60"
-            />
+          <el-form-item style="width: 400px;margin-left:100px;"
+                        label="Raletive Start"
+                        prop="inputStart">
+            <el-input-number v-model="recordingTaskForm.inputStart"
+                             controls-position="right"
+                             :min="-60"
+                             :max="60" />
           </el-form-item>
         </el-row>
         <el-row>
-          <el-form-item style="width: 400px;margin-left:100px;" label="Raletive Stop" prop="inputStop">
-            <el-input-number
-              v-model="recordingTaskForm.inputStop"
-              controls-position="right"
-              :min="-60"
-              :max="60"
-            />
+          <el-form-item style="width: 400px;margin-left:100px;"
+                        label="Raletive Stop"
+                        prop="inputStop">
+            <el-input-number v-model="recordingTaskForm.inputStop"
+                             controls-position="right"
+                             :min="-60"
+                             :max="60" />
           </el-form-item>
         </el-row>
       </div>
@@ -69,32 +68,34 @@ export default {
         {
           value: '1',
           label: 'Snapshot'
-        }, {
-          value: '2',
-          label: '1/16Hz'
-        }, {
-          value: '3',
-          label: '1/8Hz'
-        }, {
-          value: '4',
-          label: '1/4Hz'
-        }, {
-          value: '5',
-          label: '1/2Hz'
-        }, {
-          value: '6',
+        },
+        // {
+        //   value: '1/16',
+        //   label: '1/16Hz'
+        // }, {
+        //   value: '1/8',
+        //   label: '1/8Hz'
+        // }, {
+        //   value: '1/4',
+        //   label: '1/4Hz'
+        // }, {
+        //   value: '1/2',
+        //   label: '1/2Hz'
+        // },
+        {
+          value: '1',
           label: '1Hz'
         }, {
-          value: '7',
+          value: '2',
           label: '2Hz'
         }, {
-          value: '8',
+          value: '4',
           label: '4Hz'
         }, {
-          value: '9',
+          value: '8',
           label: '8Hz'
         }, {
-          value: '10',
+          value: '16',
           label: '16Hz'
         }]
     }
@@ -123,18 +124,20 @@ export default {
   }
 }
 </script>
-
 <style scoped>
-  span {
-    display: inline-block;
-    width: 200px;
-    text-align: right;
-    margin-right: 10px;
-  }
-  .el-row{
-    margin-bottom: 10px;
-  }
-  .el-input,.el-select{
-    width: 300px;
-  }
+span {
+  display: inline-block;
+  width: 200px;
+  text-align: right;
+  margin-right: 10px;
+}
+
+.el-row {
+  margin-bottom: 10px;
+}
+
+.el-input,
+.el-select {
+  width: 300px;
+}
 </style>

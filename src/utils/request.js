@@ -1,97 +1,130 @@
-import axios from 'axios'
-import { MessageBox, Message } from 'element-ui'
-import store from '@/store'
-import { getToken } from '@/utils/auth'
-import qs from 'qs'
+import axios from "axios";
+import { MessageBox, Message } from "element-ui";
+import store from "@/store";
+import { getToken } from "@/utils/auth";
+import qs from "qs";
 
 // create an axios instance
 const service = axios.create({
   baseURL: process.env.VUE_APP_BASE_API, // url = base url + request url
-  // withCredentials: true, // send cookies when cross-domain requests
-  timeout: 5000, // request timeout
-  headers: { 'Content-Type': 'application/json' },
+  timeout: 50000, // request timeout
+  headers: { "Content-Type": "application/json" },
   paramsSerializer: {
     serialize(params) {
-      return qs.stringify(params, { allowDots: true })
-    }
-  }
-})
+      return qs.stringify(params, { allowDots: true });
+    },
+  },
+});
 
 // request interceptor
 service.interceptors.request.use(
   (config) => {
-    // do something before request is sent
-
     if (store.getters.token) {
-      // let each request carry token
-      // ['X-Token'] is a custom headers key
-      // please modify it according to the actual situation
-      // config.headers["X-Token"] = getToken();
-      config.headers['Authorization'] = `JWT ${getToken()}`
+      config.headers["Authorization"] = `JWT ${getToken()}`;
     }
-    return config
+    return config;
   },
   (error) => {
-    // do something with request error
-    console.log(error) // for debug
-    return Promise.reject(error)
+    console.log("Request error:", error);
+    return Promise.reject(error);
   }
-)
+);
 
 // response interceptor
 service.interceptors.response.use(
-  /**
-   * If you want to get http information such as headers or status
-   * Please return  response => response
-   */
-
-  /**
-   * Determine the request status by custom code
-   * Here is just an example
-   * You can also judge the status by HTTP Status Code
-   */
   (response) => {
-    const res = response.data
+    const res = response.data;
 
-    // if the custom code is not 20000, it is judged as an error.
     if (res.code !== 2000 && res.code !== 20000) {
-      Message({
-        message: res.message || 'Error',
-        type: 'error',
-        duration: 5 * 1000
-      })
+      // Primary error message from backend
+      let errorMessage = res.msg || "Request failed";
 
-      // 50008: Illegal token; 50012: Other clients logged in; 50014: Token expired;
-      if (res.code === 50008 || res.code === 50012 || res.code === 50014) {
-        // to re-login
+      // Append detailed errors if available
+      if (res.errors) {
+        const errorDetails = Array.isArray(res.errors)
+          ? res.errors.join("\n")
+          : JSON.stringify(res.errors);
+        Message({
+          message: `${errorMessage}\nDetails: ${errorDetails}`,
+          type: "error",
+          duration: 5000,
+          showClose: true,
+        });
+      } else {
+        Message({
+          message: errorMessage,
+          type: "error",
+          duration: 5000,
+          showClose: true,
+        });
+      }
+
+      // Handle token-related errors
+      if ([50008, 50012, 50014].includes(res.code)) {
         MessageBox.confirm(
-          'You have been logged out, you can cancel to stay on this page, or log in again',
-          'Confirm logout',
+          "You have been logged out. You can cancel to stay on this page or log in again.",
+          "Logout Confirmation",
           {
-            confirmButtonText: 'Re-Login',
-            cancelButtonText: 'Cancel',
-            type: 'warning'
+            confirmButtonText: "Re-Login",
+            cancelButtonText: "Cancel",
+            type: "warning",
           }
         ).then(() => {
-          store.dispatch('user/resetToken').then(() => {
-            location.reload()
-          })
-        })
+          store.dispatch("user/resetToken").then(() => {
+            location.reload();
+          });
+        });
       }
-      return Promise.reject(new Error(res.message || 'Error'))
+      return Promise.reject(new Error(res.msg || "Error"));
     } else {
-      return res
+      return res;
     }
   },
   (error) => {
-    console.log('err' + error) // for debug
-    Message({
-      message: error.message,
-      type: 'error',
-      duration: 5 * 1000
-    })
-    return Promise.reject(error)
-  }
-)
+    let errorMessage = "Network request failed";
+    let errorDetails = "";
 
-export default service
+    // 1. Handle responses with errors (4xx, 5xx)
+    if (error.response) {
+      const { status, data } = error.response;
+      errorMessage = `Request error (${status}): ${
+        data.msg || "Unknown error"
+      }`;
+
+      if (data.errors) {
+        errorDetails = Array.isArray(data.errors)
+          ? data.errors.join("\n")
+          : JSON.stringify(data.errors);
+      } else if (data.detail) {
+        errorDetails = data.detail;
+      }
+    }
+    // 2. Handle requests with no response (timeout etc.)
+    else if (error.request) {
+      errorMessage = "Request sent but no response received";
+      errorDetails = "Please check your network connection or server status.";
+    }
+    // 3. Handle configuration or other errors
+    else {
+      errorMessage = `Request configuration error: ${error.message}`;
+      errorDetails = "Please check request parameters or network settings.";
+    }
+
+    const fullMessage = errorDetails
+      ? `${errorMessage}\nDetails: ${errorDetails}`
+      : errorMessage;
+
+    Message({
+      message: fullMessage,
+      type: "error",
+      duration: 5000,
+      showClose: true,
+    });
+
+    console.error("Request error details:", error);
+
+    return Promise.reject(new Error(fullMessage));
+  }
+);
+
+export default service;

@@ -1,95 +1,88 @@
 <template>
   <el-row>
     <el-row>
-      <el-button type="primary" size="small" @click="goExcel">Import Excel</el-button>
+      <el-button type="primary"
+                 size="small"
+                 @click="goExcel">Import Excel</el-button>
       <UpLoadExcel :is-show.sync="excelShow" />
-      <el-button type="primary" size="small" @click="derivedParameter">Derived Parameter</el-button>
-      <el-popover placement="left" width="1200" trigger="click">
-        <el-table
-          ref="multipleTable"
-          :row-key="getRowKeys"
-          height="calc(100vh - 220px)"
-          :data="$store.state.parameters.checkParameter.slice((currentPage-1)*pageSize,currentPage*pageSize)"
-          @selection-change="handleSelectionChange"
-        >
-          <el-table-column type="selection" width="55" :reserve-selection="true" />
-          <el-table-column width="300" prop="Name" label="Name" align="center" />
+      <el-button type="primary"
+                 size="small"
+                 @click="derivedParameter">Derived Parameter</el-button>
+      <el-popover placement="left"
+                  width="1200"
+                  trigger="click">
+        <el-table ref="multipleTable"
+                  :row-key="getRowKeys"
+                  height="calc(100vh - 220px)"
+                  :data="$store.state.parameters.checkParameter.slice((currentPage - 1) * pageSize, currentPage * pageSize)"
+                  @selection-change="handleSelectionChange">
+          <el-table-column type="selection"
+                           width="55"
+                           :reserve-selection="true" />
+          <el-table-column width="300"
+                           prop="Name"
+                           label="Name"
+                           align="center" />
           <!-- 实现双击可编辑功能 -->
-          <el-table-column
-            width="300"
-            prop="updatedTimeout"
-            label="Updated Timeout"
-            align="center"
-          >
+          <el-table-column width="300"
+                           prop="updatedTimeout"
+                           label="Updated Timeout"
+                           align="center">
             <template slot-scope="scope">
               <div>
-                <div
-                  v-if="!isShow[scope.$index]"
-                  @dblclick="editCell(scope.row, scope.$index)"
-                >{{ scope.row.updatedTimeout }}sec</div>
-                <el-input-number
-                  v-if="isShow[scope.$index]"
-                  v-model="updatedTimeout[scope.$index]"
-                  size="mini"
-                  controls-position="right"
-                />
-                <el-button
-                  v-if="isShow[scope.$index]"
-                  size="mini"
-                  type="primary"
-                  icon="el-icon-check"
-                  circle
-                  @click="saveChanges(scope.row, scope.$index)"
-                />
-                <el-button
-                  v-if="isShow[scope.$index]"
-                  size="mini"
-                  type="danger"
-                  icon="el-icon-close"
-                  circle
-                  @click="cancelEdit(scope.$index)"
-                />
+                <div v-if="!isShow[scope.$index]"
+                     @dblclick="editCell(scope.row, scope.$index)">{{ scope.row.updatedTimeout }}sec</div>
+                <el-input-number v-if="isShow[scope.$index]"
+                                 v-model="updatedTimeout[scope.$index]"
+                                 size="mini"
+                                 controls-position="right" />
+                <el-button v-if="isShow[scope.$index]"
+                           size="mini"
+                           type="primary"
+                           icon="el-icon-check"
+                           circle
+                           @click="saveChanges(scope.row, scope.$index)" />
+                <el-button v-if="isShow[scope.$index]"
+                           size="mini"
+                           type="danger"
+                           icon="el-icon-close"
+                           circle
+                           @click="cancelEdit(scope.$index)" />
               </div>
             </template>
           </el-table-column>
-          <el-table-column width="400" prop="Guid" label="Guid" align="center">
+          <el-table-column width="400"
+                           prop="Guid"
+                           label="Guid"
+                           align="center">
             <template slot="header">
               <el-row>
                 <el-col :span="3">
                   <div style="margin-top: 3px;">Guid</div>
                 </el-col>
                 <el-col :span="5">
-                  <el-button
-                    type="primary"
-                    size="small"
-                    style="width: 60px;"
-                    @click="selectAll($store.state.parameters.checkParameter)"
-                  >ALL</el-button>
+                  <el-button type="primary"
+                             size="small"
+                             style="width: 60px;"
+                             @click="selectAll($store.state.parameters.checkParameter)">ALL</el-button>
                 </el-col>
                 <el-col :span="5">
-                  <el-button
-                    type="primary"
-                    size="small"
-                    style="width: 60px;"
-                    @click="exportA767XML"
-                  >A767</el-button>
-                </el-col>
-
-                <el-col :span="5">
-                  <el-button
-                    type="primary"
-                    size="small"
-                    style="width: 60px;"
-                    @click="exportRecordParsXML"
-                  >record</el-button>
+                  <el-button type="primary"
+                             size="small"
+                             style="width: 60px;"
+                             @click="exportA767XML">A767</el-button>
                 </el-col>
                 <el-col :span="5">
-                  <el-button
-                    type="danger"
-                    size="small"
-                    style="width: 60px;"
-                    @click="removeInfo"
-                  >Delete</el-button>
+                  <el-button type="primary"
+                             size="small"
+                             style="width: 60px;"
+                             @click="exportRecordParsXML">record</el-button>
+                </el-col>
+                <el-col :span="5">
+                  <el-button type="danger"
+                             size="small"
+                             style="width: 60px;"
+                             @click="removeInfo">Delete</el-button>
                 </el-col>
               </el-row>
             </template>
@@ -97,112 +90,108 @@
         </el-table>
         <el-row>
           <el-col>
-            <el-pagination
-              background
-              layout="prev, pager, next"
-              :total="totalCount"
-              :page-size="pageSize"
-              :current-page="currentPage"
-              @current-change="handleCurrentChange"
-            />
+            <el-pagination background
+                           layout="prev, pager, next"
+                           :total="totalCount"
+                           :page-size="pageSize"
+                           :current-page="currentPage"
+                           @current-change="handleCurrentChange" />
           </el-col>
         </el-row>
-        <el-button slot="reference" type="primary" size="small">Check</el-button>
+        <el-button slot="reference"
+                   type="primary"
+                   size="small">Check</el-button>
       </el-popover>
     </el-row>
     <el-row>
       <el-col>
-        <el-descriptions class="margin-top" :column="6" size="mini" border>
+        <el-descriptions class="margin-top"
+                         :column="6"
+                         size="mini"
+                         border>
           <template slot="extra">
-            <el-button type="primary" size="small" @click="goExcel">Import Excel</el-button>
+            <el-button type="primary"
+                       size="small"
+                       @click="goExcel">Import Excel</el-button>
             <UpLoadExcel :is-show.sync="excelShow" />
-            <el-button type="primary" size="small" @click="derivedParameter">Derived Parameter</el-button>
-            <el-popover placement="left" width="1200" trigger="click">
-              <el-table
-                ref="multipleTable"
-                :row-key="getRowKeys"
-                height="calc(100vh - 220px)"
-                :data="$store.state.parameters.checkParameter.slice((currentPage-1)*pageSize,currentPage*pageSize)"
-                @selection-change="handleSelectionChange"
-              >
-                <el-table-column type="selection" width="55" :reserve-selection="true" />
-                <el-table-column width="300" prop="Name" label="Name" align="center" />
+            <el-button type="primary"
+                       size="small"
+                       @click="derivedParameter">Derived Parameter</el-button>
+            <el-popover placement="left"
+                        width="1200"
+                        trigger="click">
+              <el-table ref="multipleTable"
+                        :row-key="getRowKeys"
+                        height="calc(100vh - 220px)"
+                        :data="$store.state.parameters.checkParameter.slice((currentPage - 1) * pageSize, currentPage * pageSize)"
+                        @selection-change="handleSelectionChange">
+                <el-table-column type="selection"
+                                 width="55"
+                                 :reserve-selection="true" />
+                <el-table-column width="300"
+                                 prop="Name"
+                                 label="Name"
+                                 align="center" />
                 <!-- 实现双击可编辑功能 -->
-                <el-table-column
-                  width="300"
-                  prop="updatedTimeout"
-                  label="Updated Timeout"
-                  align="center"
-                >
+                <el-table-column width="300"
+                                 prop="updatedTimeout"
+                                 label="Updated Timeout"
+                                 align="center">
                   <template slot-scope="scope">
                     <div>
-                      <div
-                        v-if="!isShow[scope.$index]"
-                        @dblclick="editCell(scope.row, scope.$index)"
-                      >{{ scope.row.updatedTimeout }}sec</div>
-                      <el-input-number
-                        v-if="isShow[scope.$index]"
-                        v-model="updatedTimeout[scope.$index]"
-                        size="mini"
-                        controls-position="right"
-                      />
-                      <el-button
-                        v-if="isShow[scope.$index]"
-                        size="mini"
-                        type="primary"
-                        icon="el-icon-check"
-                        circle
-                        @click="saveChanges(scope.row, scope.$index)"
-                      />
-                      <el-button
-                        v-if="isShow[scope.$index]"
-                        size="mini"
-                        type="danger"
-                        icon="el-icon-close"
-                        circle
-                        @click="cancelEdit(scope.$index)"
-                      />
+                      <div v-if="!isShow[scope.$index]"
+                           @dblclick="editCell(scope.row, scope.$index)">{{ scope.row.updatedTimeout }}sec</div>
+                      <el-input-number v-if="isShow[scope.$index]"
+                                       v-model="updatedTimeout[scope.$index]"
+                                       size="mini"
+                                       controls-position="right" />
+                      <el-button v-if="isShow[scope.$index]"
+                                 size="mini"
+                                 type="primary"
+                                 icon="el-icon-check"
+                                 circle
+                                 @click="saveChanges(scope.row, scope.$index)" />
+                      <el-button v-if="isShow[scope.$index]"
+                                 size="mini"
+                                 type="danger"
+                                 icon="el-icon-close"
+                                 circle
+                                 @click="cancelEdit(scope.$index)" />
                     </div>
                   </template>
                 </el-table-column>
-                <el-table-column width="400" prop="Guid" label="Guid" align="center">
+                <el-table-column width="400"
+                                 prop="Guid"
+                                 label="Guid"
+                                 align="center">
                   <template slot="header">
                     <el-row>
                       <el-col :span="3">
                         <div style="margin-top: 3px;">Guid</div>
                       </el-col>
                       <el-col :span="5">
-                        <el-button
-                          type="primary"
-                          size="small"
-                          style="width: 60px;"
-                          @click="selectAll($store.state.parameters.checkParameter)"
-                        >ALL</el-button>
+                        <el-button type="primary"
+                                   size="small"
+                                   style="width: 60px;"
+                                   @click="selectAll($store.state.parameters.checkParameter)">ALL</el-button>
                       </el-col>
                       <el-col :span="5">
-                        <el-button
-                          type="primary"
-                          size="small"
-                          style="width: 60px;"
-                          @click="exportA767XML"
-                        >A767</el-button>
-                      </el-col>
-
-                      <el-col :span="5">
-                        <el-button
-                          type="primary"
-                          size="small"
-                          style="width: 60px;"
-                          @click="exportRecordParsXML"
-                        >record</el-button>
+                        <el-button type="primary"
+                                   size="small"
+                                   style="width: 60px;"
+                                   @click="exportA767XML">A767</el-button>
                       </el-col>
                       <el-col :span="5">
-                        <el-button
-                          type="danger"
-                          size="small"
-                          style="width: 60px;"
-                          @click="removeInfo"
-                        >Delete</el-button>
+                        <el-button type="primary"
+                                   size="small"
+                                   style="width: 60px;"
+                                   @click="exportRecordParsXML">record</el-button>
+                      </el-col>
+                      <el-col :span="5">
+                        <el-button type="danger"
+                                   size="small"
+                                   style="width: 60px;"
+                                   @click="removeInfo">Delete</el-button>
                       </el-col>
                     </el-row>
                   </template>
@@ -210,75 +199,76 @@
               </el-table>
               <el-row>
                 <el-col>
-                  <el-pagination
-                    background
-                    layout="prev, pager, next"
-                    :total="totalCount"
-                    :page-size="pageSize"
-                    :current-page="currentPage"
-                    @current-change="handleCurrentChange"
-                  />
+                  <el-pagination background
+                                 layout="prev, pager, next"
+                                 :total="totalCount"
+                                 :page-size="pageSize"
+                                 :current-page="currentPage"
+                                 @current-change="handleCurrentChange" />
                 </el-col>
               </el-row>
-              <el-button slot="reference" type="primary" size="small">Check</el-button>
+              <el-button slot="reference"
+                         type="primary"
+                         size="small">Check</el-button>
             </el-popover>
-
           </template>
           <el-descriptions-item :content-style="{}">
             <template slot="label">Frequency</template>
-            <el-select
-              v-model="postInfo['samplerate']"
-              clearable
-              style="width: 8vw;border: none;"
-              placeholder="Select"
-            >
-              <el-option
-                v-for="item in optionSample"
-                :key="item.value"
-                :label="item.label"
-                :value="item.value"
-              />
+            <el-select v-model="postInfo['samplerate']"
+                       clearable
+                       style="width: 8vw;border: none;"
+                       placeholder="Select">
+              <el-option v-for="item in optionSample"
+                         :key="item.value"
+                         :label="item.label"
+                         :value="item.value" />
             </el-select>
           </el-descriptions-item>
           <el-descriptions-item>
             <template slot="label">Type</template>
-            <el-select v-model="postInfo['type']" clearable style="width: 8vw;">
-              <el-option
-                v-for="item in optionType"
-                :key="item.value"
-                :label="item.label"
-                :value="item.value"
-              />
+            <el-select v-model="postInfo['type']"
+                       clearable
+                       style="width: 8vw;">
+              <el-option v-for="item in optionType"
+                         :key="item.value"
+                         :label="item.label"
+                         :value="item.value" />
             </el-select>
           </el-descriptions-item>
           <el-descriptions-item>
             <template slot="label">Size</template>
-            <el-select v-model="postInfo['size']" clearable style="width: 8vw;">
-              <el-option
-                v-for="item in optionSize"
-                :key="item.value"
-                :label="item.label"
-                :value="item.value"
-              />
+            <el-select v-model="postInfo['size']"
+                       clearable
+                       style="width: 8vw;">
+              <el-option v-for="item in optionSize"
+                         :key="item.value"
+                         :label="item.label"
+                         :value="item.value" />
             </el-select>
           </el-descriptions-item>
           <el-descriptions-item>
             <template slot="label">Name</template>
-            <el-input v-model="postInfo['name']" style="width: 10vw;" />
+            <el-input v-model="postInfo['name']"
+                      style="width: 10vw;" />
           </el-descriptions-item>
           <el-descriptions-item>
             <template slot="label">GUID</template>
-            <el-input v-model="postInfo['guid']" style="width: 10vw;border: none;" />
+            <el-input v-model="postInfo['guid']"
+                      style="width: 10vw;border: none;" />
           </el-descriptions-item>
-
           <el-descriptions-item>
             <template slot="label">
               <i class="el-icon-s-data" />
             </template>
-
             <div style="margin-left: 2em;margin-right: auto;">
-              <el-button type="primary" style="width: 8em;" size="mini" @click="findInfo">Search</el-button>
-              <el-button type="primary" style="width: 8em;" size="mini" @click="sendInfo">Compute</el-button>
+              <el-button type="primary"
+                         style="width: 8em;"
+                         size="mini"
+                         @click="findInfo">Search</el-button>
+              <el-button type="primary"
+                         style="width: 8em;"
+                         size="mini"
+                         @click="sendInfo">Compute</el-button>
             </div>
           </el-descriptions-item>
         </el-descriptions>
@@ -286,11 +276,10 @@
     </el-row>
   </el-row>
 </template>
-
 <script>
 import qs from 'qs'
 import { parse } from 'uuid'
-import { parameterGet } from '@/api/parameterInfo.js'
+import { getParameter } from '@/api/parameterInfo.js'
 import { parameterTo767XML, parameterToFile } from '@/api/toXML.js'
 import { clickExportFile } from '@/xml/exportXML'
 import builder from 'xmlbuilder'
@@ -320,7 +309,7 @@ export default {
         el.__vueClickOutside__ = documentHandler
         document.addEventListener('click', documentHandler)
       },
-      update() {},
+      update() { },
       unbind(el, binding) {
         // 解除事件监听
         document.removeEventListener('click', el.__vueClickOutside__)
@@ -352,12 +341,12 @@ export default {
     }
   },
   computed: {
-    trigger: function() {
+    trigger: function () {
       return this.$store.state.parameters.checkParameter
     }
   },
   watch: {
-    trigger: function(newVal, oldVal) {
+    trigger: function (newVal, oldVal) {
       this.totalCount = newVal.length
       const hashTable = []
       for (const obj of newVal) {
@@ -483,7 +472,7 @@ export default {
       tmpObj = qs.stringify({
         data: tmpObj
       })
-      parameterGet(tmpObj).then((res) => {
+      getParameter(tmpObj).then((res) => {
         let tmpType = []
         let tmpSize = []
         let tmpHZ = []
@@ -540,7 +529,7 @@ export default {
       // 判断数据是否为空
       // 根据Head选择框是否为""作为指标
       const tmpObj = qs.stringify({ data: this.postInfo })
-      parameterGet(tmpObj).then((res) => {
+      getParameter(tmpObj).then((res) => {
         console.log(res.data)
         setTimeout(() => {
           this.$store.commit('parameters/loading', false)
@@ -580,7 +569,6 @@ export default {
   }
 }
 </script>
-
 <style scoped>
 .margin-top {
   margin-top: -20px;

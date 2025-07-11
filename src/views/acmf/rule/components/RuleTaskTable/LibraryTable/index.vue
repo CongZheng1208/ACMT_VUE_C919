@@ -1,35 +1,24 @@
 <template>
   <el-row>
-    <el-table
-      max-height="500px"
-      :data="$store.state.rules.ruleTaskLibrary"
-    >
-      <el-table-column
-        label=""
-        width="100px"
-      >
+    <el-table max-height="70vh"
+              :data="$store.state.rules.ruleTaskLibrary">
+      <el-table-column label=""
+                       width="100px">
         <template slot-scope="scope">
-          <el-button
-            type="primary"
-            icon="el-icon-plus"
-            circle
-            size="mini"
-            @click="libraryToRelated(scope.$index, scope.row)"
-          />
+          <el-button type="primary"
+                     icon="el-icon-plus"
+                     circle
+                     size="mini"
+                     @click="libraryToRelated(scope.$index, scope.row)" />
         </template>
       </el-table-column>
-      <el-table-column
-        label="Task Name"
-        prop="taskName"
-      />
-      <el-table-column
-        label="Task Type"
-        prop="taskType"
-      />
+      <el-table-column label="Task Name"
+                       prop="task_name" />
+      <el-table-column label="Task Type"
+                       prop="task_type" />
     </el-table>
   </el-row>
 </template>
-
 <script>
 export default {
   data() {
@@ -49,6 +38,4 @@ export default {
   }
 }
 </script>
-
-<style>
-</style>
+<style></style>

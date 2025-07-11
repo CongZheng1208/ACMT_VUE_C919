@@ -1,35 +1,47 @@
-import request from '@/utils/request'
+import request from "@/utils/request";
 
-export const apiPrefix = 'http://127.0.0.1:8000/api/system/rule/'
+import { apiRoot } from "./index.js";
 
+export const apiPrefix = apiRoot + "api/system/rule/";
+
+// 封装所有的API接口
 export function getRules(query) {
+  // 从 query 对象中过滤出非空的属性
+  const queryParams = Object.entries(query)
+    .filter(([key, value]) => value !== null && value !== "")
+    .map(([key, value]) => `${key}=${encodeURIComponent(value)}`)
+    .join("&");
+
+  // 构建最终的 URL
+  const url = apiPrefix + (queryParams ? `?${queryParams}` : "");
+
   return request({
-    url: apiPrefix + `?page=${query.page}&limit=${query.limit}`,
-    method: 'get',
-    query
-  })
+    url,
+    method: "get",
+    query,
+  });
 }
 
 export function addRule(obj) {
   return request({
     url: apiPrefix,
-    method: 'post',
-    data: obj
-  })
+    method: "post",
+    data: obj,
+  });
 }
 
 export function updateRule(obj) {
   return request({
-    url: apiPrefix + obj.id + '/',
-    method: 'put',
-    data: obj
-  })
+    url: apiPrefix + obj.id + "/",
+    method: "put",
+    data: obj,
+  });
 }
 
 export function deleteRule(id) {
   return request({
-    url: apiPrefix + id + '/',
-    method: 'delete',
-    data: { id }
-  })
+    url: apiPrefix + id + "/",
+    method: "delete",
+    data: { id },
+  });
 }

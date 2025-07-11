@@ -1,73 +1,68 @@
 <template>
   <div>
     <div class="collapse-panel-container">
-      <el-row>
+      <el-row style="padding: 1vh;">
         <el-col :span="2">
-          <el-button
-            type="info"
-            size="mini"
-            :disabled="createDisable"
-            @click="newACARS"
-          >
-            New ACARS Report
-          </el-button>
+          <el-button type="primary"
+                     size="mini"
+                     :disabled="createDisable"
+                     @click="newACARS"> New ACARS Report </el-button>
         </el-col>
-
-        <el-col :push="16" :span="1">
-          <el-button
-            size="mini"
-            type="info"
-            icon="el-icon-folder"
-            circle
-            @click="handleUpload"
-          />
-          <input
-            style="display: none"
-            ref="upLoadXmlInput"
-            type="file"
-            accept=".xml"
-            @change="handleClick"
-          />
+        <el-col :push="16"
+                :span="1">
+          <!-- <el-button size="mini"
+                     type="info"
+                     icon="el-icon-folder"
+                     circle
+                     @click="handleUpload" />
+          <input style="display: none"
+                 ref="upLoadXmlInput"
+                 type="file"
+                 accept=".xml"
+                 @change="handleClick" /> -->
         </el-col>
-
-        <el-col :push="16" :span="1">
-          <el-button
-            size="mini"
-            type="info"
-            icon="el-icon-printer"
-            circle
-            @click="exportACARSXml"
-          />
+        <el-col :push="16"
+                :span="1">
+          <!-- <el-button size="mini"
+                     type="info"
+                     icon="el-icon-printer"
+                     circle
+                     @click="exportACARSXml" /> -->
         </el-col>
-
-        <el-col :push="16" :span="4">
-          <el-select type="info" size="mini"> </el-select>
+        <el-col :push="16"
+                :span="4">
+          <!-- 搜索框 -->
+          <!-- <el-input v-model="searchQuery"
+                    placeholder="Search..."
+                    size="mini" /> -->
         </el-col>
       </el-row>
-      <!-- 新建时出现的面板 -->
-      <CollapsePanel
-        v-show="newAcarsReport"
-        ref="newAcarsPanel"
-        title="New ACARS Report"
-      />
-      <CollapsePanel
-        v-for="(name, index) in panelContent"
-        ref="acarsPanel"
-        :key="index"
-        :title="name"
-      >
-        <!-- 面板1的内容 -->
-      </CollapsePanel>
+      <div class="panel-list">
+        <CollapsePanel v-show="newAcarsReport"
+                       ref="newAcarsPanel"
+                       title="New ACARS Report" />
+        <CollapsePanel v-for="(item, index) in panelContent"
+                       :key="index"
+                       :title="item.name"
+                       ref="acarsPanel">
+        </CollapsePanel>
+      </div>
+      <!-- <el-row class="pageTail">
+      </el-row> -->
+      <el-row class="pageTail">
+        <el-pagination background
+                       layout="total"
+                       :total="panelContent.length" />
+      </el-row>
     </div>
   </div>
 </template>
-
 <script>
-import CollapsePanel from "./components/CollapsePanel/index.vue";
+import CollapsePanel from "./components/CollapsePanelNew/index.vue";
 import qs from "qs";
 // 引入查询接口
 import {
-  acarsInfoSelect,
+  getAcars,
   acarsImportInfo,
 } from "../../../src/api/acarsInfo.js";
 import builder from "xmlbuilder";
@@ -80,10 +75,27 @@ export default {
   },
   data() {
     return {
+      totalNum: 0,
+      searchQuery: '',
       panelContent: [],
       newAcarsReport: false,
       createDisable: false,
     };
+  },
+  // computed: {
+  //   filteredPanelContent() {
+  //     // 根据搜索框中的输入值进行模糊匹配
+  //     const query = this.searchQuery.toLowerCase();
+  //     return this.panelContent.filter(item =>
+  //       item.name.toLowerCase().includes(query)
+  //     );
+  //   },
+  // },
+  created() {
+    const storedProjectId = localStorage.getItem('project_id');
+    if (storedProjectId) {
+      this.$store.dispatch('user/setProject', storedProjectId);
+    }
   },
   mounted() {
     this.$bus.$on("alreadyCreate", (data) => {
@@ -91,7 +103,6 @@ export default {
     });
     // 添加和删除时应该触发刷新
     this.$bus.$on("refreshAcars", (data) => {
-      console.log("refreshAcars");
       this.newAcarsReport = false;
       this.createDisable = false;
       this.getACARSName();
@@ -105,7 +116,6 @@ export default {
      */
     handleUpload() {
       this.$refs["upLoadXmlInput"].click();
-      console.log("data128128");
     },
 
     /**
@@ -134,7 +144,6 @@ export default {
         const str = decoder.decode(data);
         const x2js = new X2JS();
         xmlContent = x2js.xml2js(str);
-        console.log("xmlContent", xmlContent);
 
         // 重新组织xml对象
         xmlContent = this.organizeData(xmlContent);
@@ -142,8 +151,9 @@ export default {
         let tmpObj = qs.stringify({
           data: xmlContent,
         });
+
         acarsImportInfo(tmpObj).then((res) => {
-          console.log(res.data);
+          // console.log(res.data);
         });
       };
     },
@@ -170,16 +180,16 @@ export default {
         data[i]["headerTask"] =
           xmlContent["ACARSReports"]["ACARSReport"][i]["headerTask"];
         let tmpArr = [];
-        console.log(
-          "xmlContent11232",
-          typeof( xmlContent["ACARSReports"]["ACARSReport"][i]["orderedTasks"][
-            "orderedTask"
-          ])
-        );
+        // console.log(
+        //   "xmlContent11232",
+        //   typeof (xmlContent["ACARSReports"]["ACARSReport"][i]["orderedTasks"][
+        //     "orderedTask"
+        //   ])
+        // );
 
         if (
           typeof xmlContent["ACARSReports"]["ACARSReport"][i]["orderedTasks"][
-            "orderedTask"
+          "orderedTask"
           ] == "object"
         ) {
           let tmpObj = {
@@ -188,7 +198,7 @@ export default {
             ]["_Name"],
             occurrence:
               xmlContent["ACARSReports"]["ACARSReport"][i]["orderedTasks"][
-                "orderedTask"
+              "orderedTask"
               ]["_occurrence"],
           };
           tmpArr.push(tmpObj);
@@ -214,15 +224,15 @@ export default {
           data[i]["exceedanceReport"] = "true";
           data[i]["exceedanceParameter"] =
             xmlContent["ACARSReports"]["ACARSReport"][i][
-              "exceedanceReportInfo"
+            "exceedanceReportInfo"
             ]["_exceedanceParameter"];
           data[i]["engineLocation"] =
             xmlContent["ACARSReports"]["ACARSReport"][i][
-              "exceedanceReportInfo"
+            "exceedanceReportInfo"
             ]["_engineLocation"];
           data[i]["triggerID"] =
             xmlContent["ACARSReports"]["ACARSReport"][i][
-              "exceedanceReportInfo"
+            "exceedanceReportInfo"
             ]["_triggerID"];
         } else {
           data[i]["exceedanceReport"] = "";
@@ -237,16 +247,13 @@ export default {
     // 导出acars报文
     exportACARSXml() {
       // 查询数据封装
-      const data = {};
-      data["name"] = "";
-      data["type"] = 2;
+      // const data = {};
+      // data["name"] = "";
+      // data["type"] = 2;
+
       // 将数据传递到后端php
-      let tmpObj = data;
-      tmpObj = qs.stringify({
-        data: tmpObj,
-      });
-      acarsInfoSelect(tmpObj).then((res) => {
-        console.log(res.data);
+
+      getAcars({ page: 1, limit: 100, project_id: this.$store.getters.project_id }).then((res) => {
         const ACARSReports = builder.create("ACARSReports");
         for (const eachData of res.data) {
           // Exceedance Report的变量存储
@@ -261,9 +268,8 @@ export default {
               // 对recordTask进行分解
               const orderedTasks = ACARSReport.ele("orderedTasks");
               const parseRecord = qs.parse(eachData[eachKey]);
-              console.log(parseRecord);
+
               for (const task of Object.values(parseRecord)) {
-                console.log(task);
                 const orderedTask = orderedTasks.ele("orderedTask");
                 orderedTask.att("Name", task["name"]);
                 orderedTask.att("occurrence", task["type"]);
@@ -325,19 +331,30 @@ export default {
     getACARSName() {
       // 初始化
       this.panelContent = [];
-      // 查询数据封装
-      const data = {};
-      data["name"] = "";
-      data["type"] = 0;
-      // 将数据传递到后端php
-      let tmpObj = data;
-      tmpObj = qs.stringify({
-        data: tmpObj,
-      });
-      console.log(tmpObj);
+
+      let tmpObj = {
+        project_id: this.$store.getters.project_id,
+        page: 1,
+        limit: 100
+      };
+
       // 调用接口获取所有报文名
-      acarsInfoSelect(tmpObj).then((res) => {
+      getAcars(tmpObj).then((res) => {
         const tmpName = res.data;
+
+        // 按name属性排序（忽略大小写）
+        tmpName.sort((a, b) => {
+          const nameA = a.name.toUpperCase(); // 转换为大写进行比较
+          const nameB = b.name.toUpperCase();
+          if (nameA < nameB) {
+            return -1;
+          }
+          if (nameA > nameB) {
+            return 1;
+          }
+          return 0; // 名字相同
+        });
+
         for (let i = 0; i < tmpName.length; i++) {
           this.panelContent.push(tmpName[i]);
           this.$nextTick(() => {
@@ -350,11 +367,38 @@ export default {
   },
 };
 </script>
-
 <style>
 .collapse-panel-container {
-  border: 1px solid #ccc;
-  border-radius: 5px;
-  padding: 10px;
+  display: flex;
+  flex-direction: column;
+}
+
+.panel-list {
+  max-height: 80vh;
+  /* 设置最大高度 */
+  overflow-y: auto;
+  /* 自动添加垂直滚动条 */
+  padding: 1vh;
+}
+
+.pageTail {
+  display: flex;
+  position: fixed;
+  /* 使用 fixed 而不是 absolute */
+  background-color: white;
+  bottom: 0;
+  /* 使框固定在底部 */
+  padding: 1vh;
+  /* 可以根据需要调节内边距 */
+  width: 100%;
+  /* 100% 宽度 */
+  height: 7vh;
+  /* 固定高度，可以根据需要调整 */
+  z-index: 100;
+  /* 确保在其他元素之上 */
+  border-top: 1px solid #ddd;
+  /* 上边框样式 */
+  box-sizing: border-box;
+  /* 确保 padding 和 border 包含在总高度内 */
 }
 </style>

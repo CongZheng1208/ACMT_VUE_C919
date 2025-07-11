@@ -1,12 +1,16 @@
 <template>
-  <div :class="{fullscreen:fullscreen}" class="tinymce-container" :style="{width:containerWidth}">
-    <textarea :id="tinymceId" class="tinymce-textarea" />
+  <div :class="{ fullscreen: fullscreen }"
+       class="tinymce-container"
+       :style="{ width: containerWidth }">
+    <textarea :id="tinymceId"
+              class="tinymce-textarea" />
     <div class="editor-custom-btn-container">
-      <editorImage color="#1890ff" class="editor-upload-btn" @successCBK="imageSuccessCBK" />
+      <editorImage color="#1890ff"
+                   class="editor-upload-btn"
+                   @successCBK="imageSuccessCBK" />
     </div>
   </div>
 </template>
-
 <script>
 /**
  * docs:
@@ -26,7 +30,7 @@ export default {
   props: {
     id: {
       type: String,
-      default: function() {
+      default: function () {
         return 'vue-tinymce-' + +new Date() + ((Math.random() * 1000).toFixed(0) + '')
       }
     },
@@ -209,7 +213,6 @@ export default {
   }
 }
 </script>
-
 <style lang="scss" scoped>
 .tinymce-container {
   position: relative;

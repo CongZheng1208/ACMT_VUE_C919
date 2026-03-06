@@ -1,76 +1,106 @@
 <template>
   <div>
-    <el-row style="padding: 1vh; margin: 1vh;">
-      <el-button type="primary"
-                 @click="handleAddRole">New Role</el-button>
-    </el-row>
-    <el-row style="margin: 1vh;">
-      <el-table :data="rolesList"
-                style="width: 100%; table-layout: fixed; z-index: 0;"
-                height="80vh">
-        <el-table-column align="center"
-                         label="Id"
-                         width="100">
-          <template slot-scope="scope"> {{ scope.row.id }} </template>
-        </el-table-column>
-        <el-table-column align="center"
-                         label="Role Name"
-                         width="270">
-          <template slot-scope="scope"> {{ scope.row.name }} </template>
-        </el-table-column>
-        <el-table-column align="center"
-                         label="Role Key"
-                         width="150">
-          <template slot-scope="scope"> {{ scope.row.key }} </template>
-        </el-table-column>
-        <el-table-column align="center"
-                         label="Status"
-                         width="120">
-          <template slot-scope="scope"> {{ scope.row.status }} </template>
-        </el-table-column>
-        <el-table-column align="center"
-                         label="Update Time"
-                         width="320">
-          <template slot-scope="scope"> {{ scope.row.update_datetime }} </template>
-        </el-table-column>
-        <el-table-column align="center"
-                         label="Modifier Name"
-                         width="220">
-          <template slot-scope="scope"> {{ scope.row.modifier_name }} </template>
-        </el-table-column>
-        <el-table-column align="center"
-                         fixed="right"
-                         width="320"
-                         label="Operations">
-          <template slot-scope="scope">
-            <el-button type="primary"
-                       size="small"
-                       @click="handleEdit(scope)">Edit</el-button>
-            <el-button type="primary"
-                       size="small"
-                       @click="handlePremissionEdit(scope)">Config</el-button>
-            <el-button type="danger"
-                       size="small"
-                       @click="handleDelete(scope)">Delete</el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-    </el-row>
-    <el-row class="pageTail">
-      <el-pagination background
-                     layout="total, sizes, prev, pager, next, jumper"
-                     :total="total"
-                     :page-size="pageSize"
-                     :page-sizes="[20, 50, 100, 200]"
-                     :current-page.sync="currentPage"
-                     @size-change="handleSizeChange"
-                     @current-change="handleCurrentChange" />
-    </el-row>
+    <!-- 全局卡片容器：替换原有 config-page-container + el-card + main-card -->
+    <div class="global-card">
+      <!-- 全局卡片头部：替换原有 card-header -->
+      <div class="global-card-header">
+        <!-- 左侧：icon + 标题 -->
+        <div class="card-header-left">
+          <i class="el-icon-s-grid card-icon"></i>
+          <h2 class="card-title">ROLE LIST</h2>
+        </div>
+        <!-- 右侧：新增角色按钮（使用全局新增按钮样式） -->
+        <div class="card-header-right">
+          <el-button class="btn-type-new"
+                     icon="el-icon-circle-plus"
+                     @click="handleAddRole">New Role</el-button>
+        </div>
+      </div>
+      <!-- 全局卡片内容区域：替换原有 form-content -->
+      <div class="global-card-body">
+        <el-table :data="rolesList"
+                  style="width: 100%; table-layout: fixed; z-index: 0;"
+                  height="73vh">
+          <el-table-column align="center"
+                           fixed="left"
+                           label="Role Name"
+                           prop="name"
+                           min-width="320">
+          </el-table-column>
+          <el-table-column align="center"
+                           label="Role Key"
+                           prop="key"
+                           min-width="250">
+          </el-table-column>
+          <el-table-column align="center"
+                           label="Update Time"
+                           prop="update_datetime"
+                           min-width="320">
+          </el-table-column>
+          <el-table-column align="center"
+                           label="Create Time"
+                           prop="create_datetime"
+                           min-width="320">
+          </el-table-column>
+          <el-table-column align="center"
+                           label="Modifier Name"
+                           prop="modifier_name"
+                           min-width="220">
+          </el-table-column>
+          <el-table-column align="center"
+                           fixed="right"
+                           min-width="700"
+                           label="Operations">
+            <template slot-scope="scope">
+              <!-- 表格操作按钮组：使用全局表格按钮样式，统一紧凑布局 -->
+              <div class="global-table-btn-group">
+                <el-button size="small"
+                           class="global-table-btn btn-type-primary"
+                           icon="el-icon-edit"
+                           @click="handleEdit(scope)">Edit</el-button>
+                <el-button size="small"
+                           class="global-table-btn btn-type-primary"
+                           icon="el-icon-edit"
+                           @click="handleProjectEdit(scope)">Permissions</el-button>
+                <el-button size="small"
+                           class="global-table-btn btn-type-danger"
+                           icon="el-icon-delete"
+                           @click="handleDelete(scope)">Delete</el-button>
+              </div>
+            </template>
+          </el-table-column>
+        </el-table>
+      </div>
+    </div>
+    <!-- 全局页尾：承载分页，替换原有 pageTail -->
+    <div class="global-page-tail-right">
+      <div class="tail-content-wrapper">
+        <div class="tail-left-content">
+        </div>
+        <div class="tail-btn-group">
+          <el-pagination background
+                         layout="total, sizes, prev, pager, next, jumper"
+                         :total="total"
+                         :page-size="pageSize"
+                         :page-sizes="[20, 50, 100]"
+                         :current-page.sync="currentPage"
+                         @size-change="handleSizeChange"
+                         @current-change="handleCurrentChange" />
+        </div>
+      </div>
+    </div>
+    <!-- 角色新增/编辑对话框：复用全局样式，删除冗余内联样式 -->
     <el-dialog :visible.sync="dialogVisible"
                :title="dialogType === 'edit' ? 'Edit Role' : 'New Role'">
+      <template slot="title">
+        <div class="g-flex g-gap-8">
+          <i class="el-icon-s-data card-icon"></i>
+          <span class="g-text-title">{{ dialogType === 'edit' ? 'Edit Role' : 'New Role' }}</span>
+        </div>
+      </template>
       <el-form :model="role"
-               label-width="80px"
-               label-position="left">
+               label-width="120px"
+               label-position="right">
         <el-form-item label="Name">
           <el-input v-model="role.name"
                     placeholder="Role Name" />
@@ -80,15 +110,24 @@
                     placeholder="Role Key" />
         </el-form-item>
       </el-form>
-      <div style="text-align:right;">
-        <el-button type="danger"
+      <div class="g-flex g-flex-end g-gap-16">
+        <el-button class="global-table-btn btn-type-info"
+                   icon="el-icon-circle-close"
                    @click="dialogVisible = false">Cancel</el-button>
-        <el-button type="primary"
+        <el-button class="global-table-btn btn-type-primary"
+                   icon="el-icon-circle-check"
                    @click="confirmRole">Confirm</el-button>
       </div>
     </el-dialog>
+    <!-- 角色权限配置对话框：复用全局样式 -->
     <el-dialog :visible.sync="dialogPremissionVisible"
                :title="'Configure Role Permissions'">
+      <template slot="title">
+        <div class="g-flex g-gap-8">
+          <i class="el-icon-s-data card-icon"></i>
+          <span class="g-text-title">Configure Role Permissions</span>
+        </div>
+      </template>
       <el-form :model="role"
                label-width="80px"
                label-position="left">
@@ -97,19 +136,72 @@
                     placeholder="Role Key" />
         </el-form-item>
         <el-form-item label="Menus">
+          <!-- 权限树：复用全局间距工具类，替换自定义 permission-tree 样式 -->
           <el-tree ref="tree"
                    show-checkbox
                    :data="routesData"
-                   class="permission-tree"
+                   class="g-mb-20"
                    node-key="id"
                    :props="defaultProps" />
         </el-form-item>
       </el-form>
-      <div style="text-align:right;">
-        <el-button type="danger"
+      <div class="g-flex g-flex-end g-gap-16">
+        <el-button class="global-table-btn btn-type-info"
+                   icon="el-icon-circle-close"
                    @click="dialogPremissionVisible = false">Cancel</el-button>
-        <el-button type="primary"
+        <el-button class="global-table-btn btn-type-primary"
+                   icon="el-icon-circle-check"
                    @click="confirmPremissionRole">Confirm</el-button>
+      </div>
+    </el-dialog>
+    <!-- 项目权限配置对话框：复用全局样式 -->
+    <el-dialog :visible.sync="dialogProjectVisible"
+               :title="'Configure Project Permissions'"
+               width="1200px">
+      <template slot="title">
+        <div class="g-flex g-gap-8">
+          <i class="el-icon-s-data card-icon"></i>
+          <span class="g-text-title">Configure Project Permissions</span>
+        </div>
+      </template>
+      <!-- 表格容器：仅保留必要的滚动条样式，删除冗余布局样式 -->
+      <div class="table-container">
+        <el-table :data="projectsList"
+                  style="width: 100%; table-layout: fixed;"
+                  height="400px">
+          <el-table-column label="Name"
+                           sortable
+                           :min-width="'120px'"
+                           prop="name" />
+          <el-table-column label="Time"
+                           :min-width="'70px'"
+                           prop="last_updated" />
+          <el-table-column label="Permission"
+                           :min-width="'70px'">
+            <template slot-scope="scope">
+              <el-select v-model="scope.row.permission"
+                         size="small"
+                         placeholder="Select permission">
+                <el-option label="Unavailable"
+                           value="unavailable"></el-option>
+                <el-option label="Read-only"
+                           value="read-only"></el-option>
+                <el-option label="Write"
+                           value="write"></el-option>
+                <el-option label="Admin"
+                           value="admin"></el-option>
+              </el-select>
+            </template>
+          </el-table-column>
+        </el-table>
+      </div>
+      <div class="g-flex g-flex-end g-gap-16 g-mt-10">
+        <el-button class="global-table-btn btn-type-info"
+                   icon="el-icon-circle-close"
+                   @click="dialogProjectVisible = false">Cancel</el-button>
+        <el-button class="global-table-btn btn-type-primary"
+                   icon="el-icon-circle-check"
+                   @click="confirmProjectRole">Confirm</el-button>
       </div>
     </el-dialog>
   </div>
@@ -118,6 +210,7 @@
 import path from 'path'
 import { deepClone } from '@/utils'
 import { getRoles, addRole, deleteRole, updateRole, getRolePremission, setRolePremission } from '@/api/role'
+import { getProjects, updateProject, getRoleProjects, updatePermission } from '@/api/project'
 
 const defaultRole = {
   key: '',
@@ -126,7 +219,6 @@ const defaultRole = {
 }
 
 export default {
-
   data() {
     return {
       role: Object.assign({}, defaultRole),
@@ -134,8 +226,10 @@ export default {
       rawroutes: [],
       rolesList: [],
       checkList: [],
+      projectsList: [],
       dialogVisible: false,
       dialogPremissionVisible: false,
+      dialogProjectVisible: false,
       dialogType: 'new',
       checkStrictly: false,
       defaultProps: {
@@ -173,7 +267,6 @@ export default {
       this.currentPage = page
       this.fetchDataByPage()
     },
-
     async getRoles(params) {
       const res = await getRoles(params)
       this.rolesList = res.data
@@ -228,7 +321,6 @@ export default {
     },
     handleAddRole() {
       this.role = Object.assign({}, defaultRole)
-
       this.dialogType = 'new'
       this.dialogVisible = true
     },
@@ -249,7 +341,22 @@ export default {
 
       this.setKeys(this.checkList)
     },
+    async handleProjectEdit(scope) {
+      this.role = deepClone(scope.row)
+      this.projectsList = []
 
+      const projects = await getRoleProjects({
+        role: this.role.id
+      });
+      this.projectsList = projects.data.map(item => {
+        // 复制 project_detail 对象并添加 permission 属性
+        return {
+          ...item.project_detail,
+          permission: item.permission
+        };
+      });
+      this.dialogProjectVisible = true
+    },
     setKeys(checkList) {
       this.$nextTick(() => {
         if (this.$refs.tree) {
@@ -262,18 +369,16 @@ export default {
         confirmButtonText: 'Confirm',
         cancelButtonText: 'Cancel',
         type: 'warning'
-      })
-        .then(async () => {
-          await deleteRole(row.id)
-          this.rolesList.splice($index, 1)
-          this.$message({
-            type: 'success',
-            message: 'Delete succed!'
-          })
+      }).then(async () => {
+        await deleteRole(row.id)
+        this.rolesList.splice($index, 1)
+        this.$message({
+          type: 'success',
+          message: 'Delete succed!'
         })
+      })
         .catch(err => { console.error(err) })
     },
-
     async confirmRole() {
       const isEdit = this.dialogType === 'edit'
       if (isEdit) {
@@ -305,18 +410,53 @@ export default {
         type: 'success'
       })
     },
-
     async confirmPremissionRole() {
       const checkedKeys = this.$refs.tree.getCheckedKeys()
       const shuroutes = this.generateShuRoutes(this.rawroutes, checkedKeys)
       await setRolePremission(this.role.id, shuroutes)
       this.dialogPremissionVisible = false
     },
-    // reference: src/view/layout/components/Sidebar/SidebarItem.vue
+    async confirmProjectRole() {
+      console.log("this.projectsList:", this.projectsList);
+      console.log("this.role.id:", this.role.id);
+
+      // 存储所有请求的 Promise
+      const requests = this.projectsList.map(project => {
+        // 构建请求参数
+        const params = {
+          project_id: project.id,        // 项目ID
+          role_id: this.role.id,         // 角色ID
+          permission: project.permission // 权限设置
+        };
+
+        // 返回 API 请求 Promise
+        return updatePermission(params);
+      });
+
+      try {
+        // 并行发送所有请求并等待全部完成
+        const results = await Promise.all(requests);
+
+        // 检查所有请求是否成功
+        const isAllSuccess = results.every(res => res.code === 2000);
+
+        if (isAllSuccess) {
+          this.$message.success('所有项目权限更新成功');
+          this.dialogProjectVisible = false; // 关闭对话框
+        } else {
+          // 处理部分或全部失败的情况
+          const failedCount = results.filter(res => res.code !== 2000).length;
+          this.$message.error(`部分更新失败，共 ${failedCount} 个项目更新异常`);
+        }
+      } catch (error) {
+        // 处理网络错误
+        this.$message.error('网络请求出错，请重试');
+        console.error('更新权限请求出错:', error);
+      }
+    },
     onlyOneShowingChild(children = [], parent) {
       let onlyOneChild = null
       const showingChildren = children.filter(item => !item.hidden)
-
       // When there is only one child route, the child route is displayed by default
       if (showingChildren.length === 1) {
         onlyOneChild = showingChildren[0]
@@ -329,36 +469,15 @@ export default {
         onlyOneChild = { ...parent, path: '', noShowingChildren: true }
         return onlyOneChild
       }
-
       return false
     }
   }
 }
 </script>
 <style lang="scss" scoped>
-.permission-tree {
-  margin-bottom: 30px;
-}
-
-
-.pageTail {
-  display: flex;
-  position: fixed;
-  /* 使用 fixed 而不是 absolute */
-  background-color: white;
-  bottom: 0;
-  /* 使框固定在底部 */
-  padding: 1vh;
-  /* 可以根据需要调节内边距 */
-  width: 100%;
-  /* 100% 宽度 */
-  height: 7vh;
-  /* 固定高度，可以根据需要调整 */
-  z-index: 100;
-  /* 确保在其他元素之上 */
-  border-top: 1px solid #ddd;
-  /* 上边框样式 */
-  box-sizing: border-box;
-  /* 确保 padding 和 border 包含在总高度内 */
+// 仅保留必要的局部微调样式（全局样式未覆盖的表格滚动条优化），删除所有冗余自定义样式
+.table-container {
+  max-height: 400px;
+  overflow: hidden;
 }
 </style>

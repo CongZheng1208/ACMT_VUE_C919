@@ -3,19 +3,17 @@
   <div>
     <el-row>
       <el-col>
-        <el-tabs v-model="activeName" tab-position="left" @tab-click="clickTab">
-          <el-tab-pane
-            v-for="(tab, index) in tabInfo"
-            :key="index"
-            :name="tab.name"
-            :label="tab.label"
-          />
+        <el-tabs v-model="activeName"
+                 @tab-click="clickTab">
+          <el-tab-pane v-for="(tab, index) in tabInfo"
+                       :key="index"
+                       :name="tab.name"
+                       :label="tab.label" />
         </el-tabs>
       </el-col>
     </el-row>
   </div>
 </template>
-
 <script>
 export default {
   data() {
@@ -49,5 +47,4 @@ export default {
   }
 }
 </script>
-
 <style></style>

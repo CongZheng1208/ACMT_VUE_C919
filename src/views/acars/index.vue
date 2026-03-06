@@ -1,72 +1,77 @@
 <template>
-  <div>
-    <div class="collapse-panel-container">
-      <el-row style="padding: 1vh;">
-        <el-col :span="2">
-          <el-button type="primary"
-                     size="mini"
+  <div class="page-root">
+    <!-- 全局统一卡片 -->
+    <div class="global-card">
+      <!-- 卡片头部：操作按钮区域 -->
+      <div class="global-card-header">
+        <div class="card-header-left">
+          <!-- 优化子标题：居左+上侧+加粗（和之前页面风格统一） -->
+          <i class="el-icon-message card-icon"></i>
+          <h3 class="card-title">ACARS REPORTS</h3>
+        </div>
+        <div class="card-header-right">
+          <el-tooltip class="item"
+                      effect="dark"
+                      content="Download Trace Excel"
+                      placement="top">
+            <el-button class="global-btn-crystal"
+                       @click="handleDownloadTrace">
+              <i class="el-icon-download"></i>
+            </el-button>
+          </el-tooltip>
+          <el-tooltip class="item"
+                      effect="dark"
+                      content="Download XML"
+                      placement="top">
+            <el-button class="global-btn-crystal"
+                       @click="handleDownload">
+              <i class="el-icon-download"></i>
+            </el-button>
+          </el-tooltip>
+          <el-button icon="el-icon-circle-plus"
+                     class="btn-type-new"
                      :disabled="createDisable"
                      @click="newACARS"> New ACARS Report </el-button>
-        </el-col>
-        <el-col :push="16"
-                :span="1">
-          <!-- <el-button size="mini"
-                     type="info"
-                     icon="el-icon-folder"
-                     circle
-                     @click="handleUpload" />
-          <input style="display: none"
-                 ref="upLoadXmlInput"
-                 type="file"
-                 accept=".xml"
-                 @change="handleClick" /> -->
-        </el-col>
-        <el-col :push="16"
-                :span="1">
-          <!-- <el-button size="mini"
-                     type="info"
-                     icon="el-icon-printer"
-                     circle
-                     @click="exportACARSXml" /> -->
-        </el-col>
-        <el-col :push="16"
-                :span="4">
-          <!-- 搜索框 -->
-          <!-- <el-input v-model="searchQuery"
-                    placeholder="Search..."
-                    size="mini" /> -->
-        </el-col>
-      </el-row>
-      <div class="panel-list">
-        <CollapsePanel v-show="newAcarsReport"
-                       ref="newAcarsPanel"
-                       title="New ACARS Report" />
-        <CollapsePanel v-for="(item, index) in panelContent"
-                       :key="index"
-                       :title="item.name"
-                       ref="acarsPanel">
-        </CollapsePanel>
+        </div>
       </div>
-      <!-- <el-row class="pageTail">
-      </el-row> -->
-      <el-row class="pageTail">
-        <el-pagination background
-                       layout="total"
-                       :total="panelContent.length" />
-      </el-row>
+      <!-- 卡片内容区域 -->
+      <div class="global-card-body">
+        <!-- 折叠面板列表 -->
+        <div class="panel-list">
+          <CollapsePanel v-show="newAcarsReport"
+                         ref="newAcarsPanel"
+                         title="New ACARS Report" />
+          <CollapsePanel v-for="(item, index) in panelContent"
+                         :key="index"
+                         :title="item.name"
+                         ref="acarsPanel">
+          </CollapsePanel>
+        </div>
+      </div>
+      <!-- 分页尾部 -->
+    </div>
+    <!-- 分页：优化固定底部布局，统一全局样式 -->
+    <div class="global-page-tail-right">
+      <div class="tail-content-wrapper">
+        <div class="tail-left-content">
+        </div>
+        <div class="tail-btn-group">
+          <el-pagination background
+                         layout="total"
+                         :total="panelContent.length" />
+        </div>
+      </div>
     </div>
   </div>
 </template>
 <script>
 import CollapsePanel from "./components/CollapsePanelNew/index.vue";
 import qs from "qs";
-// 引入查询接口
-import {
-  getAcars,
-  acarsImportInfo,
-} from "../../../src/api/acarsInfo.js";
+import { getAcars } from '@/api/acarsInfo'
+import XLSX from 'xlsx';
 import builder from "xmlbuilder";
 import { clickExportFile } from "@/xml/exportXML";
+import { handleDownloadModule } from '@/utils/downloadUtil';
 import X2JS from "x2js";
 
 export default {
@@ -82,17 +87,8 @@ export default {
       createDisable: false,
     };
   },
-  // computed: {
-  //   filteredPanelContent() {
-  //     // 根据搜索框中的输入值进行模糊匹配
-  //     const query = this.searchQuery.toLowerCase();
-  //     return this.panelContent.filter(item =>
-  //       item.name.toLowerCase().includes(query)
-  //     );
-  //   },
-  // },
   created() {
-    const storedProjectId = localStorage.getItem('project_id');
+    const storedProjectId = sessionStorage.getItem('project_id');
     if (storedProjectId) {
       this.$store.dispatch('user/setProject', storedProjectId);
     }
@@ -101,7 +97,6 @@ export default {
     this.$bus.$on("alreadyCreate", (data) => {
       this.createDisable = data;
     });
-    // 添加和删除时应该触发刷新
     this.$bus.$on("refreshAcars", (data) => {
       this.newAcarsReport = false;
       this.createDisable = false;
@@ -110,205 +105,26 @@ export default {
     this.getACARSName();
   },
   methods: {
-    /**
-     * @description:通过按钮触发上传input动作
-     * @author:flylongwang
-     */
     handleUpload() {
-      this.$refs["upLoadXmlInput"].click();
-    },
-
-    /**
-     * @description:上传input获取所需要解析的文件后进行的动作
-     * @author:flylongwang
-     */
-    handleClick(e) {
-      const files = e.target.files;
-      const rawFile = files[0]; // only use files[0]
-      if (!rawFile) return;
-      this.upload(rawFile);
-    },
-
-    /**
-     * @description:获得文件后，对文件进行处理
-     * @author:flylongwang
-     */
-    upload(rawFile) {
-      this.$refs["upLoadXmlInput"].value = null;
-      const reader = new FileReader();
-      let xmlContent = {};
-      reader.readAsArrayBuffer(rawFile);
-      reader.onload = (e) => {
-        const data = e.target.result;
-        const decoder = new TextDecoder();
-        const str = decoder.decode(data);
-        const x2js = new X2JS();
-        xmlContent = x2js.xml2js(str);
-
-        // 重新组织xml对象
-        xmlContent = this.organizeData(xmlContent);
-        // 将数据传递到后端php
-        let tmpObj = qs.stringify({
-          data: xmlContent,
-        });
-
-        acarsImportInfo(tmpObj).then((res) => {
-          // console.log(res.data);
-        });
-      };
-    },
-
-    /**
-     * @description:对xml数据进行整理后以便传入后端
-     * @author:flylongwang
-     */
-    organizeData(xmlContent) {
-      let data = [];
-      for (
-        let i = 0;
-        i < xmlContent["ACARSReports"]["ACARSReport"].length;
-        i++
-      ) {
-        data[i] = {};
-        data[i]["name"] = xmlContent["ACARSReports"]["ACARSReport"][i]["_name"];
-        data[i]["enableReport"] =
-          xmlContent["ACARSReports"]["ACARSReport"][i]["_enableReport"];
-        data[i]["prefix"] =
-          xmlContent["ACARSReports"]["ACARSReport"][i]["_prefix"];
-        data[i]["reportID"] =
-          xmlContent["ACARSReports"]["ACARSReport"][i]["_reportID"];
-        data[i]["headerTask"] =
-          xmlContent["ACARSReports"]["ACARSReport"][i]["headerTask"];
-        let tmpArr = [];
-        // console.log(
-        //   "xmlContent11232",
-        //   typeof (xmlContent["ACARSReports"]["ACARSReport"][i]["orderedTasks"][
-        //     "orderedTask"
-        //   ])
-        // );
-
-        if (
-          typeof xmlContent["ACARSReports"]["ACARSReport"][i]["orderedTasks"][
-          "orderedTask"
-          ] == "object"
-        ) {
-          let tmpObj = {
-            name: xmlContent["ACARSReports"]["ACARSReport"][i]["orderedTasks"][
-              "orderedTask"
-            ]["_Name"],
-            occurrence:
-              xmlContent["ACARSReports"]["ACARSReport"][i]["orderedTasks"][
-              "orderedTask"
-              ]["_occurrence"],
-          };
-          tmpArr.push(tmpObj);
-        } else {
-          for (let eachTask of xmlContent["ACARSReports"]["ACARSReport"][i][
-            "orderedTasks"
-          ]["orderedTask"]) {
-            let tmpObj = {
-              name: eachTask["_Name"],
-              occurrence: eachTask["_occurrence"],
-            };
-            tmpArr.push(tmpObj);
-          }
-        }
-
-        data[i]["recordTask"] = qs.stringify(tmpArr);
-
-        if (
-          Object.keys(xmlContent["ACARSReports"]["ACARSReport"][i]).includes(
-            "exceedanceReportInfo"
-          )
-        ) {
-          data[i]["exceedanceReport"] = "true";
-          data[i]["exceedanceParameter"] =
-            xmlContent["ACARSReports"]["ACARSReport"][i][
-            "exceedanceReportInfo"
-            ]["_exceedanceParameter"];
-          data[i]["engineLocation"] =
-            xmlContent["ACARSReports"]["ACARSReport"][i][
-            "exceedanceReportInfo"
-            ]["_engineLocation"];
-          data[i]["triggerID"] =
-            xmlContent["ACARSReports"]["ACARSReport"][i][
-            "exceedanceReportInfo"
-            ]["_triggerID"];
-        } else {
-          data[i]["exceedanceReport"] = "";
-          data[i]["exceedanceParameter"] = "";
-          data[i]["engineLocation"] = "";
-          data[i]["triggerID"] = "";
-        }
-      }
-      return data;
-    },
-
-    // 导出acars报文
-    exportACARSXml() {
-      // 查询数据封装
-      // const data = {};
-      // data["name"] = "";
-      // data["type"] = 2;
-
-      // 将数据传递到后端php
-
-      getAcars({ page: 1, limit: 100, project_id: this.$store.getters.project_id }).then((res) => {
-        const ACARSReports = builder.create("ACARSReports");
-        for (const eachData of res.data) {
-          // Exceedance Report的变量存储
-          const tmpExecInfo = {};
-          const ACARSReport = ACARSReports.ele("ACARSReport");
-          // 每个报文的属性
-          for (const eachKey of Object.keys(eachData)) {
-            if (eachKey == "headerTask") {
-              const headerTask = ACARSReport.ele("headerTask");
-              headerTask.txt(eachData[eachKey]);
-            } else if (eachKey == "recordTask") {
-              // 对recordTask进行分解
-              const orderedTasks = ACARSReport.ele("orderedTasks");
-              const parseRecord = qs.parse(eachData[eachKey]);
-
-              for (const task of Object.values(parseRecord)) {
-                const orderedTask = orderedTasks.ele("orderedTask");
-                orderedTask.att("Name", task["name"]);
-                orderedTask.att("occurrence", task["type"]);
-              }
-            } else if (
-              eachKey == "name" ||
-              eachKey == "enableReport" ||
-              eachKey == "prefix" ||
-              eachKey == "reportID"
-            ) {
-              ACARSReport.att(eachKey, eachData[eachKey]);
-            } else if (
-              eachKey == "exceedanceParameter" ||
-              eachKey == "engineLocation" ||
-              eachKey == "triggerID"
-            ) {
-              tmpExecInfo["@" + eachKey] = eachData[eachKey];
-            }
-          }
-
-          if (eachData["exceedanceReport"] == "true") {
-            const exceedanceReportInfo = {
-              exceedanceReportInfo: tmpExecInfo,
-            };
-            ACARSReport.ele(exceedanceReportInfo);
-          }
-        }
-
-        const xml = ACARSReports.end({ pretty: true });
-        clickExportFile(xml);
+      this.$message({
+        message: 'Not yet perfected',
+        type: 'warning',
+        duration: 2000
       });
     },
-    // 由对象生成xml
 
-    // 新的报文
+    handleDownload() {
+      handleDownloadModule({
+        projectId: this.$store.getters.project_id,
+        module: 'acars',
+        showLoading: this.$loading,
+        showMessage: this.$message
+      });
+    },
+
     newACARS() {
       this.newAcarsReport = true;
       this.createDisable = true;
-      // 数据重置
       this.$refs["newAcarsPanel"].name = "";
       this.$refs["newAcarsPanel"].originName = "";
       this.$refs["newAcarsPanel"].ableReport = "";
@@ -323,13 +139,8 @@ export default {
       this.$refs["newAcarsPanel"].isCollapsed = true;
       this.$refs["newAcarsPanel"].selectAcarsInfo();
     },
-    // 界面添加已有的报文
-    deleteACARS() {
-      this.panelContent.pop();
-    },
-    // 获取所有的报文名
+
     getACARSName() {
-      // 初始化
       this.panelContent = [];
 
       let tmpObj = {
@@ -338,13 +149,11 @@ export default {
         limit: 100
       };
 
-      // 调用接口获取所有报文名
       getAcars(tmpObj).then((res) => {
         const tmpName = res.data;
 
-        // 按name属性排序（忽略大小写）
         tmpName.sort((a, b) => {
-          const nameA = a.name.toUpperCase(); // 转换为大写进行比较
+          const nameA = a.name.toUpperCase();
           const nameB = b.name.toUpperCase();
           if (nameA < nameB) {
             return -1;
@@ -352,53 +161,181 @@ export default {
           if (nameA > nameB) {
             return 1;
           }
-          return 0; // 名字相同
+          return 0;
         });
 
         for (let i = 0; i < tmpName.length; i++) {
           this.panelContent.push(tmpName[i]);
           this.$nextTick(() => {
-            // 给每个panel传递数据以作为后续接口的变量
             this.$refs["acarsPanel"][i].name = tmpName[i];
           });
         }
       });
     },
+
+    handleDownloadTrace() {
+      let tmpObj = {
+        project_id: this.$store.getters.project_id,
+        page: 1,
+        limit: 100
+      };
+
+      getAcars(tmpObj).then(res => {
+        if (res && res.data && Array.isArray(res.data)) {
+          this.exportToExcel(res.data);
+        } else {
+          this.$message.error('数据格式错误，无法导出Excel');
+        }
+      }).catch(error => {
+        console.error('获取ACARS数据失败:', error);
+        this.$message.error('下载失败，请重试');
+      });
+    },
+
+    exportToExcel(data) {
+      try {
+        const excelData = data.map(item => ({
+          AcarsReport: item.name || '',
+          Trace: item.trace || ''
+        }));
+
+        const worksheet = XLSX.utils.json_to_sheet(excelData);
+        const workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(workbook, worksheet, 'ACARS Data');
+
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        const hours = String(now.getHours()).padStart(2, '0');
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+        const seconds = String(now.getSeconds()).padStart(2, '0');
+        const timestamp = `${year}${month}${day}_${hours}${minutes}${seconds}`;
+
+        const fileName = `[EXCEL] acars_report_config_${timestamp}_PROJECT_${this.$store.getters.project_id}.xlsx`;
+
+        XLSX.writeFile(workbook, fileName);
+        this.$message.success('Trace Excel export successful');
+      } catch (error) {
+        console.error('Excel导出失败:', error);
+        this.$message.error('导出失败，请重试');
+      }
+    }
   },
 };
 </script>
-<style>
-.collapse-panel-container {
-  display: flex;
-  flex-direction: column;
+<style scoped>
+/* 卡片底部分页区域 */
+.global-card-footer {
+  padding: 12px 20px;
+  border-top: 1px solid #ebefef;
+  background-color: #fcfcfc;
 }
 
+/* 折叠面板列表：滚动优化 */
 .panel-list {
-  max-height: 80vh;
-  /* 设置最大高度 */
+  max-height: 73vh;
   overflow-y: auto;
-  /* 自动添加垂直滚动条 */
-  padding: 1vh;
+  padding: 8px;
+  box-sizing: border-box;
 }
 
-.pageTail {
-  display: flex;
-  position: fixed;
-  /* 使用 fixed 而不是 absolute */
-  background-color: white;
-  bottom: 0;
-  /* 使框固定在底部 */
-  padding: 1vh;
-  /* 可以根据需要调节内边距 */
+/* 优化子标题：居左+上侧+加粗（和Format页面保持一致） */
+.custom-divider {
+  margin: 0 0 16px 0;
+  height: auto;
+  background: none;
+  border: none;
+  position: relative;
+  display: block;
+  padding-left: 0 !important;
+}
+
+.custom-divider>span {
+  font-weight: 700 !important;
+  font-size: 18px !important;
+  display: inline-block;
+  margin-bottom: 8px;
+  position: relative;
+  padding-left: 90px;
+  line-height: 1.2;
+  color: #333;
+}
+
+.divider-icon {
+  color: #409EFF;
+  font-size: 18px;
+  margin-right: 12px;
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.custom-divider::after {
+  content: '';
+  display: block;
   width: 100%;
-  /* 100% 宽度 */
-  height: 7vh;
-  /* 固定高度，可以根据需要调整 */
-  z-index: 100;
-  /* 确保在其他元素之上 */
-  border-top: 1px solid #ddd;
-  /* 上边框样式 */
-  box-sizing: border-box;
-  /* 确保 padding 和 border 包含在总高度内 */
+  height: 1px;
+  background: linear-gradient(90deg, rgba(64, 158, 255, 0.3), transparent);
+  border: none;
+}
+
+.custom-divider::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
+  width: 80px;
+  height: 4px;
+  background: linear-gradient(90deg, #409EFF, #368CEB);
+  border-radius: 4px;
+  opacity: 0.9;
+  z-index: 1;
+}
+
+
+
+
+/* 工具类（和全局样式统一，避免内联style） */
+.g-flex {
+  display: flex;
+}
+
+.g-justify-end {
+  justify-content: flex-end;
+}
+
+.g-align-center {
+  align-items: center;
+}
+
+.g-gap-8 {
+  gap: 8px;
+}
+
+.g-mb-16 {
+  margin-bottom: 16px;
+}
+
+/* 响应式适配 */
+@media (max-width: 768px) {
+  .acars-page-container {
+    padding: 1vh;
+  }
+
+  .panel-list {
+    max-height: 50vh;
+  }
+
+  .custom-divider>span {
+    font-size: 16px !important;
+    padding-left: 70px;
+  }
+
+  .custom-divider::before {
+    width: 60px;
+  }
 }
 </style>

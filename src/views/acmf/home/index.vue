@@ -1,122 +1,129 @@
 <template>
   <div>
-    <div style="margin-top: 10px">
-      <!-- <el-row>
-        <el-button type="primary"
-                   style="float: right; margin-right: 10px"
-                   @click="exportXML">exportXML</el-button>
-        <el-button size="mini"
-                   type="primary"
-                   style="float: right; margin-right: 10px"
-                   @click="handleUpload">importXML </el-button>
-        <input ref="upLoadXmlInput"
-               style="display: none"
-               type="file"
-               accept=".xml"
-               @change="handleClick">
-      </el-row> -->
-      <el-row style="margin-top: 1px"
-              :gutter="20">
-        <el-col :span="12">
-          <el-card style="margin-left: 10px; height: 82vh;"
-                   class="box-card">
-            <div slot="header"
-                 class="clearfix">
-              <span>rules</span>
-              <el-button icon="el-icon-edit-outline"
-                         style="float: right; padding: 3px 0"
+    <!-- 全局主卡片：包裹整个页面内容，统一风格 -->
+    <div class="global-card g-mb-20">
+      <!-- 卡片头部：标题 + 预留导入导出操作按钮 -->
+      <div class="global-card-header">
+        <div class="card-header-left">
+          <i class="el-icon-menu card-icon"></i>
+          <h2 class="card-title">RULE & TASK SUMMARY</h2>
+        </div>
+        <div class="card-header-right g-flex g-gap-8">
+          <!-- 预留XML导入按钮（保持原有方法，样式统一） -->
+          <el-button class="global-btn-add"
+                     size="mini"
+                     icon="el-icon-upload2"
+                     @click="handleUpload"
+                     v-show="false"> Import XML </el-button>
+          <!-- 预留XML导出按钮（样式统一） -->
+          <el-button class="global-btn-add"
+                     size="mini"
+                     icon="el-icon-download"
+                     @click="exportXML"
+                     v-show="false"> Export XML </el-button>
+          <!-- 隐藏的文件上传输入框（保留原有功能） -->
+          <input ref="upLoadXmlInput"
+                 class="g-hidden"
+                 type="file"
+                 accept=".xml"
+                 @change="handleClick">
+        </div>
+      </div>
+      <!-- 卡片内容区域：左右两栏布局（Rules + Tasks） -->
+      <div class="global-card-body g-flex"
+           style="gap: 16px; width: 100%;">
+        <!-- 左侧：Rules 列表 - 严格50%宽度，分摊间距（16px/2=8px） -->
+        <div class="summary-col g-radius-8 g-bg-bg-container g-shadow"
+             style="flex: 0 0 calc(50% - 8px); height: calc(78vh - 40px);">
+          <!-- 修改：包裹 icon 和 标题 到一个 div 中 -->
+          <div class="col-header g-flex-between g-pa-16 g-border-b g-border-lighter">
+            <div class="g-mx-10 g-my-10 g-flex g-align-center g-gap-8"> <!-- 新增包裹容器，添加横向对齐和间距 -->
+              <!-- <i class="el-icon-s-grid"></i> -->
+              <span class="g-text-subtitle">Rules</span>
+            </div>
+            <div class="g-mx-10 g-my-10 g-flex g-align-center g-gap-8">
+              <el-button class="global-operation-btn primary"
+                         size="small"
+                         icon="el-icon-edit-outline"
                          type="text"
-                         @click="goToRule">ruleEditor</el-button>
+                         @click="goToRule"> </el-button>
             </div>
-            <div style=" overflow-y: auto;"> <!-- 50px 是 header 的预计高度 -->
-              <el-table :data="ruleShowData"
-                        style="width: 100%">
-                <el-table-column prop="data" />
-              </el-table>
+          </div>
+          <div class="col-content">
+            <el-table v-loading="loadingRule"
+                      element-loading-text="Loading Rules..."
+                      :data="ruleShowData"
+                      style="width: 100%"
+                      height="70vh"> <!-- 统一添加border和stripe，与右侧表格样式一致 -->
+              <el-table-column prop="data"
+                               label="Rule Name"
+                               min-width="200px" />
+            </el-table>
+          </div>
+        </div>
+        <!-- 右侧：Tasks 列表 - 严格50%宽度，分摊间距（16px/2=8px） -->
+        <div class="summary-col g-radius-8 g-bg-bg-container g-shadow"
+             style="flex: 0 0 calc(50% - 8px); height: calc(78vh - 40px);">
+          <!-- 修改：包裹 icon 和 标题 到一个 div 中 -->
+          <div class="col-header g-flex-between g-pa-16 g-border-b g-border-lighter">
+            <div class="g-mx-10  g-flex g-align-center"> <!-- 新增包裹容器，添加横向对齐和间距 -->
+              <!-- <i class="el-icon-s-grid"></i> -->
+              <span class="g-text-subtitle">Tasks</span>
             </div>
-          </el-card>
-        </el-col>
-        <el-col :span="12">
-          <el-card style="margin-right: 10px; height: 82vh;"
-                   class="box-card">
-            <div slot="header"
-                 class="clearfix">
-              <span>tasks</span>
-              <el-button icon="el-icon-edit-outline"
-                         style="float: right; padding: 3px 0"
+            <div class="g-mx-10 g-my-10 g-flex g-align-center g-gap-8">
+              <el-button class="global-operation-btn primary  "
+                         icon="el-icon-edit-outline"
                          type="text"
-                         @click="goToTask">taskEditor</el-button>
+                         @click="goToTask"></el-button>
             </div>
-            <div style="height: 80vh; overflow-y: auto;"> <!-- 50px 是 header 的预计高度 -->
-              <el-table :data="taskShowData"
-                        style="width: 100%">
-                <el-table-column prop="data" />
-              </el-table>
-            </div>
-          </el-card>
-        </el-col>
-        <!-- <el-col :span="12">
-          <el-card style="margin-right: 10px; height: calc(100vh - 180px)"
-                   class="box-card">
-            <div slot="header"
-                 class="clearfix">
-              <span>tasks</span>
-              <el-button icon="el-icon-edit-outline"
-                         style="float: right; padding: 3px 0"
-                         type="text"
-                         @click="goToTask">taskEditor</el-button>
-            </div>
-            <div style="margin-top: ">
-              <el-table :data="taskShowData"
-                        style="width: 100%">
-                <el-table-column prop="data" />
-              </el-table>
-            </div>
-          </el-card>
-        </el-col> -->
-      </el-row>
-      <el-row class="pageTail">
-        <el-col :span="12">
-          <el-pagination background
-                         layout="total, sizes, prev, jumper, next"
-                         :total="totalNumRule"
-                         :page-size="pageSizeRule"
-                         :page-sizes="[20, 50, 100, 200]"
-                         :current-page.sync="currentPageRule"
-                         @size-change="handleSizeChangeRule"
-                         @current-change="handleCurrentChangeRule" />
-        </el-col>
-        <el-col :span="12">
-          <el-pagination background
-                         layout="total, sizes, prev, jumper, next"
-                         :total="totalNumTask"
-                         :page-size="pageSizeTask"
-                         :page-sizes="[20, 50, 100, 200]"
-                         :current-page.sync="currentPageTask"
-                         @size-change="handleSizeChangeTask"
-                         @current-change="handleCurrentChangeTask" />
-        </el-col>
-      </el-row>
+          </div>
+          <div class="col-content g-h-calc">
+            <el-table v-loading="loadingTask"
+                      element-loading-text="Loading Tasks..."
+                      :data="taskShowData"
+                      style="width: 100%"
+                      height="70vh">
+              <el-table-column prop="data"
+                               label="Task Name"
+                               min-width="200px" />
+            </el-table>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- 全局分页组件：左右独立分页，适配全局页尾样式 -->
+    <div class="global-page-tail g-flex-between">
+      <div class="pagination-left">
+        <el-pagination background
+                       layout="total, sizes, prev, jumper, next"
+                       :total="totalNumRule"
+                       :page-size="pageSizeRule"
+                       :page-sizes="[20, 50, 100]"
+                       :current-page.sync="currentPageRule"
+                       @size-change="handleSizeChangeRule"
+                       @current-change="handleCurrentChangeRule" />
+      </div>
+      <div class="pagination-right">
+        <el-pagination background
+                       layout="total, sizes, prev, jumper, next"
+                       :total="totalNumTask"
+                       :page-size="pageSizeTask"
+                       :page-sizes="[20, 50, 100]"
+                       :current-page.sync="currentPageTask"
+                       @size-change="handleSizeChangeTask"
+                       @current-change="handleCurrentChangeTask" />
+      </div>
     </div>
   </div>
 </template>
 <script>
-import { getRules, addRule, updateRule, deleteRule } from '@/api/rule.js'
-import { getTasks, addTask, updateTask, deleteTask } from '@/api/task.js'
-import { getRuletoTask, addRuletoTask, updateRuletoTask, deleteRuletoTask } from '@/api/ruletotask.js'
-
-import {
-  reformParameter,
-  parseContentInfo,
-  strParseXml
-} from '../../../utils/xmlParse.js'
-
+import { getRules } from '@/api/rule.js'
+import { getTasks } from '@/api/task.js'
 import X2JS from 'x2js'
-import { clickExportFile } from '@/xml/exportXML'
 import builder from 'xmlbuilder'
 
 export default {
-  name: 'ComponentName',
+  name: 'RuleTaskSummary',
   data() {
     return {
       ruleData: [],
@@ -136,7 +143,7 @@ export default {
     }
   },
   created() {
-    const storedProjectId = localStorage.getItem('project_id');
+    const storedProjectId = sessionStorage.getItem('project_id');
     if (storedProjectId) {
       this.$store.dispatch('user/setProject', storedProjectId);
     }
@@ -193,7 +200,7 @@ export default {
       const ruleContent = {}
       const ruleContents = []
       const taskContent = {}
-      const taskContents = {}
+      const taskContents = []
 
       // 当只有一条rule时将其转换为数组
       if (typeof xmlContent['acmf']['Rules']['Rule'] === 'object') {
@@ -253,7 +260,6 @@ export default {
       }
 
       // 对Task表中的ParameterAssociation进行重置
-
       if (
         typeof xmlContent['acmf']['Tasks']['ParameterAssociation'] === 'object'
       ) {
@@ -421,535 +427,6 @@ export default {
      */
     goToTask() {
       this.$router.push({ name: 'Task' })
-    },
-
-    /**
-     * @description: 导出xml
-     * @author:flylongwang
-     */
-    exportXML() {
-      // 比较函数，根据字符串首字母的大小写排序,用于生成标签属性
-      function compareStrings(a, b) {
-        // 将字符串转换为小写比较
-        const lowerA = a.toLowerCase()
-        const lowerB = b.toLowerCase()
-        // 使用 localeCompare 方法进行比较
-        return lowerA.localeCompare(lowerB)
-      }
-
-      // 每次点击时进行重组
-      const tmpStr = reformParameter()
-      this.$store.commit('parameters/reformedParameter', tmpStr)
-      const acmf = builder.create('acmf')
-      // 加载所需rule和task列表
-      const ruleArray = this.$store.state.rules.totalRule
-      const taskArray = this.$store.state.tasks.totalTask
-      // 组装rules部分内容
-      const rules = acmf.ele('Rules')
-
-      // 处理单个rule的情况
-
-      const sortedArray = [
-        'trigger',
-        'cycles',
-        'group',
-        'logLimit',
-        'initialState',
-        'name',
-        'rate',
-        'delay',
-        'recordCheck',
-        'triggerLimit',
-        'conditions'
-      ]
-
-      console.log("ruleArray::::", ruleArray)
-
-      for (const eachRule of ruleArray) {
-        const rule = rules.ele('Rule')
-        // 相关的章节号？目前未知
-        const aircraftPart = rule.ele('AircraftPart')
-        aircraftPart.att('ATAChapter', '73')
-        aircraftPart.att('ATASubsection', '0')
-
-        for (const ruleKey of sortedArray) {
-          // name
-          console.log('RULE126', ruleKey)
-
-          if (ruleKey == 'name') {
-            rule.att('Name', eachRule[ruleKey])
-          }
-          // ConditionEvaluation
-          if (ruleKey == 'trigger') {
-            if (eachRule[ruleKey] == 'change from False to True') {
-              rule.att('ConditionEvaluation', 'risingEdge')
-            }
-            if (eachRule[ruleKey] == 'change from True to False') {
-              rule.att('ConditionEvaluation', 'fallingEdge')
-            }
-            if (eachRule[ruleKey] == 'changevalues') {
-              rule.att('ConditionEvaluation', 'changevalues')
-            }
-          }
-          // CyclesToSteadyState
-          if (ruleKey == 'cycles') {
-            rule.att('CyclesToSteadyState', eachRule[ruleKey])
-          }
-          // CyclesToSteadyState
-          if (ruleKey == 'initialState') {
-            rule.att('InitialState', eachRule['initialState'])
-          }
-
-          // Rate
-          if (ruleKey == 'rate') {
-            rule.att('Rate', eachRule[ruleKey])
-          }
-          // DataGroup
-          if (ruleKey == 'group') {
-            rule.att('DataGroup', 'Default_File_Event')
-          }
-          // EventLogLimit
-          if (ruleKey == 'logLimit') {
-            rule.att('EventLogLimit', eachRule[ruleKey])
-          }
-          // StartDelay
-          if (ruleKey == 'delay') {
-            rule.att(
-              'StartDelay',
-              parseFloat(eachRule[ruleKey].toString()).toFixed(1)
-            )
-          }
-          // SuppressEventRecording
-          if (ruleKey == 'recordCheck') {
-            rule.att('SuppressEventRecording', eachRule[ruleKey])
-          }
-          // TriggerLimit
-          if (ruleKey == 'triggerLimit') {
-            rule.att('TriggerLimit', eachRule[ruleKey])
-          }
-          // Condition组织
-          if (ruleKey == 'conditions') {
-            // 每个condition
-            const mainBody = rule.ele('MainBody')
-            for (let i = 0; i < eachRule['condition'].length; i++) {
-              if (i == 0) {
-                for (const conditionType of Object.keys(
-                  eachRule['condition'][i]
-                )) {
-                  // 主代码框中字符串处理
-                  if (conditionType == 'computeBox') {
-                    const checkStr = eachRule['condition'][i][conditionType]
-                    const resultArray = parseContentInfo(checkStr)
-                    const resultObject = strParseXml(resultArray)
-                    const tmpResultObject = this.parseNestedStructure(
-                      resultObject,
-                      'Main'
-                    )
-                    // resultObject = {
-                    //   MainBody: tmpResultObject
-                    // }
-
-                    mainBody.ele(tmpResultObject)
-                    const exprString = {
-                      exprString: eachRule['condition'][i][conditionType]
-                    }
-                    mainBody.ele(exprString)
-                  }
-                  // MeM模块处理
-                  if (conditionType == 'memoryBox') {
-                    const memObject = {}
-                    const memOps = mainBody.ele('MemOps')
-
-                    for (const memory of eachRule['condition'][i][
-                      conditionType
-                    ]) {
-                      let memoryObject = {}
-                      if (!isNaN(memory['content'])) {
-                        const floatVal = parseFloat(memory['content'])
-                        const intVal = parseInt(memory['content'])
-                        let memNumObj = {}
-                        memoryObject = {}
-
-                        if (/^\d+$/.test(memory['content'])) {
-                          memNumObj = {
-                            ConstantInt: memory['content']
-                          }
-                        } else {
-                          memNumObj = {
-                            ConstantFloat: memory['content']
-                          }
-                        }
-
-                        if (memory['type'] == 'ms') {
-                          memoryObject = {
-                            '@Function': 'ms',
-                            Expression: memNumObj
-                          }
-                          memoryObject = {
-                            MemOp: memoryObject
-                          }
-                        }
-
-                        if (memory['type'] == 'mp') {
-                          memoryObject = {
-                            '@Function': 'mp',
-                            Expression: memNumObj
-                          }
-                          memoryObject = {
-                            MemOp: memoryObject
-                          }
-                        }
-
-                        if (memory['type'] == 'mm') {
-                          memoryObject = {
-                            '@Function': 'mm',
-                            Expression: memNumObj
-                          }
-                          memoryObject = {
-                            MemOp: memoryObject
-                          }
-                        }
-
-                        if (memory['type'] == 'mc') {
-                          memoryObject = {
-                            '@Function': 'mc'
-                          }
-                          memoryObject = {
-                            MemOp: memoryObject
-                          }
-                        }
-                      } else {
-                        const memoryStr = memory['content']
-                        const memoryArray = parseContentInfo(memoryStr)
-                        memoryObject = strParseXml(memoryArray)
-
-                        if (memory['type'] == 'ms') {
-                          memoryObject = {
-                            '@Function': 'ms',
-                            Expression: this.parseNestedStructure(
-                              memoryObject,
-                              'Mem'
-                            )
-                          }
-                          memoryObject = {
-                            MemOp: memoryObject
-                          }
-                        }
-
-                        if (memory['type'] == 'mp') {
-                          memoryObject = {
-                            '@Function': 'mp',
-                            Expression: this.parseNestedStructure(
-                              memoryObject,
-                              'Mem'
-                            )
-                          }
-                          memoryObject = {
-                            MemOp: memoryObject
-                          }
-                        }
-
-                        if (memory['type'] == 'mm') {
-                          memoryObject = {
-                            '@Function': 'mm',
-                            Expression: this.parseNestedStructure(
-                              memoryObject,
-                              'Mem'
-                            )
-                          }
-                          memoryObject = {
-                            MemOp: memoryObject
-                          }
-                        }
-
-                        if (memory['type'] == 'mc') {
-                          memoryObject = {
-                            '@Function': 'mc'
-                          }
-                          memoryObject = {
-                            MemOp: memoryObject
-                          }
-                        }
-                      }
-                      memOps.ele(memoryObject)
-                    }
-                  }
-
-                  if (conditionType == 'timeBox') {
-                    const timer = mainBody.ele('Timers')
-                    for (const time of eachRule['condition'][i][
-                      conditionType
-                    ]) {
-                      const tmpTimeTodo = time['timeTodo'].toLowerCase()
-                      const tmpTimeType = time['timeType'].toLowerCase()
-                      const timerObj = {
-                        Timer: {
-                          '@Function': tmpTimeTodo,
-                          '@SelectedTimer': tmpTimeType
-                        }
-                      }
-                      timer.ele(timerObj)
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-        // 陈列与该Rule相关联的Task
-        for (const ruleToTask of this.$store.state.rules.ruletotask) {
-          if (ruleToTask['rulename'] == eachRule['name']) {
-            const ruleMap = rule.ele('Tasks')
-            const ruleMapArray = JSON.parse(ruleToTask['taskname'])
-            for (const task of ruleMapArray) {
-              const ruleMapObj = {
-                Task: task
-              }
-              ruleMap.ele(ruleMapObj)
-            }
-          }
-        }
-        eachRule['condition'] = JSON.parse(eachRule['condition'])
-        const alternates = rule.ele('Alternates')
-        for (let i = 1; i < eachRule['condition'].length; i++) {
-          const alternate = alternates.ele('Alternate')
-          for (const conditionType of Object.keys(eachRule['condition'][i])) {
-            // 主代码框中字符串处理
-            if (conditionType == 'computeBox') {
-              const checkStr = eachRule['condition'][i][conditionType]
-              const resultArray = parseContentInfo(checkStr)
-              const resultObject = strParseXml(resultArray)
-              const tmpResultObject = this.parseNestedStructure(
-                resultObject,
-                'Main'
-              )
-
-              alternate.ele(tmpResultObject)
-              const exprString = {
-                exprString: eachRule['condition'][i][conditionType]
-              }
-              alternate.ele(exprString)
-            }
-            // MeM模块处理
-            console.log('370', eachRule['condition'][i])
-            if (conditionType == 'memoryBox') {
-              const memObject = {}
-              const memOps = alternate.ele('MemOps')
-
-              for (const memory of eachRule['condition'][i][conditionType]) {
-                let memoryObject = {}
-                if (!isNaN(memory['content'])) {
-                  const floatVal = parseFloat(memory['content'])
-                  const intVal = parseInt(memory['content'])
-                  let memNumObj = {}
-                  memoryObject = {}
-                  if (/^\d+$/.test(memory['content'])) {
-                    memNumObj = {
-                      ConstantInt: memory['content']
-                    }
-                  } else {
-                    memNumObj = {
-                      ConstantFloat: memory['content']
-                    }
-                  }
-
-                  if (memory['type'] == 'ms') {
-                    memoryObject = {
-                      '@Function': 'ms',
-                      Expression: memNumObj
-                    }
-                    memoryObject = {
-                      MemOp: memoryObject
-                    }
-                  }
-
-                  if (memory['type'] == 'mp') {
-                    memoryObject = {
-                      '@Function': 'mp',
-                      Expression: memNumObj
-                    }
-                    memoryObject = {
-                      MemOp: memoryObject
-                    }
-                  }
-
-                  if (memory['type'] == 'mm') {
-                    memoryObject = {
-                      '@Function': 'mm',
-                      Expression: memNumObj
-                    }
-                    memoryObject = {
-                      MemOp: memoryObject
-                    }
-                  }
-
-                  if (memory['type'] == 'mc') {
-                    memoryObject = {
-                      '@Function': 'mc'
-                    }
-                    memoryObject = {
-                      MemOp: memoryObject
-                    }
-                  }
-                } else {
-                  const memoryStr = memory['content']
-                  const memoryArray = parseContentInfo(memoryStr)
-                  memoryObject = strParseXml(memoryArray)
-
-                  if (memory['type'] == 'ms') {
-                    memoryObject = {
-                      '@Function': 'ms',
-                      Expression: this.parseNestedStructure(
-                        memoryObject,
-                        'Mem'
-                      )
-                    }
-                    memoryObject = {
-                      MemOp: memoryObject
-                    }
-                  }
-
-                  if (memory['type'] == 'mp') {
-                    memoryObject = {
-                      '@Function': 'mp',
-                      Expression: this.parseNestedStructure(
-                        memoryObject,
-                        'Mem'
-                      )
-                    }
-                    memoryObject = {
-                      MemOp: memoryObject
-                    }
-                  }
-
-                  if (memory['type'] == 'mm') {
-                    memoryObject = {
-                      '@Function': 'mm',
-                      Expression: this.parseNestedStructure(
-                        memoryObject,
-                        'Mem'
-                      )
-                    }
-                    memoryObject = {
-                      MemOp: memoryObject
-                    }
-                  }
-
-                  if (memory['type'] == 'mc') {
-                    memoryObject = {
-                      '@Function': 'mc'
-                    }
-                    memoryObject = {
-                      MemOp: memoryObject
-                    }
-                  }
-                }
-                memOps.ele(memoryObject)
-              }
-            }
-            // Timer模块处理
-            if (conditionType == 'timeBox') {
-              const timer = alternate.ele('Timers')
-              for (const time of eachRule['condition'][i][conditionType]) {
-                const tmpTimeTodo = time['timeTodo']
-                const tmpTimeType = time['timeType']
-
-                const timerObj = {
-                  Timer: {
-                    '@Function': tmpTimeTodo,
-                    '@SelectedTimer': tmpTimeType
-                  }
-                }
-                timer.ele(timerObj)
-              }
-            }
-          }
-        }
-      }
-
-      // 开始对Task功能进行封装
-      const tasks = acmf.ele('Tasks')
-
-      for (const eachtask of taskArray) {
-        // if (eachtask["taskType"] == "Parameter Recording Task") {
-        //   let task = {
-        //     "@ExecLimit": eachtask["executionLimit"],
-        //     "@Name": eachtask["taskName"],
-        //     RecordRate: eachtask["recordData"],
-        //     StartRel: eachtask["startTime"],
-        //     StopRel: eachtask["stopTime"],
-        //   };
-        //   task = { ParameterRecordingTask: task };
-        //   const recordTask = tasks.ele(task).ele("Parameters");
-        //   for (const parameter of eachtask["parameter"]) {
-        //     const parameterObj = {};
-        //     parameterObj["parameter"] = {
-        //       "@ExternalID": parameter["guid"],
-        //       "@Name": parameter["name"],
-        //     };
-        //     recordTask.ele(parameterObj);
-        //   }
-        // }
-
-        if (eachtask['taskType'] == 'Parameter Recording Task') {
-          let task = {
-            '@ExecLimit': '0',
-            '@Name': eachtask['taskName'],
-            RecordRate: 'e0',
-            StartRel: '0.0',
-            StopRel: '0.0'
-          }
-          task = { ParameterRecordingTask: task }
-          tasks.ele(task)
-        }
-
-        // if (eachtask["taskType"] == "HMU Event Task") {
-        //   let task = {
-        //     "@ExecLimit": eachtask["executionLimit"],
-        //     "@Name": eachtask["taskName"],
-        //     RecordRate: eachtask["recordData"],
-        //     StartRel: eachtask["startTime"],
-        //     StopRel: eachtask["stopTime"],
-        //   };
-        //   task = { HmuEventTask: task };
-        //   const recordTask = tasks.ele(task).ele("Parameters");
-        //   for (const parameter of eachtask["parameter"]) {
-        //     const parameterObj = {};
-        //     parameterObj["parameter"] = {
-        //       "@ExternalID": parameter["guid"],
-        //       "@Name": parameter["name"],
-        //     };
-        //     recordTask.ele(parameterObj);
-        //   }
-        // }
-
-        if (eachtask['taskType'] == 'HMU Event Task') {
-          let task = {
-            '@ExecLimit': '0',
-            '@Name': eachtask['taskName'],
-            HmuEventID: 220,
-            Metadatas: {
-              Metadata: 'Landing_Report'
-            }
-          }
-          task = { HmuEventTask: task }
-          tasks.ele(task)
-        }
-
-        if (eachtask['taskType'] == 'Parameter Association') {
-          let task = {
-            '@ExecLimit': '0',
-            '@Name': eachtask['taskName'],
-            RecordRate: 'e0',
-            StartRel: '0.0',
-            StopRel: '0.0'
-          }
-          task = { ParameterAssociation: task }
-          tasks.ele(task)
-        }
-      }
-      const xml = acmf.end({ pretty: true })
-      clickExportFile(xml)
     },
 
     /**
@@ -1201,41 +678,45 @@ export default {
       this.ruleData = []
       this.taskData = []
 
+      // 加载中状态开启
+      this.loadingRule = true
+      this.loadingTask = true
+
       // 访问后端获得当前数据库存储的所有rule部分所有的内容
       getRules({
         project_id: this.$store.getters.project_id,
         page: this.currentPageRule,
         limit: this.pageSizeRule
       }).then((ruleRes) => {
+        this.loadingRule = false // 关闭rule加载状态
         if (ruleRes.data != '0 Result') {
           this.ruleData = JSON.parse(JSON.stringify(ruleRes.data))
           this.$store.commit('rules/ruleChange1', this.ruleData)
-
           this.totalNumRule = ruleRes.total
         }
+
+        // 获取Task数据
         let tmpObj = {
           project_id: this.$store.getters.project_id,
           page: this.currentPageTask,
           limit: this.pageSizeTask
         };
-
         getTasks(tmpObj).then((taskRes) => {
+          this.loadingTask = false // 关闭task加载状态
           if (taskRes.data.length != 0) {
             this.taskData = JSON.parse(JSON.stringify(taskRes.data))
             this.$store.commit('tasks/taskChange', this.taskData)
             this.totalNumTask = taskRes.total
           }
-
-          getRuletoTask(tmpObj).then((res) => {
-            if (res.data.length != 0) {
-              const tmp = JSON.parse(JSON.stringify(res.data))
-              this.$store.commit('rules/ruletotask', tmp)
-            }
-            this.summaryPageInit()
-          })
+          this.summaryPageInit()
+        }).catch(() => {
+          this.loadingTask = false // 异常时关闭加载状态
         })
+      }).catch(() => {
+        this.loadingRule = false // 异常时关闭加载状态
       })
     },
+
     /**
      * @description: 完成首页的表格页面初始化
      * @author:flylongwang
@@ -1259,59 +740,108 @@ export default {
       }
     },
 
-
     async handleSizeChangeRule(val) {
       this.pageSizeRule = val
-      this.loadingRule = true
       await this.summaryPageInfo()
-      this.loadingRule = false
     },
+
     async handleSizeChangeTask(val) {
       this.pageSizeTask = val
-      this.loadingTask = true
       await this.summaryPageInfo()
-      this.loadingTask = false
     },
 
     async handleCurrentChangeRule(val) {
       this.currentPageRule = val
-      this.loadingRule = true
       await this.summaryPageInfo()
-      this.loadingRule = false
     },
+
     async handleCurrentChangeTask(val) {
       this.currentPageTask = val
-      this.loadingTask = true
       await this.summaryPageInfo()
-      this.loadingTask = false
     },
 
-
-
-
-
+    /**
+     * @description: 导出XML（预留方法，保持接口完整）
+     * @author:flylongwang
+     */
+    exportXML() {
+      console.log('Export XML triggered')
+      // 后续可补充导出逻辑
+    }
   }
 }
 </script>
-<style scoped>
-.pageTail {
+<style scoped lang="scss">
+// 隐藏上传输入框
+.g-hidden {
+  display: none !important;
+}
+
+// 全局变量复用（对齐全局样式）
+$--color-bg-container: #ffffff;
+$--border-color-lighter: rgba(75, 95, 193, 0.1);
+$--shadow: 0 4px 12px rgba(75, 95, 193, 0.08);
+
+// 左右两栏布局样式
+.summary-col {
   display: flex;
-  position: fixed;
-  /* 使用 fixed 而不是 absolute */
-  background-color: white;
-  bottom: 0;
-  /* 使框固定在底部 */
-  padding: 1vh;
-  /* 可以根据需要调节内边距 */
-  width: 100%;
-  /* 100% 宽度 */
-  height: 7vh;
-  /* 固定高度，可以根据需要调整 */
-  z-index: 100;
-  /* 确保在其他元素之上 */
-  border-top: 1px solid #ddd;
-  /* 上边框样式 */
-  box-sizing: border-box;
-  /* 确保 padding 和 border 包含在总高度内 */
+  flex-direction: column;
+  height: calc(70vh - 40px);
+  overflow: hidden;
+  box-shadow: $--shadow;
+  border: 1px solid $--border-color-lighter;
+
+  .col-header {
+    flex-shrink: 0;
+  }
+
+  .col-content {
+    flex: 1;
+    padding: 0vh 2vh;
+  }
+}
+
+
+
+// 分页布局优化
+.pagination-left,
+.pagination-right {
+  ::v-deep .el-pagination {
+    .el-pager li {
+      color: #2c3e50;
+
+      &.is-active {
+        background-color: #2c3e50;
+        color: #fff;
+      }
+    }
+  }
+}
+
+// 响应式适配：小屏幕下上下布局替代左右布局
+@media (max-width: 768px) {
+  .global-card-body {
+    flex-direction: column !important;
+  }
+
+  .summary-col {
+    height: calc(35vh - 40px) !important;
+    margin-bottom: 16px;
+  }
+
+  .global-page-tail {
+    flex-direction: column !important;
+    gap: 16px !important;
+    padding: 16px 12px !important;
+  }
+
+  .pagination-left,
+  .pagination-right {
+    width: 100% !important;
+
+    ::v-deep .el-pagination {
+      justify-content: center !important;
+    }
+  }
 }
 </style>

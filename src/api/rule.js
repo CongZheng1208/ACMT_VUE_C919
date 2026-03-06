@@ -45,3 +45,11 @@ export function deleteRule(id) {
     data: { id },
   });
 }
+
+export function getRuleRelatedModels(id) {
+  return request({
+    url: apiPrefix + id + "/related_models/",
+    method: "get",
+    data: { id },
+  });
+}

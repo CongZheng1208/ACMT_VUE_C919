@@ -39,6 +39,9 @@
             <router-link to="/profile/index">
               <el-dropdown-item>My Profile</el-dropdown-item>
             </router-link>
+            <router-link to="/operationLog/index">
+              <el-dropdown-item>Operation Log</el-dropdown-item>
+            </router-link>
             <!-- <router-link to="/">
             <el-dropdown-item>Dashboard</el-dropdown-item>
           </router-link> -->
@@ -91,7 +94,6 @@ export default {
     },
     async logout() {
       await this.$store.dispatch('user/logout')
-
       this.$router.push(`/login?redirect=${this.$route.fullPath}`)
     }
   }
@@ -102,8 +104,8 @@ export default {
   height: 50px;
   overflow: hidden;
   position: relative;
-  background: #fff;
-  box-shadow: 0 1px 4px rgba(0, 21, 41, .08);
+  background: linear-gradient(90deg, rgba(248, 249, 250, 0.8), rgba(251, 250, 255, 0.87));
+  box-shadow: 0 1px 6px rgba(15, 8, 99, 0.223);
 
   .hamburger-container {
     line-height: 46px;

@@ -9,17 +9,20 @@ $yellow:#FEC171;
 $panGreen: #30B08F;
 
 // sidebar
-$menuText:#bfcbd9;
-$menuActiveText:#409EFF;
-$subMenuActiveText:#f4f4f5; // https://github.com/ElemeFE/element/issues/12951
+// 主色调（你的项目基准）
 
-$menuBg:#304156;
-$menuHover:#263445;
 
-$subMenuBg:#1f2d3d;
-$subMenuHover:#001528;
+// 菜单相关配色（优化后）
+$menuText: #c1c9e8; // 菜单默认文字色：浅蓝紫灰，贴合主色调，比原 #bfcbd9 更有紫调呼应，可读性更强
+$menuActiveText: #e0e5f8; // 菜单激活（当前选中）文字色：提亮的蓝紫色浅灰，比主色调更柔和，醒目不刺眼（替代原 #409EFF 避免色调割裂）
+$subMenuActiveText: #f0f2fc; // 子菜单激活文字色：比主菜单激活色更浅一点，强化层级，保持典雅质感
 
-$sideBarWidth: 210px;
+$menuBg: #252438; // 菜单整体背景色：主色调 #4B5FC1 的深暗版（降低亮度、提高暗度），比原 #293263 更贴合主色调，沉稳大气
+  $menuHover: #36354e;      // 主菜单悬浮背景色（用户指定，蓝紫深灰，柔和过渡）
+  $subMenuBg:#1b1a2c;      // 子菜单背景色（用户指定，更深一级，体现层级）
+  $subMenuHover: #302f49;
+
+$sideBarWidth: 230px;
 
 // the :export directive is the magic sauce for webpack
 // https://www.bluematador.com/blog/how-to-share-variables-between-js-and-sass

@@ -7,19 +7,19 @@
                    class="sidebar-logo-link"
                    to="/">
         <img v-if="logo"
-             src="@/assets/comac.png"
-             class="sidebar-logo">
+             src="@/assets/logo.png"
+             class="sidebar-logo-collapse">
         <h1 v-else
-            class="sidebar-title"> COMAC </h1>
+            class="sidebar-title"> C O M A C </h1>
       </router-link>
       <router-link v-else
                    key="expand"
                    class="sidebar-logo-link"
                    to="/">
         <img v-if="logo"
-             src="@/assets/comac.png"
+             src="@/assets/logo.png"
              class="sidebar-logo">
-        <h1 class="sidebar-title">COMAC</h1>
+        <h1 class="sidebar-title">C O M A C</h1>
       </router-link>
     </transition>
   </div>
@@ -56,7 +56,7 @@ export default {
   width: 100%;
   height: 50px;
   line-height: 50px;
-  background: #2b2f3a;
+  background: #2b2b3a;
   padding-left: 6px;
   overflow: hidden;
 
@@ -64,22 +64,35 @@ export default {
     height: 100%;
     width: 100%;
 
+    & .sidebar-logo-collapse {
+      width: 32px;
+      height: 22px;
+      vertical-align: middle;
+      margin: 12px 12px 12px 5px;
+    }
+
     & .sidebar-logo {
       width: 32px;
-      height: 32px;
+      height: 22px;
       vertical-align: middle;
-      margin-right: 12px;
+      margin: 12px;
     }
 
     & .sidebar-title {
       display: inline-block;
       margin: 0;
-      color: #fff;
-      font-weight: 600;
+      color: #bfbfbf;
+      font-weight: 1000;
       line-height: 50px;
       font-size: 14px;
-      font-family: Avenir, Helvetica Neue, Arial, Helvetica, sans-serif;
+      transition: all 0.3s ease;
+
       vertical-align: middle;
+    }
+
+
+    & .sidebar-title:hover {
+      color: #c8a961;
     }
   }
 

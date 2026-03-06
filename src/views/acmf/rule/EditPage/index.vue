@@ -1,35 +1,38 @@
 <template>
-  <div style="min-height: 90%">
-    <el-row style="margin-top: 20px; z-index: 0;">
-      <el-col :span="2">
-        <el-row style="max-height: 100px">
+  <div class="page-root">
+    <!-- <el-row style=" margin-left: 2vh; margin-right: 2vh;">
+    </el-row> -->
+    <div style=" z-index: 0; margin-top: 2vh;">
+      <!-- 属性命名组件 -->
+      <PropertyPage v-show="pageIndex == 0"
+                    ref="property"
+                    :content="propertyContent" />
+      <!-- 触发编辑组件 -->
+      <ConditionPage v-show="pageIndex == 1"
+                     ref="condition"
+                     :content="conditionContent" />
+      <!-- 联动task组件 -->
+      <TaskPage v-show="pageIndex == 2"
+                ref="taskMap" />
+    </div>
+    <div class="global-page-tail-right">
+      <!-- 新增外层容器：实现两端对齐 -->
+      <div class="tail-content-wrapper">
+        <!-- 左区域：RuleHeader 居左 -->
+        <div class="tail-left-content">
           <RuleHeader @pageIndexChange="pageIndexChange" />
-        </el-row>
-      </el-col>
-      <el-col :span="22">
-        <!-- 属性命名组件 -->
-        <PropertyPage v-show="pageIndex == 0"
-                      ref="property"
-                      :content="propertyContent" />
-        <!-- 触发编辑组件 -->
-        <ConditionPage v-show="pageIndex == 1"
-                       ref="condition"
-                       :content="conditionContent" />
-        <!-- 联动task组件 -->
-        <TaskPage v-show="pageIndex == 2"
-                  ref="taskMap" />
-      </el-col>
-    </el-row>
-    <el-row class="pageTail">
-      <el-button size="mini"
-                 type="primary"
-                 plain
-                 @click="saveOrEdit">save</el-button>
-      <el-button size="mini"
-                 type="primary"
-                 plain
-                 @click="returnToRules">cancel</el-button>
-    </el-row>
+        </div>
+        <!-- 右区域：两个按钮居右，复用原有 tail-btn-group 样式 -->
+        <div class="tail-btn-group">
+          <el-button class="global-btn-add"
+                     icon="el-icon-circle-check"
+                     @click="saveOrEdit">Save</el-button>
+          <el-button class="global-btn-cancel"
+                     icon="el-icon-circle-close"
+                     @click="returnToRules">Cancel</el-button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 <script>
@@ -43,7 +46,6 @@ import TaskPage from '../components/TasksPageNew'
 
 import { getRules, addRule, updateRule, deleteRule } from '@/api/rule.js'
 import { compression } from 'jszip/lib/defaults'
-import { addRuletoTask, updateRuletoTask } from '@/api/ruletotask'
 
 export default {
   components: {
@@ -57,12 +59,12 @@ export default {
       pageIndex: 0,
       postIndex: '',
       propertyContent: {},
-      conditionContent: [],
+      conditionContent: {},
       ruleData: []
     }
   },
   created() {
-    const storedProjectId = localStorage.getItem('project_id');
+    const storedProjectId = sessionStorage.getItem('project_id');
     if (storedProjectId) {
       this.$store.dispatch('user/setProject', storedProjectId);
     }
@@ -91,7 +93,8 @@ export default {
             aircraft_part: respondData.aircraft_part,
             event_record: respondData.event_record
           }
-          this.conditionContent = JSON.parse(res.data[0].condition)
+          // this.conditionContent = JSON.parse(res.data[0].condition)
+          this.conditionContent = res.data[0]
         })
       } else {
         this.propertyContent = {
@@ -107,7 +110,7 @@ export default {
           aircraft_part: '',
           event_record: false
         }
-        this.conditionContent = []
+        this.conditionContent = {}
       }
     },
 
@@ -115,104 +118,7 @@ export default {
       this.pageIndex = index
     },
     returnToRules() {
-      // this.$router.push({name:'icd_rules'})
-      // this.$bus.$emit('changeTab', "icd_rules")
       this.$router.push({ name: 'Rule' })
-    },
-    saveRule() {
-      // rule前两个页面的保存
-      this.$refs['property'].saveRuleProperty()
-      this.$refs['condition'].saveConditionInfo()
-      if (this.$refs['property'].judgeContinue == 1) {
-        const ruleData = this.$store.state.rules.saveRuleProperty
-        ruleData['conditions'] = JSON.stringify(
-          this.$store.state.rules.saveRuleConditions
-        )
-        ruleData['saveRuleSpan'] = '0'
-        this.$store.commit('rules/ruleChange2', ruleData)
-        ruleData['gettype'] = 'save'
-        console.log('ruleData', ruleData)
-        addRule(ruleData)
-          .then(function (res) { })
-          .catch(function (error) { })
-        // rule最后一个页面的保存
-        const relateTask = {}
-        relateTask['gettype'] = 'save'
-        const tmp = []
-        for (
-          let i = 0;
-          i < this.$store.state.rules.ruleTaskRelated.length;
-          i++
-        ) {
-          tmp.push(this.$store.state.rules.ruleTaskRelated[i]['taskName'])
-        }
-        relateTask['taskname'] = JSON.stringify(tmp)
-        relateTask['rulename'] =
-          this.$store.state.rules.saveRuleProperty['name']
-        addRuletoTask(relateTask)
-          .then(function (res) {
-            console.log(res)
-          })
-          .catch(function (error) {
-            console.log(error)
-          })
-        this.$bus.$emit('totalRule', '1')
-      } else {
-        this.$alert('缺少必填项或任务名重复', '提示', {
-          confirmButtonText: '确定'
-        })
-      }
-    },
-    editRule() {
-      this.$refs['property'].saveRuleProperty()
-      this.$refs['condition'].saveConditionInfo()
-      if (this.$refs['property'].judgeContinue == 1) {
-        const ruleData = this.$store.state.rules.saveRuleProperty
-        ruleData['conditions'] = JSON.stringify(
-          this.$store.state.rules.saveRuleConditions
-        )
-        ruleData['saveRuleSpan'] = JSON.stringify(
-          this.$store.state.rules.saveRuleSpan
-        )
-        console.log(ruleData)
-        this.$store.commit('rules/ruleChange2', ruleData)
-        ruleData['gettype'] = 'update'
-        ruleData['prename'] = this.propertyContent.name
-        updateRule(ruleData)
-          .then(function (res) {
-            console.log(res)
-          })
-          .catch(function (error) {
-            console.log(error)
-          })
-        // /////////rule最后一个页面的保存////////////////////////////////
-        const relateTask = {}
-        relateTask['gettype'] = 'update'
-        relateTask['prename'] = this.propertyContent.name
-        const tmp = []
-        for (
-          let i = 0;
-          i < this.$store.state.rules.ruleTaskRelated.length;
-          i++
-        ) {
-          tmp.push(this.$store.state.rules.ruleTaskRelated[i]['taskName'])
-        }
-        relateTask['taskname'] = JSON.stringify(tmp)
-        relateTask['rulename'] =
-          this.$store.state.rules.saveRuleProperty['name']
-        updateRuletoTask(relateTask)
-          .then(function (res) {
-            console.log(res)
-          })
-          .catch(function (error) {
-            console.log(error)
-          })
-        this.$bus.$emit('totalRule', '1')
-      } else {
-        this.$alert('缺少必填项或任务名重复', '提示', {
-          confirmButtonText: '确定'
-        })
-      }
     },
     validRuleForm(property, condition, relatedTask) {
       // 检查 property.name 是否为空
@@ -224,10 +130,10 @@ export default {
       let isValid = true; // 用于跟踪整体有效性
       let errorMessages = []; // 用于收集错误消息
 
-      JSON.parse(condition.condition).forEach((item, index) => {
+      JSON.parse(condition.condition_new).forEach((item, index) => {
         // 检查 condition
         if (item.condition.trim() == '') {
-          errorMessages.push(`Item at index ${index} has an invalid condition: it cannot be empty or just spaces.`);
+          errorMessages.push(`[Condition ${index}] Empty condition!`);
           isValid = false; // 设置无效标记
         }
 
@@ -235,10 +141,10 @@ export default {
         // 检查 memory 数组
         item.memory.forEach((mem, memIndex) => {
           if (mem.type.trim() == '') {
-            errorMessages.push(`Memory item at index ${index}, memory index ${memIndex} is invalid: type cannot be empty.`);
+            errorMessages.push(`[Memory ${index}, ${memIndex}] Empty memory type!`);
             isValid = false; // 设置无效标记
           } else if (mem.type.trim() !== 'mc' && mem.condition.trim() == '') {
-            errorMessages.push(`Memory item at index ${index}, memory index ${memIndex} is invalid: condition cannot be empty when type is not 'mc'.`);
+            errorMessages.push(`[Memory ${index}, ${memIndex}] Empty memory condition!`);
             isValid = false; // 设置无效标记
           }
         });
@@ -246,7 +152,7 @@ export default {
         // 检查 timer 数组
         item.timer.forEach((tim, timIndex) => {
           if (tim.type.trim() == '' || tim.condition.trim() == '()') {
-            errorMessages.push(`Timer item at index ${index}, timer index ${timIndex} is invalid: type cannot be empty and condition cannot be "()"`);
+            errorMessages.push(`[Timer ${index}, ${timIndex}] Empty Timer Type or Function!`);
             isValid = false; // 设置无效标记
           }
         });
@@ -260,19 +166,16 @@ export default {
           dangerouslyUseHTMLString: true, // 允许使用 HTML 字符串
         });
       }
-
       return isValid; // 返回整体有效性
     },
 
 
     saveOrEdit() {
       const property = this.$refs.property.saveRuleProperty()
-      console.log("property:", property)
-
       const condition = this.$refs.condition.saveConditionInfo()
-      console.log("condition:", JSON.parse(condition.condition))
-
       const relatedTask = this.$refs.taskMap.saveRelatedTaskInfo()
+
+      console.log("condition is:?", condition)
 
       if (this.validRuleForm(property, condition, relatedTask)) {
         const postObj = { ...property, ...condition, ...relatedTask, project: parseInt(this.$store.getters.project_id) }
@@ -291,7 +194,6 @@ export default {
           postObj['id'] = currentIndex;
           console.log("postObj!!!!!!", postObj);
           updateRule(postObj).then((res) => {
-            console.log(res.data);
             this.$router.push({ name: 'Rule' })
           })
         }
@@ -307,9 +209,6 @@ p {
   float: left;
 }
 
-.el-row {
-  margin-top: 10px;
-}
 
 .panel-list {
   max-height: 80vh;

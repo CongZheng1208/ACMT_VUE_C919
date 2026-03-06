@@ -1,41 +1,49 @@
 <template>
-  <div>
+  <div ref="editBoxRoot"
+       class="edit-box-root">
     <el-row>
       <el-col :span="16">
         <el-row>
-          <el-input v-model="computeStr"
+          <!-- 主输入框 -->
+          <el-input ref="mainTextarea"
+                    v-model="computeStr"
                     type="textarea"
                     placeholder="please define the rule"
-                    :autosize="{ minRows: 3 }"
-                    @focus="setFocusedIndex()"
-                    @blur="blurFocusedIndex()" />
+                    :autosize="{ minRows: 5 }"
+                    :class="{ 'input-red-border': hasInvalidPrefix }"
+                    style="margin-top: 1vh;"
+                    @input="checkInvalidPrefix"
+                    @click.native="handleMainTextareaClick"
+                    @focus.native="handleMainTextareaFocus" />
+        </el-row>
+        <!-- 校验提示 -->
+        <el-row v-if="hasInvalidPrefix">
+          <span style="color: red">A derived parameter or rule have been deleted here, which need to be
+            re-selected</span>
         </el-row>
         <el-row v-if="!$v.validateRule.conditionParametersCheck">
-          <el-row>
-            <span style="color: red">Invalid input</span>
-          </el-row>
+          <span style="color: red">Invalid input</span>
         </el-row>
         <el-row v-if="!$v.validateRule.nearOperatorString">
-          <el-row>
-            <span style="color: red">Invalid operator input</span>
-          </el-row>
+          <span style="color: red">Invalid operator input</span>
         </el-row>
         <el-row v-if="!$v.validateRule.nearParameterString">
-          <el-row>
-            <span style="color: red">Invalid parameters input</span>
-          </el-row>
+          <span style="color: red">Invalid parameters input</span>
         </el-row>
       </el-col>
       <el-col :push="1"
               :span="6">
+        <!-- 操作按钮 -->
         <el-row>
           <el-button style="width: 5vw"
                      type="info"
                      icon="el-icon-plus"
+                     class="global-table-btn btn-type-primary"
                      size="mini"
                      @click="addTimer()">Timer</el-button>
           <el-button style="width: 5vw"
                      type="info"
+                     class="global-table-btn btn-type-danger"
                      icon="el-icon-minus"
                      size="mini"
                      @click="removeTimer()">Timer</el-button>
@@ -43,85 +51,95 @@
         <el-row style="margin-top: 10px">
           <el-button style="width: 5vw"
                      type="info"
+                     class="global-table-btn btn-type-primary"
                      icon="el-icon-plus"
                      size="mini"
                      @click="addMemory()">Mem</el-button>
           <el-button style="width: 5vw"
                      type="info"
                      icon="el-icon-minus"
+                     class="global-table-btn btn-type-danger"
                      size="mini"
                      @click="removeMemory()">Mem</el-button>
         </el-row>
       </el-col>
     </el-row>
-    <el-row>
-      <Memory v-for="(item, index1) in memoryIndex"
-              :key="index1"
-              ref="memory_Index"
-              :index="index1"
-              :content="contentMemory[index1]"
-              @passIndex="passIndex" />
+    <!-- Memory输入框区域：修复ref访问问题 -->
+    <el-row v-for="(item, index1) in memoryIndex"
+            :key="'memory-' + index1"
+            class="memory-container">
+      <el-col style="min-height: 10px; margin-top: 10px"
+              :span="15">
+        <!-- 移除v-if，改为v-show避免DOM销毁 -->
+        <el-row v-show="contentMemory[index1].type !== 'mc'">
+          <el-input :ref="`memoryTextarea_${index1}`"
+                    v-model="contentMemory[index1].condition"
+                    type="textarea"
+                    placeholder="please define the memory options"
+                    :autosize="{ minRows: 2 }"
+                    :class="{ 'textarea-active': activeFocusType === 'memory' && activeFocusIndex === index1 }"
+                    @click.native="(e) => handleMemoryTextareaClick(e, index1)"
+                    @focus.native="(e) => handleMemoryTextareaFocus(e, index1)"
+                    @blur.native="(e) => handleMemoryTextareaBlur(e, index1)" />
+        </el-row>
+      </el-col>
+      <el-col :push="2"
+              :span="4">
+        <el-select v-model="contentMemory[index1].type"
+                   style="width: 180px"
+                   size="small"
+                   @change="handleMemoryTypeChange(index1, $event)"
+                   placeholder="Memory Function">
+          <el-option v-for="opt in optionsMemory"
+                     :key="'memory-option-' + opt.value"
+                     :label="opt.label"
+                     :value="opt.value" />
+        </el-select>
+      </el-col>
     </el-row>
-    <el-row>
-      <Timer v-for="(item, index1) in timerIndex"
-             :key="index1"
-             ref="timer_Index"
-             :index="index1"
-             :content="contentTimer[index1]" />
+    <!-- Timer区域：修复数据双向绑定 -->
+    <el-row v-for="(item, index1) in timerIndex"
+            :key="'timer-' + index1"
+            style="margin-top: 10px">
+      <el-col :span="4">
+        <el-select v-model="contentTimer[index1].timerTypeLeft"
+                   style="width: 100px"
+                   size="small"
+                   placeholder="Type"
+                   @change="syncTimerData">
+          <el-option v-for="item in optionsTimerLeft"
+                     :key="'timer-left-' + item.value"
+                     :label="item.label"
+                     :value="item.value" />
+        </el-select>
+      </el-col>
+      <el-col :span="13">
+        <el-select v-model="contentTimer[index1].timerTypeRight"
+                   style="width: 180px; margin-right: -5px"
+                   size="small"
+                   placeholder="Function"
+                   @change="syncTimerData">
+          <el-option v-for="item in optionsTimerRight"
+                     :key="'timer-right-' + item.value"
+                     :label="item.label"
+                     :value="item.value" />
+        </el-select>
+      </el-col>
     </el-row>
   </div>
 </template>
 <script>
-import PopoverSel from '../PopoverSel'
-import Memory from '../EditBox/Memory/index.vue'
-import Timer from '../EditBox/Timer/index.vue'
-import AdvancedCalculator from '@/views/acmf/rule/components/AdvancedCalculator'
-import { getParameter } from '@/api/parameterDistinctInfo.js'
-import { getRules } from '@/api/rule.js'
-
 import {
   conditionBracketCheck,
   conditionParametersCheck,
+  memoryParametersCheck,
   nearOperatorString,
   nearParameterString
-} from '../../../../../utils/ruleValidator.js'
-import { conditionBracketSuggest } from '../../../../../utils/ruleSuggestions.js'
+} from '@/utils/ruleValidator.js'
+import { conditionBracketSuggest } from '@/utils/ruleSuggestions.js'
+import { required } from 'vuelidate/lib/validators'
 
 export default {
-  components: {
-    PopoverSel,
-    Memory,
-    Timer,
-    AdvancedCalculator
-  },
-  directives: {
-    clickOutside: {
-      // 初始化指令
-      bind(el, binding, vnode) {
-        function documentHandler(e) {
-          // 这里判断点击的元素是否是本身，是本身，则返回
-          if (el.contains(e.target)) {
-            return false
-          }
-          // 判断指令中是否绑定了函数
-          if (binding.expression) {
-            // 如果绑定了函数 则调用那个函数，此处binding.value就是handleClose方法
-            binding.value(e)
-            // this.showOff()
-          }
-        }
-        // 给当前元素绑定个私有变量，方便在unbind中可以解除事件监听
-        el.__vueClickOutside__ = documentHandler
-        document.addEventListener('click', documentHandler)
-      },
-      update() { },
-      unbind(el, binding) {
-        // 解除事件监听
-        document.removeEventListener('click', el.__vueClickOutside__)
-        delete el.__vueClickOutside__
-      }
-    }
-  },
   props: {
     index: {
       type: Number,
@@ -135,349 +153,696 @@ export default {
     content: {
       type: Object,
       required: false,
-      default: function () {
-        return {}
-      }
+      default: () => ({})
     }
   },
   created() {
-    const storedProjectId = localStorage.getItem('project_id');
+    console.log(`【子组件 EditBox ${this.index}】created钩子执行`);
+    const storedProjectId = sessionStorage.getItem('project_id');
     if (storedProjectId) {
       this.$store.dispatch('user/setProject', storedProjectId);
     }
   },
   data() {
     return {
+      hasInvalidPrefix: false,
+      invalidPrefixes: ['rule_', 'derived_'],
+      validateRule: '',
+      validateMemoryRule: '',
+      bracketSuggestions: '',
+      computeStr: '',
       memoryIndex: [],
       timerIndex: [],
+      contentTimer: [],
+      contentMemory: [],
+      optionsMemory: [
+        { value: 'mc', label: 'memoryClear' },
+        { value: 'ms', label: 'memoryStore' },
+        { value: 'mp', label: 'memoryAdd' },
+        { value: 'mm', label: 'memorySubtract' }
+      ],
+      optionsTimerLeft: [
+        { value: 'Timer1', label: 'Timer1' },
+        { value: 'Timer2', label: 'Timer2' }
+      ],
+      optionsTimerRight: [
+        { value: 'Start', label: 'start' },
+        { value: 'Stop', label: 'stop' },
+        { value: 'Reset', label: 'reset' }
+      ],
+      activeFocusType: null,
+      activeFocusIndex: -1,
+      allParameterOptions: [],
       showStyle: 0,
       activeNames: ['1'],
-      saveInfo: {},
-      validateRule: '',
-      bracketSuggestions: '',
-      computeStr: ' ',
-      contentMemory: [],
-      contentTimer: [],
-      allParameterOptions: [],
-      parametersLoaded: false, // 状态标志
+      saveInfo: {}
     }
   },
   watch: {
-    async content(newValue, oldValue) {
-      this.computeStr = await this.replaceParGuid(newValue['condition'])
-      this.contentMemory = newValue['memory']
-      this.contentTimer = newValue['timer']
-      console.log('newValue', newValue)
-      // for (let i = 0; i < newValue['memory'].length; i++) {
-      //   this.$set(this.memoryIndex, this.memoryIndex.length, {})
-      // }
-      for (let i = 0; i < newValue['timer'].length; i++) {
-        this.$set(this.timerIndex, this.timerIndex.length, {})
-      }
+    content: {
+      handler(newValue) {
+        console.log(`【子组件 EditBox ${this.index}】content监听触发`, {
+          newValue,
+          timerFromProps: newValue.timer || [],
+          timerLength: (newValue.timer || []).length
+        });
+
+        this.computeStr = newValue.condition || ''
+        this.contentMemory = (newValue.memory || []).map(item => ({
+          type: item.type || '',
+          condition: item.condition || '',
+          showStyle: 0
+        }));
+
+        // 处理Timer数据
+        this.contentTimer = (newValue.timer || []).map(item => {
+          let timerTypeLeft = item.type || '';
+          let timerTypeRight = '';
+          if (item.condition) {
+            timerTypeRight = item.condition.match(/^[^(]+/)?.[0] || '';
+          }
+          return { timerTypeLeft, timerTypeRight };
+        });
+
+        // 同步索引数组
+        this.memoryIndex = Array(this.contentMemory.length).fill({});
+        this.timerIndex = Array(this.contentTimer.length).fill({});
+
+        console.log(`【子组件 EditBox ${this.index}】content初始化完成`, {
+          computeStr: this.computeStr,
+          memoryLength: this.contentMemory.length,
+          timerLength: this.contentTimer.length,
+          timerIndexLength: this.timerIndex.length,
+          contentTimer: this.contentTimer
+        });
+
+        this.checkInvalidPrefix();
+      },
+      immediate: true,
+      deep: true
+    },
+
+    computeStr: {
+      handler(newVal) {
+        console.log(`【子组件 EditBox ${this.index}】computeStr更新`, {
+          newValue: newVal.substring(0, 100) + (newVal.length > 100 ? '...' : '')
+        });
+        this.checkInvalidPrefix();
+        this.$emit('input', newVal);
+        // 同步父组件数据
+        this.syncParentData();
+      },
+      deep: true
+    },
+
+    activeFocusType(newVal) {
+      console.log(`【子组件 EditBox ${this.index}】焦点状态变更`, {
+        activeFocusType: newVal,
+        activeFocusIndex: this.activeFocusIndex
+      });
+    },
+
+    // 监听timer数据变化，同步到父组件
+    contentTimer: {
+      handler() {
+        this.syncTimerData();
+      },
+      deep: true
+    },
+
+    // 监听memory数据变化，同步到父组件
+    contentMemory: {
+      handler() {
+        this.syncParentData();
+      },
+      deep: true
     }
   },
   validations: {
     validateRule: {
-      // required,
-      // 括号匹配
       conditionBracketCheck,
-      // 参数匹配
       conditionParametersCheck,
+      nearOperatorString,
+      nearParameterString
+    },
+    validateMemoryRule: {
+      required,
+      conditionBracketCheck,
+      memoryParametersCheck,
       nearOperatorString,
       nearParameterString
     }
   },
-  async mounted() {
-    await this.loadParameters();
-
-    console.log("this.content is:", this.content)
-
-    if (this.content) {
-      this.computeStr = this.content['condition']
-        ? await this.replaceParGuid(this.content['condition'])
-        : ''
-      this.contentMemory = this.content['memory'] ? this.content['memory'] : []
-      this.contentTimer = this.content['timer'] ? this.content['timer'] : []
-      console.log("this.contentMemory:", this.contentMemory)
-      console.log("this.memoryIndex:", this.memoryIndex)
-      console.log("this.contentTimer:", this.contentTimer)
-      console.log("this.timerIndex:", this.timerIndex)
-
-      if (this.content['memory']) {
-        for (let i = 0; i < this.content['memory'].length; i++) {
-          this.$set(this.memoryIndex, this.memoryIndex.length, {})
-        }
-      }
-      if (this.content['timer']) {
-        for (let i = 0; i < this.content['timer'].length; i++) {
-          this.$set(this.timerIndex, this.timerIndex.length, {})
-        }
-      }
-    }
+  mounted() {
+    console.log(`【子组件 EditBox ${this.index}】mounted钩子执行`, {
+      mainTextareaExists: !!this.$refs.mainTextarea,
+      mainTextareaEl: this.$refs.mainTextarea?.$el
+    });
   },
   methods: {
-    async loadParameters() {
-      if (!this.parametersLoaded) { // 检查是否已经加载
-        try {
-          // 获取参数
-          const resParams = await getParameter({ project_id: this.$store.getters.project_id });
-          const parameters = resParams.data.map((each) => ({
-            Name: each.parameter_name,
-            Guid: each.global_guid,
-          }));
+    // 同步所有数据到父组件
+    syncParentData() {
+      const data = this.generateComputeStr();
+      this.$emit('update:content', {
+        ...this.content,
+        condition: data.condition,
+        memory: data.memory,
+        timer: data.timer
+      });
+    },
 
-          // 获取规则
-          const resRules = await getRules({ project_id: this.$store.getters.project_id });
-          const rules = resRules.data.map((each) => ({
-            Name: each.name, // 假设规则中有类似的字段
-            Guid: each.guid,  // 假设规则中有类似的字段
-          }));
+    // 单独同步timer数据到父组件
+    syncTimerData() {
+      const timer = this.contentTimer.map(item => ({
+        type: item.timerTypeLeft || '',
+        condition: `${item.timerTypeRight || ''}(${item.timerTypeLeft || ''})`
+      }));
+      this.$emit('update:content', {
+        ...this.content,
+        timer: timer
+      });
+    },
 
-          // 合并参数和规则
-          this.allParameterOptions = [...parameters, ...rules];
-          this.parametersLoaded = true; // 更新状态标志
-        } catch (error) {
-          console.error('Error loading parameters and rules:', error); // 错误处理
-        }
+    handleMainTextareaClick(e) {
+      console.log(`【子组件 EditBox ${this.index}】主输入框点击`, {
+        targetTag: e.target.tagName,
+        isTextarea: e.target.tagName === 'TEXTAREA'
+      });
+
+      if (e.target.tagName === 'TEXTAREA') {
+        this.activeFocusType = 'main';
+        this.activeFocusIndex = -1;
+
+        this.$emit('focus', this.index);
+        this.$emit('passIndex', this.index, -1);
+
+        if (this.showStyle !== 2) this.showStyle = 1;
       }
     },
-    // 键入数据
+
+    handleMainTextareaFocus(e) {
+      console.log(`【子组件 EditBox ${this.index}】主输入框聚焦`, {
+        targetTag: e.target.tagName,
+        isTextarea: e.target.tagName === 'TEXTAREA'
+      });
+
+      if (e.target.tagName === 'TEXTAREA') {
+        this.activeFocusType = 'main';
+        this.activeFocusIndex = -1;
+      }
+    },
+
+    handleMemoryTextareaClick(e, index) {
+      console.log(`【子组件 EditBox ${this.index}】Memory输入框${index}点击`, {
+        targetTag: e.target.tagName,
+        isTextarea: e.target.tagName === 'TEXTAREA'
+      });
+
+      if (e.target.tagName === 'TEXTAREA') {
+        e.stopPropagation();
+
+        // 修复：使用$nextTick确保DOM已渲染
+        this.$nextTick(() => {
+          const memoryTextarea = this.$refs[`memoryTextarea_${index}`]?.$el?.querySelector('textarea');
+          console.log(`【子组件 EditBox ${this.index}】准备聚焦Memory输入框${index}`, {
+            memoryTextareaExists: !!memoryTextarea
+          });
+
+          if (memoryTextarea) {
+            const mainTextarea = this.$refs.mainTextarea?.$el?.querySelector('textarea');
+            if (mainTextarea) {
+              mainTextarea.blur();
+            }
+            memoryTextarea.focus({ preventScroll: true });
+            console.log(`【子组件 EditBox ${this.index}】Memory输入框${index}聚焦完成`);
+          }
+        });
+      }
+    },
+
+    handleMemoryTextareaFocus(e, index) {
+      console.log(`【子组件 EditBox ${this.index}】Memory输入框${index}聚焦`, {
+        targetTag: e.target.tagName,
+        isTextarea: e.target.tagName === 'TEXTAREA'
+      });
+
+      if (e.target.tagName === 'TEXTAREA') {
+        e.stopPropagation();
+
+        this.activeFocusType = 'memory';
+        this.activeFocusIndex = index;
+
+        this.$emit('passIndex', this.index, index);
+
+        this.contentMemory.forEach((item, i) => {
+          this.$set(item, 'showStyle', i === index ? 1 : 0);
+        });
+
+        console.log(`【子组件 EditBox ${this.index}】Memory输入框${index}焦点状态已更新`);
+      }
+    },
+
+    handleMemoryTextareaBlur(e, index) {
+      console.log(`【子组件 EditBox ${this.index}】Memory输入框${index}失焦`, {
+        currentActiveFocusType: this.activeFocusType,
+        currentActiveFocusIndex: this.activeFocusIndex,
+        isCurrentActive: this.activeFocusType === 'memory' && this.activeFocusIndex === index
+      });
+
+      if (this.activeFocusType === 'memory' && this.activeFocusIndex === index) {
+        this.activeFocusType = null;
+        this.activeFocusIndex = -1;
+        this.$set(this.contentMemory[index], 'showStyle', 0);
+      }
+    },
+
+    checkInvalidPrefix() {
+      if (!this.computeStr) {
+        this.hasInvalidPrefix = false;
+        return;
+      }
+      const prefixRegex = new RegExp(`(${this.invalidPrefixes.join('|')})\\w+`, 'i');
+      this.hasInvalidPrefix = prefixRegex.test(this.computeStr);
+      console.log(`【子组件 EditBox ${this.index}】无效前缀检查`, {
+        computeStr: this.computeStr,
+        hasInvalidPrefix: this.hasInvalidPrefix
+      });
+    },
+
+    addMemory() {
+      console.log(`【子组件 EditBox ${this.index}】addMemory执行`, {
+        beforeLength: this.memoryIndex.length
+      });
+
+      this.memoryIndex.push({});
+      this.contentMemory.push({
+        type: '',
+        condition: '',
+        showStyle: 0
+      });
+
+      // 同步到父组件
+      this.syncParentData();
+
+      console.log(`【子组件 EditBox ${this.index}】addMemory完成`, {
+        afterLength: this.memoryIndex.length,
+        contentMemoryLength: this.contentMemory.length
+      });
+    },
+
+    removeMemory() {
+      console.log(`【子组件 EditBox ${this.index}】removeMemory执行`, {
+        beforeLength: this.memoryIndex.length
+      });
+
+      if (this.memoryIndex.length > 0) {
+        this.memoryIndex.pop();
+        this.contentMemory.pop();
+
+        // 同步到父组件
+        this.syncParentData();
+
+        console.log(`【子组件 EditBox ${this.index}】removeMemory完成`, {
+          afterLength: this.memoryIndex.length
+        });
+      } else {
+        console.log(`【子组件 EditBox ${this.index}】removeMemory：无项可删`);
+      }
+    },
+
+    handleMemoryTypeChange(index, newValue) {
+      console.log(`【子组件 EditBox ${this.index}】handleMemoryTypeChange执行`, {
+        index,
+        newValue,
+        currentMemory: this.contentMemory[index]
+      });
+
+      this.$set(this.contentMemory[index], 'type', newValue);
+
+      if (newValue === 'mc') {
+        this.$set(this.contentMemory[index], 'condition', '');
+      }
+
+      this.validateMemoryRule = this.contentMemory[index].condition;
+      this.$v.validateMemoryRule.$touch();
+      if (this.$v.validateMemoryRule.$invalid) {
+        this.$set(this.contentMemory[index], 'showStyle', 2);
+      }
+
+      // 同步到父组件
+      this.syncParentData();
+    },
+
+    addTimer() {
+      console.log(`【子组件 EditBox ${this.index}】addTimer执行`, {
+        beforeLength: this.timerIndex.length
+      });
+
+      this.timerIndex.push({});
+      this.contentTimer.push({
+        timerTypeLeft: '',
+        timerTypeRight: ''
+      });
+
+      // 同步到父组件
+      this.syncTimerData();
+
+      console.log(`【子组件 EditBox ${this.index}】addTimer完成`, {
+        afterLength: this.timerIndex.length,
+        contentTimerLength: this.contentTimer.length,
+        contentTimer: this.contentTimer
+      });
+    },
+
+    removeTimer() {
+      console.log(`【子组件 EditBox ${this.index}】removeTimer执行`, {
+        beforeLength: this.timerIndex.length
+      });
+
+      if (this.timerIndex.length > 0) {
+        this.timerIndex.pop();
+        this.contentTimer.pop();
+
+        // 同步到父组件
+        this.syncTimerData();
+
+        console.log(`【子组件 EditBox ${this.index}】removeTimer完成`, {
+          afterLength: this.timerIndex.length
+        });
+      }
+    },
+
     addInfo(index, str) {
-      const textArea =
-        this.$refs.memory_Index[index].$el.querySelector('textarea')
-      const cursorPos = textArea.selectionStart // 获取光标位置
-      this.$refs.memory_Index[index].computeStr =
-        this.$refs.memory_Index[index].computeStr.slice(0, cursorPos) +
-        str +
-        this.$refs.memory_Index[index].computeStr.slice(cursorPos)
+      console.log(`【子组件 EditBox ${this.index}】addInfo执行`, {
+        index,
+        str,
+        memoryTextareaExists: !!this.$refs[`memoryTextarea_${index}`]
+      });
+
+      // 修复：先检查ref是否存在
+      const memoryTextareaRef = this.$refs[`memoryTextarea_${index}`];
+      if (!memoryTextareaRef) {
+        console.error(`【子组件 EditBox ${this.index}】addInfo失败：ref不存在`, { index });
+        return;
+      }
+
+      const memoryTextarea = memoryTextareaRef.$el?.querySelector('textarea');
+      if (!memoryTextarea) {
+        console.error(`【子组件 EditBox ${this.index}】addInfo失败：textarea不存在`);
+        return;
+      }
+
+      const cursorPos = memoryTextarea.selectionStart;
+      this.contentMemory[index].condition = [
+        this.contentMemory[index].condition.slice(0, cursorPos),
+        str,
+        this.contentMemory[index].condition.slice(cursorPos)
+      ].join('');
+
+      // 同步到父组件
+      this.syncParentData();
+
+      console.log(`【子组件 EditBox ${this.index}】addInfo完成`, {
+        newCondition: this.contentMemory[index].condition
+      });
     },
 
     passIndex(index) {
-      if (index == -1) {
-        this.$emit('passIndex', -1, -1)
-      } else this.$emit('passIndex', this.index, index)
-    },
-    blurFocusedIndex() {
-      // this.$emit("passIndex", -1, -1);
+      console.log(`【子组件 EditBox ${this.index}】passIndex执行`, { index });
+      this.$emit('passIndex', index === -1 ? -1 : this.index, index);
     },
 
-    setFocusedIndex() {
-      this.$emit('passIndex', this.index, -1)
-    },
-
-    // @intro: 实现校验效果
     validateChildData(Data) {
-      // 将输入框的值赋予变量
-      this.computeStr = Data
-      this.bracketSuggestions = conditionBracketSuggest(Data)
-      this.validateRule = Data
-      this.$v.validateRule.$touch()
-      if (this.$v.$invalid) this.showStyle = 2
-      else this.showStyle = 1
+      console.log(`【子组件 EditBox ${this.index}】validateChildData执行`, { Data });
+      this.computeStr = Data;
+      this.bracketSuggestions = conditionBracketSuggest(Data);
+      this.validateRule = Data;
+      this.$v.validateRule.$touch();
+      this.showStyle = this.$v.$invalid ? 2 : 1;
     },
 
     replaceSuggestion() {
-      this.$refs.popOverSel.inputInitial(this.bracketSuggestions)
+      console.log(`【子组件 EditBox ${this.index}】replaceSuggestion执行`);
+      this.$refs.popOverSel?.inputInitial(this.bracketSuggestions);
     },
 
     replaceString(data) {
-      this.$refs.popOverSel.inputInitial(data)
+      console.log(`【子组件 EditBox ${this.index}】replaceString执行`, { data });
+      this.$refs.popOverSel?.inputInitial(data);
     },
 
-    // @intro: 点击框外颜色变化
     clickOutsideShow() {
-      if (this.showStyle !== 2) this.showStyle = 0
+      console.log(`【子组件 EditBox ${this.index}】clickOutsideShow执行`, {
+        currentShowStyle: this.showStyle
+      });
+      if (this.showStyle !== 2) this.showStyle = 0;
     },
 
-    // @intro: 初始化editbox中的内容
     editBoxInitial(info) {
-      // 清空原来有的内容
-      for (let i = 0; i < this.memoryIndex.length; i++) {
-        this.removeMemory()
-      }
-      for (let i = 0; i < this.timerIndex.length; i++) {
-        this.removeTimer()
-      }
-      // 记录time和memory的长度
-      let memoryLength = 0
-      let timeLength = 0
-      console.log(info)
-      if (info !== undefined) {
-        if (Object.keys(info).includes('memoryBox')) {
-          memoryLength = info['memoryBox'].length
-        }
-        if (Object.keys(info).includes('timeBox')) {
-          timeLength = info['timeBox'].length
-        }
+      console.log(`【子组件 EditBox ${this.index}】editBoxInitial执行`, { info });
 
-        // 按照长度增加相应模块内容
-        for (let i = 0; i < memoryLength; i++) {
-          this.addMemory()
-          this.$nextTick(() => {
-            this.$refs['memory_Index'][i].memoryBoxInitial(
-              info['memoryBox'][i]
-            )
-          })
-        }
-        for (let i = 0; i < timeLength; i++) {
-          this.addTimer()
-          this.$nextTick(() => {
-            this.$refs['timer_Index'][i].timerInitial(info['timeBox'][i])
-          })
-        }
-        this.$refs['popOverSel'].inputInitial(info['computeBox'])
+      // 清空现有数据
+      this.memoryIndex.forEach(() => this.removeMemory());
+      this.timerIndex.forEach(() => this.removeTimer());
+
+      if (!info) return;
+
+      // 初始化Memory
+      const memoryLength = info.memoryBox?.length || 0;
+      for (let i = 0; i < memoryLength; i++) {
+        this.addMemory();
+        this.$nextTick(() => {
+          this.contentMemory[i] = {
+            type: info.memoryBox[i].type || '',
+            condition: info.memoryBox[i].content || '',
+            showStyle: 0
+          };
+        });
       }
+
+      // 初始化Timer
+      const timeLength = info.timeBox?.length || 0;
+      for (let i = 0; i < timeLength; i++) {
+        this.addTimer();
+        this.$nextTick(() => {
+          this.contentTimer[i] = {
+            timerTypeLeft: info.timeBox[i].timeType || '',
+            timerTypeRight: info.timeBox[i].timeTodo || ''
+          };
+        });
+      }
+
+      // 初始化主输入框
+      this.$refs.popOverSel?.inputInitial(info.computeBox);
+
+      console.log(`【子组件 EditBox ${this.index}】editBoxInitial完成`, {
+        memoryLength,
+        timeLength
+      });
     },
 
-    // 替换参数名为参数的 GUID
-    replaceParName(data) {
-      this.allParameterOptions.forEach((param) => {
-        // 只有当 param.Name 非空时，才创建正则表达式并进行替换
-        if (param.Name) {  // 检查 Name 是否非空
-          const regex = new RegExp(param.Name, 'g'); // 创建全局匹配正则表达式
-          data = data.replace(regex, 'b' + param.Guid + 'b');
-        }
-      });
-      return data; // 返回替换后的数据
-    },
-    replaceParGuid(data) {
-      // 数据替换逻辑
-      this.allParameterOptions.forEach((param) => {
-        // 检查 param.Name 是否为非空字符串
-        if (param.Name) {  // 只有当 param.Name 非空时，才进行替换
-          // console.log("param.Name:", param.Name)
-          const regex = new RegExp('b' + param.Guid + 'b', 'g'); // 创建全局匹配正则表达式
-          data = data.replace(regex, param.Name);
-        } else {
-          console.log("param.Name fucking is:", param)
-        }
-      });
-      return data; // 返回替换后的数据
-    },
-    addMemory() {
-      this.memoryIndex.push({})
-      this.contentMemory.push({})
-    },
-    // @intro: 减少memory模块
-    removeMemory() {
-      this.memoryIndex.pop({})
-      this.contentMemory.pop({})
-    },
-    // @intro: 增加Timer模块
-    addTimer() {
-      this.timerIndex.push({})
-      this.contentTimer.push({})
-    },
-    // @intro: 减少Timer模块
-    removeTimer() {
-      this.timerIndex.pop({})
-      this.contentTimer.pop({})
-    },
-    // @intro: 点IF框获取该框中Span的焦点
     focusSpan() {
-      this.$refs.popOverSel.focusCompute()
-      // this.$refs.popOverSel.inputFocus("")
-      if (this.showStyle !== 2) this.showStyle = 1
-      // this.inputDiv=''
-    },
-    // @intro: 随机数生成
-    getRandomString(len) {
-      const _charStr =
-        'abacdefghjklmnopqrstuvwxyzABCDEFGHJKLMNOPQRSTUVWXYZ0123456789'
-      const min = 0
-      const max = _charStr.length - 1
-      let _str = '' // 定义随机字符串 变量
-      // 判断是否指定长度，否则默认长度为15
-      len = len || 15
-      // 循环生成字符串
-      for (var i = 0, index; i < len; i++) {
-        index = (function (randomIndexFunc, i) {
-          return randomIndexFunc(min, max, i, randomIndexFunc)
-        })(function (min, max, i, _self) {
-          let indexTemp = Math.floor(Math.random() * (max - min + 1) + min)
-          const numStart = _charStr.length - 10
-          if (i === 0 && indexTemp >= numStart) {
-            indexTemp = _self(min, max, i, _self)
-          }
-          return indexTemp
-        }, i)
-        _str += _charStr[index]
+      console.log(`【子组件 EditBox ${this.index}】focusSpan执行`, {
+        activeFocusType: this.activeFocusType
+      });
+
+      if (this.activeFocusType !== 'memory') {
+        this.$refs.popOverSel?.focusCompute();
+        if (this.showStyle !== 2) this.showStyle = 1;
       }
-      return _str
     },
+
+    getRandomString(len = 15) {
+      const charStr = 'abacdefghjklmnopqrstuvwxyzABCDEFGHJKLMNOPQRSTUVWXYZ0123456789';
+      let str = '';
+      for (let i = 0; i < len; i++) {
+        const randomIndex = Math.floor(Math.random() * charStr.length);
+        str += charStr[randomIndex];
+      }
+      return str;
+    },
+
     generateComputeStr() {
-      let condition = ''
-      const memory = []
-      const timer = []
-      let parameters = []
-      // parameters = this.selectedData
-      condition = this.replaceParName(this.computeStr)
-      console.log("this.memoryIndex:", this.memoryIndex)
+      console.log(`【子组件 EditBox ${this.index}】generateComputeStr执行`, {
+        computeStr: this.computeStr,
+        memoryLength: this.contentMemory.length,
+        timerLength: this.contentTimer.length,
+        contentTimer: this.contentTimer
+      });
 
-      for (let i = 0; i < this.memoryIndex.length; i++) {
-        const memory_each = {
-          type: this.$refs.memory_Index[i].memoryType,
-          condition: this.replaceParName(this.$refs.memory_Index[i].computeStr)
+      // 收集数据
+      const condition = this.computeStr || '';
+      const memory = this.contentMemory.map(item => ({
+        type: item.type,
+        condition: item.condition || ''
+      }));
+      // 适配Timer数据格式
+      const timer = this.contentTimer.map(item => ({
+        type: item.timerTypeLeft || '',
+        condition: `${item.timerTypeRight || ''}(${item.timerTypeLeft || ''})`
+      }));
+
+      console.log(`【子组件 EditBox ${this.index}】generateComputeStr结果`, {
+        condition,
+        memoryLength: memory.length,
+        timerLength: timer.length,
+        timerData: timer
+      });
+
+      return { condition, memory, timer, parameters: [] };
+    },
+
+    /**
+     * 核心方法：插入文本到激活的输入框
+     */
+    insertText(text) {
+      console.log(`【子组件 EditBox ${this.index}】insertText执行`, {
+        text,
+        activeFocusType: this.activeFocusType,
+        activeFocusIndex: this.activeFocusIndex,
+        isMemoryActive: this.activeFocusType === 'memory' && this.activeFocusIndex >= 0
+      });
+
+      // 根据当前焦点状态插入文本
+      if (this.activeFocusType === 'main') {
+        const textarea = this.$refs.mainTextarea?.$el?.querySelector('textarea');
+        console.log(`【子组件 EditBox ${this.index}】插入到主输入框`, {
+          textareaExists: !!textarea,
+          cursorPos: textarea?.selectionStart
+        });
+
+        if (!textarea) {
+          console.error(`【子组件 EditBox ${this.index}】主输入框textarea不存在`);
+          return;
         }
-        memory.push(memory_each)
-      }
 
-      for (let i = 0; i < this.timerIndex.length; i++) {
-        const timer_each = {
-          type: this.$refs.timer_Index[i].timerTypeLeft,
-          condition:
-            this.$refs.timer_Index[i].timerTypeRight +
-            '(' +
-            this.$refs.timer_Index[i].timerTypeLeft +
-            ')'
+        const cursorPos = textarea.selectionStart || 0;
+        this.computeStr = [
+          this.computeStr.slice(0, cursorPos),
+          text,
+          this.computeStr.slice(cursorPos)
+        ].join('');
+
+        this.$nextTick(() => {
+          textarea.focus();
+          textarea.selectionStart = textarea.selectionEnd = cursorPos + text.length;
+          console.log(`【子组件 EditBox ${this.index}】主输入框插入完成`, {
+            newCursorPos: cursorPos + text.length,
+            newComputeStr: this.computeStr.substring(0, 100) + (this.computeStr.length > 100 ? '...' : '')
+          });
+        });
+      } else if (this.activeFocusType === 'memory' && this.activeFocusIndex >= 0) {
+        // 插入到Memory输入框
+        // 修复：增加多层可选链保护
+        const memoryTextareaRef = this.$refs[`memoryTextarea_${this.activeFocusIndex}`];
+        const memoryTextarea = memoryTextareaRef?.$el?.querySelector('textarea');
+
+        console.log(`【子组件 EditBox ${this.index}】插入到Memory输入框${this.activeFocusIndex}`, {
+          memoryTextareaRefExists: !!memoryTextareaRef,
+          memoryTextareaExists: !!memoryTextarea,
+          currentCondition: this.contentMemory[this.activeFocusIndex]?.condition,
+          cursorPos: memoryTextarea?.selectionStart
+        });
+
+        if (memoryTextarea) {
+          const cursorPos = memoryTextarea.selectionStart || 0;
+          this.$set(this.contentMemory[this.activeFocusIndex], 'condition', [
+            this.contentMemory[this.activeFocusIndex].condition.slice(0, cursorPos),
+            text,
+            this.contentMemory[this.activeFocusIndex].condition.slice(cursorPos)
+          ].join(''));
+
+          // 保持光标位置
+          this.$nextTick(() => {
+            memoryTextarea.focus();
+            memoryTextarea.selectionStart = memoryTextarea.selectionEnd = cursorPos + text.length;
+            console.log(`【子组件 EditBox ${this.index}】Memory输入框插入完成`, {
+              newCursorPos: cursorPos + text.length,
+              newCondition: this.contentMemory[this.activeFocusIndex].condition
+            });
+          });
+
+          // 同步到父组件
+          this.syncParentData();
+        } else {
+          console.error(`【子组件 EditBox ${this.index}】Memory输入框${this.activeFocusIndex}的textarea不存在`, {
+            refs: this.$refs,
+            memoryTextareaRef: memoryTextareaRef
+          });
         }
-        timer.push(timer_each)
+      } else {
+        console.warn(`【子组件 EditBox ${this.index}】无激活的输入框可插入`, {
+          activeFocusType: this.activeFocusType,
+          activeFocusIndex: this.activeFocusIndex
+        });
+        // 降级处理：插入到主输入框
+        const textarea = this.$refs.mainTextarea?.$el?.querySelector('textarea');
+        if (textarea) {
+          const cursorPos = textarea.selectionStart || 0;
+          this.computeStr = [
+            this.computeStr.slice(0, cursorPos),
+            text,
+            this.computeStr.slice(cursorPos)
+          ].join('');
+        }
       }
+    },
 
-      console.log("generateComputeStr", condition)
-      return { condition, memory, timer, parameters }
+    memoryBoxInitial(index, info) {
+      console.log(`【子组件 EditBox ${this.index}】memoryBoxInitial执行`, { index, info });
+      this.$set(this.contentMemory[index], 'type', info.type || '');
+      this.$set(this.contentMemory[index], 'condition', info.content || '');
+
+      // 同步到父组件
+      this.syncParentData();
     }
   }
 }
 </script>
 <style scoped>
-/* 外层div */
-.content-arrbox {
-  width: auto;
-  height: 15vh;
-  box-sizing: border-box;
-  background-color: white;
-  border: 2px solid #dcdee2;
-  border-radius: 4px;
-  font-size: 12px;
-  text-align: left;
-  word-wrap: break-word;
-  overflow: auto;
+/* 根容器 */
+.edit-box-root {
+  position: relative;
+  z-index: 1;
 }
 
-.content-arrbox-active {
-  width: auto;
-  height: 15vh;
-  box-sizing: border-box;
-  background-color: white;
-  border: 2px solid #00aaff;
-  border-radius: 4px;
-  font-size: 12px;
-  text-align: left;
-  word-wrap: break-word;
-  overflow: auto;
+/* 主输入框样式 */
+.input-red-border {
+  border: 1px solid #f56c6c !important;
 }
 
-.content-arrbox-fail {
-  width: auto;
-  height: 15vh;
-  box-sizing: border-box;
-  background-color: white;
-  border: 2px solid #ff3b00;
+.input-red-border:focus {
+  border-color: #f56c6c !important;
+  box-shadow: 0 0 0 2px rgba(87, 7, 157, 0.2) !important;
+}
+
+:deep(.el-textarea__inner) {
+  transition: border-color 0.2s;
+}
+
+/* Memory容器样式 */
+.memory-container {
+  cursor: text;
+  padding: 8px;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+  margin-bottom: 8px;
+}
+
+.memory-container:hover {
+  background-color: #f8f9fa;
+  border: 1px solid #e6e6e6;
+}
+
+/* 激活的Memory输入框样式 */
+:deep(.textarea-active .el-textarea__inner) {
+  border-color: #00aaff !important;
+  box-shadow: 0 0 0 2px rgba(0, 170, 255, 0.2) !important;
+  outline: none;
+}
+
+/* 下拉框样式 */
+:deep(.el-select .el-input__inner) {
   border-radius: 4px;
-  font-size: 12px;
-  text-align: left;
-  word-wrap: break-word;
-  overflow: auto;
 }
 </style>

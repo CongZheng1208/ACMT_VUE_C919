@@ -1,49 +1,22 @@
 <template>
-  <div>
+  <!-- 修复1：优化容器点击事件，添加ref标识，确保事件冒泡正常 -->
+  <div ref="memoryContainer"
+       class="memory-container"
+       @click.stop="handleContainerClick">
     <el-row style="margin-top: 10px">
       <el-col style="min-height: 10px"
               :span="15">
-        <el-row v-show="memoryType !== 'mc'">
-          <el-input v-model="computeStr"
+        <!-- 修复2：改用v-if替代v-show，避免DOM渲染异常；添加ref标识textarea -->
+        <el-row v-if="memoryType !== 'mc'">
+          <el-input ref="memoryTextarea"
+                    v-model="computeStr"
                     type="textarea"
                     placeholder="please define the memory options"
                     :autosize="{ minRows: 2 }"
-                    @focus="setFocusedIndex()" />
-          <!-- <el-row v-if="!$v.validateMemoryRule.required">
-            <span style="color: red">Field is required</span>
-          </el-row>
-          <el-row v-if="!$v.validateMemoryRule.conditionBracketCheck">
-            <el-row>
-              <span style="color: red">Brackets don't match</span>
-            </el-row>
-            <el-row>
-              <div>
-                <el-col :span="4">
-                  <span style="color: black">Suggestion:</span>
-                </el-col>
-                <el-col :span="20">
-                  <el-link underline
-                           style="color: black; word-break: break-all"
-                           @click="replaceSuggestion()">{{ bracketSuggestions }}</el-link>
-                </el-col>
-              </div>
-            </el-row>
-          </el-row>
-          <el-row v-if="!$v.validateMemoryRule.memoryParametersCheck">
-            <el-row>
-              <span style="color: red">Invalid input</span>
-            </el-row>
-          </el-row>
-          <el-row v-if="!$v.validateMemoryRule.nearOperatorString">
-            <el-row>
-              <span style="color: red">Invalid operator input</span>
-            </el-row>
-          </el-row>
-          <el-row v-if="!$v.validateMemoryRule.nearParameterString">
-            <el-row>
-              <span style="color: red">Invalid parameters input</span>
-            </el-row>
-          </el-row> -->
+                    @focus="handleTextareaFocus"
+                    @blur="handleTextareaBlur"
+                    @input="handleTextInput"
+                    :class="{ 'textarea-active': isTextareaFocused }" />
         </el-row>
       </el-col>
       <el-col :push="2"
@@ -52,6 +25,7 @@
                    style="width: 180px"
                    size="small"
                    @change="handleMemoryTypeChange"
+                   @click.stop="handleSelectClick"
                    placeholder="Memory Function">
           <el-option v-for="item in optionsMemory"
                      :key="item.value"
@@ -63,7 +37,6 @@
   </div>
 </template>
 <script>
-import PopoverSel from '../../PopoverSel'
 import {
   conditionBracketCheck,
   memoryParametersCheck,
@@ -71,37 +44,25 @@ import {
   nearParameterString
 } from '../../../../../../utils/ruleValidator.js'
 import { conditionBracketSuggest } from '../../../../../../utils/ruleSuggestions.js'
-import { getParameter } from '@/api/parameterDistinctInfo.js'
-import { getRules } from '@/api/rule.js'
 import { required, minLength, between } from 'vuelidate/lib/validators'
 
 export default {
-  components: {
-    PopoverSel
-  },
   directives: {
     clickOutside: {
-      // 初始化指令
       bind(el, binding, vnode) {
         function documentHandler(e) {
-          // 这里判断点击的元素是否是本身，是本身，则返回
           if (el.contains(e.target)) {
             return false
           }
-          // 判断指令中是否绑定了函数
           if (binding.expression) {
-            // 如果绑定了函数 则调用那个函数，此处binding.value就是handleClose方法
             binding.value(e)
-            // this.showOff()
           }
         }
-        // 给当前元素绑定个私有变量，方便在unbind中可以解除事件监听
         el.__vueClickOutside__ = documentHandler
         document.addEventListener('click', documentHandler)
       },
       update() { },
       unbind(el, binding) {
-        // 解除事件监听
         document.removeEventListener('click', el.__vueClickOutside__)
         delete el.__vueClickOutside__
       }
@@ -127,27 +88,16 @@ export default {
       timerIndex: [{}],
       isShowFirst: 0,
       activeNames: ['1'],
-      computeStr: ' ',
+      computeStr: '',
       memoryType: '',
       showStyle: 0,
-      allParameterOptions: [],
+      // 修复4：新增焦点状态标识
+      isTextareaFocused: false,
       optionsMemory: [
-        {
-          value: 'mc',
-          label: 'memoryClear'
-        },
-        {
-          value: 'ms',
-          label: 'memoryStore'
-        },
-        {
-          value: 'mp',
-          label: 'memoryAdd'
-        },
-        {
-          value: 'mm',
-          label: 'memorySubtract'
-        }
+        { value: 'mc', label: 'memoryClear' },
+        { value: 'ms', label: 'memoryStore' },
+        { value: 'mp', label: 'memoryAdd' },
+        { value: 'mm', label: 'memorySubtract' }
       ]
     }
   },
@@ -160,158 +110,187 @@ export default {
       }
     }
   },
-
   watch: {
-    content(newValue, oldValue) {
-      this.memoryType = newValue.type
-      this.computeStr = newValue.condition
-        ? this.replaceParGuid(newValue.condition)
-        : ''
+    content: {
+      handler(newValue, oldValue) {
+        this.memoryType = newValue.type || ''
+        this.computeStr = newValue.condition || ''
+        // 修复5：当memoryType变化时，确保DOM更新后再处理焦点
+        this.$nextTick(() => {
+          this.ensureTextareaAccessibility()
+        })
+      },
+      deep: true,
+      immediate: true
     },
-    deep: true
+    // 修复6：监听memoryType变化，同步处理输入框状态
+    memoryType(newVal) {
+      this.$nextTick(() => {
+        this.ensureTextareaAccessibility()
+        if (newVal === 'mc') {
+          this.computeStr = '' // mc类型清空输入
+        }
+      })
+    }
   },
   async mounted() {
-    await this.loadParameters();
-    if (this.content.condition != undefined) {
-      this.memoryType = this.content.type
-      this.computeStr = this.content.condition
-        ? this.replaceParGuid(this.content.condition)
-        : ''
+    if (this.content) {
+      this.memoryType = this.content.type || ''
+      this.computeStr = this.content.condition || ''
+    }
+    // 修复7：挂载完成后确保输入框可访问
+    this.$nextTick(() => {
+      this.ensureTextareaAccessibility()
+    })
+  },
+  beforeUnmount() {
+    // 修复8：清理事件监听，避免内存泄漏
+    if (this.$el.__vueClickOutside__) {
+      document.removeEventListener('click', this.$el.__vueClickOutside__)
     }
   },
   validations: {
     validateMemoryRule: {
       required,
-      // 括号匹配
       conditionBracketCheck,
-      // 参数匹配
       memoryParametersCheck,
       nearOperatorString,
       nearParameterString
     }
   },
   methods: {
-    handleMemoryTypeChange(newValue) {
-      console.log('Selected Memory Type:', newValue);
-      this.computeStr = ""
-      // 在这里执行您希望的逻辑
-    },
-    async loadParameters() {
-      if (!this.parametersLoaded) { // 检查是否已经加载
-        try {
-          // 获取参数
-          const resParams = await getParameter({ project_id: this.$store.getters.project_id });
-          const parameters = resParams.data.map((each) => ({
-            Name: each.parameter_name,
-            Guid: each.global_guid,
-          }));
-
-          // 获取规则
-          const resRules = await getRules({ project_id: this.$store.getters.project_id });
-          const rules = resRules.data.map((each) => ({
-            Name: each.name, // 假设规则中有类似的字段
-            Guid: each.guid,  // 假设规则中有类似的字段
-          }));
-
-          // 合并参数和规则
-          this.allParameterOptions = [...parameters, ...rules];
-          this.parametersLoaded = true; // 更新状态标志
-        } catch (error) {
-          console.error('Error loading parameters and rules:', error); // 错误处理
+    // 修复9：核心方法 - 确保textarea可访问并处理焦点
+    ensureTextareaAccessibility() {
+      if (this.memoryType !== 'mc') {
+        const textarea = this.$refs.memoryTextarea?.$el.querySelector('textarea')
+        if (textarea) {
+          // 确保输入框可编辑
+          textarea.removeAttribute('disabled')
+          textarea.removeAttribute('readonly')
         }
       }
     },
-    setFocusedIndex() {
+
+    // 修复10：处理容器点击 - 精准聚焦textarea
+    handleContainerClick() {
+      if (this.memoryType !== 'mc') {
+        this.$nextTick(() => {
+          const textarea = this.$refs.memoryTextarea?.$el.querySelector('textarea')
+          if (textarea && !this.isTextareaFocused) {
+            textarea.focus() // 主动聚焦
+            this.handleTextareaFocus() // 触发聚焦逻辑
+          }
+        })
+      }
+    },
+
+    // 修复11：处理textarea聚焦
+    handleTextareaFocus() {
+      this.isTextareaFocused = true
+      this.showStyle = 1 // 激活样式
+      this.isShowFirst = 1
+      // 向父组件派发索引事件
       this.$emit('passIndex', this.index)
     },
-    // @intro: 实现校验效果
 
-    valideteChildData(Data) {
-      console.log('Data', Data)
-      this.bracketSuggestions = conditionBracketSuggest(Data)
-      this.validateMemoryRule = Data
-      this.$v.validateMemoryRule.$touch()
-      if (this.$v.$invalid) this.showStyle = 2
-      else this.showStyle = 1
-    },
-    // @intro: 点击框外颜色变化
-    clickOutsideShow() {
+    // 修复12：处理textarea失焦
+    handleTextareaBlur() {
+      this.isTextareaFocused = false
+      if (this.showStyle !== 2) {
+        this.showStyle = 0 // 恢复默认样式
+      }
       this.isShowFirst = 0
     },
 
-    // @intro: Memory初始化
-    memoryBoxInitial(info) {
-      this.memoryType = info['type']
-      this.$refs['popOverSel'].inputInitial(info['content'])
+    // 修复13：处理输入事件 - 同步派发父组件
+    handleTextInput() {
+      this.$emit('input', {
+        index: this.index,
+        value: this.computeStr,
+        type: this.memoryType
+      })
     },
 
-    // @intro: Memory中信息保存
-    saveMemoryBox() {
-      return this.$refs.popOverSel.saveComputeBox()
+    // 修复14：处理下拉选择点击 - 阻止冒泡
+    handleSelectClick() {
+      // 仅阻止冒泡，不做其他操作
     },
 
-    // @intro: 点IF框获取该框中Span的焦点
-    focusSpan() {
-      this.$refs.popOverSel.focusCompute()
-      // this.$refs.popOverSel.inputFocus("")
-      this.isShowFirst = 1
-      // this.inputDiv=''
-    },
-    getRandomString(len) {
-      const _charStr =
-        'abacdefghjklmnopqrstuvwxyzABCDEFGHJKLMNOPQRSTUVWXYZ0123456789'
-      const min = 0
-      const max = _charStr.length - 1
-      let _str = '' // 定义随机字符串 变量
-      // 判断是否指定长度，否则默认长度为15
-      len = len || 15
-      // 循环生成字符串
-      for (var i = 0, index; i < len; i++) {
-        index = (function (randomIndexFunc, i) {
-          return randomIndexFunc(min, max, i, randomIndexFunc)
-        })(function (min, max, i, _self) {
-          let indexTemp = Math.floor(Math.random() * (max - min + 1) + min)
-          const numStart = _charStr.length - 10
-          if (i == 0 && indexTemp >= numStart) {
-            indexTemp = _self(min, max, i, _self)
-          }
-          return indexTemp
-        }, i)
-        _str += _charStr[index]
+    // 修复15：处理内存类型变化
+    handleMemoryTypeChange(newValue) {
+      console.log('Selected Memory Type:', newValue)
+      this.memoryType = newValue
+      if (newValue === 'mc') {
+        this.computeStr = ""
       }
-      return _str
-    },
-    replaceParGuid(data) {
-      // 数据替换逻辑
-      this.allParameterOptions.forEach((param) => {
-        // 检查 param.Name 是否为非空字符串
-        if (param.Name) {  // 只有当 param.Name 非空时，才进行替换
-          // console.log("param.Name:", param.Name)
-          const regex = new RegExp('b' + param.Guid + 'b', 'g'); // 创建全局匹配正则表达式
-          data = data.replace(regex, param.Name);
-        } else {
-          console.log("param.Name fucking is:", param)
-        }
-      });
-      return data; // 返回替换后的数据
+      // 派发类型变化事件
+      this.$emit('typeChange', this.index, newValue)
     },
 
-    // // 将参数Guid替换为参数的Name
-    // replaceParGuid(data) {
-    //   console.log('wakuwaku', data)
-    //   this.$store.getters.parameters.forEach((param) => {
-    //     const regex = new RegExp(param.Guid, 'g') // 创建全局匹配正则表达式
-    //     data = data.replace(regex, param.Name)
-    //   })
-    //   return data
-    // }
+    clickOutsideShow() {
+      this.isShowFirst = 0
+      if (this.showStyle !== 2) {
+        this.showStyle = 0
+      }
+    },
+
+    memoryBoxInitial(info) {
+      this.memoryType = info['type'] || ''
+      this.computeStr = info['content'] || ''
+      // 初始化时确保输入框可用
+      this.$nextTick(() => {
+        this.ensureTextareaAccessibility()
+      })
+    },
+
+    saveMemoryBox() {
+      return {
+        type: this.memoryType,
+        condition: this.computeStr
+      }
+    },
+
+    focusSpan() {
+      this.handleContainerClick() // 复用聚焦逻辑
+    }
   }
 }
 </script>
 <style scoped>
-/* 外层div */
+/* 修复16：优化容器样式，提升点击体验 */
+.memory-container {
+  cursor: text;
+  padding: 8px;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+  margin-bottom: 8px;
+}
+
+.memory-container:hover {
+  background-color: #f8f9fa;
+  border: 1px solid #e6e6e6;
+}
+
+/* 修复17：优化textarea样式 */
+:deep(.el-textarea__inner) {
+  transition: all 0.2s ease;
+  border: 1px solid #dcdfe6;
+  border-radius: 4px;
+}
+
+/* 激活状态样式 */
+:deep(.textarea-active .el-textarea__inner) {
+  border-color: #00aaff !important;
+  box-shadow: 0 0 0 2px rgba(0, 170, 255, 0.2) !important;
+  outline: none;
+}
+
+/* 修复18：优化下拉选择器样式 */
+:deep(.el-select .el-input__inner) {
+  border-radius: 4px;
+}
+
 .content-arrbox {
-  /* height: auto; */
   width: 30vw;
   height: 10vh;
   box-sizing: border-box;
@@ -325,7 +304,6 @@ export default {
 }
 
 .content-arrbox-active {
-  /* height: auto; */
   width: 30vw;
   height: 10vh;
   box-sizing: border-box;
@@ -339,7 +317,6 @@ export default {
 }
 
 .content-arrbox-fail {
-  /* height: auto; */
   width: 30vw;
   height: 10vh;
   box-sizing: border-box;

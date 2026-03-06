@@ -34,23 +34,22 @@ router.beforeEach(async (to, from, next) => {
     // 判断当前页面路由
     if (
       currentRoute &&
-      (currentRoute.includes("projectManagement") ||
+      (currentRoute.includes("homePage") ||
+        currentRoute.includes("profile") ||
+        currentRoute.includes("operationLog") ||
         currentRoute.includes("userManagement"))
     ) {
       // 如果当前路由包含 projectManagement 或 userManagement，则只返回 id 为 12、13 和 14 的对象
       filteredData = res.data.filter(
-        (item) => item.id === 105 || item.id === 13 || item.id === 14
+        (item) =>
+          item.id === 105 || item.id === 13 || item.id === 14 || item.id === 15
       );
     } else {
       // 否则，调用后端接口以获取所有路由
       filteredData = res.data;
-      // filteredData = res.data.filter(
-      //   (item) => item.id !== 12 && item.id !== 13 && item.id !== 14
-      // );
     }
 
     const routerConfig = generateRoutesFromBackendData(filteredData);
-    //const routerConfig = generateRoutesFromBackendData(res.data);
     const backendRoutes = insertChildrenToParent(routerConfig);
 
     store.commit("permission/SET_ROUTES", backendRoutes);

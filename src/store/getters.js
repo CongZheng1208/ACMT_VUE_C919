@@ -9,7 +9,6 @@ const getters = {
   introduction: (state) => state.user.introduction,
   roles: (state) => state.user.roles,
   permission_routes: (state) => state.permission.routes,
-  // calculationBlur: (state) => state.parameters.calculationBlur,
   errorLogs: (state) => state.errorLog.logs,
   parameters: (state) => state.parametersNew.parameters,
   parametersR: (state) => state.parametersNew.parametersR,

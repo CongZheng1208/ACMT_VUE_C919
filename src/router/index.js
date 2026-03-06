@@ -1,6 +1,5 @@
 import Vue from "vue";
 import Router from "vue-router";
-// import parametersBus from "@/views/parametersBus/index";
 import parametersBusNew from "@/views/parametersBusNew/index";
 import derivedparameters from "@/views/derivedParametersNew/index";
 import editderivedparameters from "@/views/derivedparameters/index";
@@ -20,35 +19,6 @@ Vue.use(Router);
 
 /* Layout */
 import Layout from "@/layout";
-
-/* Router Modules */
-
-/**
- * Note: sub-menu only appear when route children.length >= 1
- * Detail see: https://panjiachen.github.io/vue-element-admin-site/guide/essentials/router-and-nav.html
- *
- * hidden: true                   if set true, item will not show in the sidebar(default is false)
- * alwaysShow: true               if set true, will always show the root menu
- *                                if not set alwaysShow, when item has more than one children route,
- *                                it will becomes nested mode, otherwise not show the root menu
- * redirect: noRedirect           if set noRedirect will no redirect in the breadcrumb
- * name:'router-name'             the name is used by <keep-alive> (must set!!!)
- * meta : {
-    roles: ['admin','editor']    control the page roles (you can set multiple roles)
-    title: 'title'               the name show in sidebar and breadcrumb (recommend set)
-    icon: 'svg-name'/'el-icon-x' the icon show in the sidebar
-    noCache: true                if set true, the page will no be cached(default is false)
-    affix: true                  if set true, the tag will affix in the tags-view
-    breadcrumb: false            if set false, the item will hidden in breadcrumb(default is true)
-    activeMenu: '/example/list'  if set path, the sidebar will highlight the path you set
-  }
- */
-
-/**
- * constantRoutes
- * a base page that does not have permission requirements
- * all roles can be accessed
- */
 
 export const constantRoutes = [
   {
@@ -88,43 +58,21 @@ export const constantRoutes = [
     redirect: "/login",
   },
   {
-    path: "/projectManagement",
+    path: "/homePage",
     component: Layout,
     children: [
       {
         path: "index",
-        component: () => import("@/views/projectManagement/index"),
-        name: "Project Management",
+        component: () => import("@/views/homePage/index"),
+        name: "Home Page",
         meta: {
-          // title: "Project Management",
-          title: "Home",
+          title: "Home Page",
           icon: "el-icon-s-grid",
           noCache: true,
         },
       },
     ],
   },
-  // {
-  //   path: "/userManagement",
-  //   component: Layout,
-  //   children: [
-  //     {
-  //       path: "index",
-  //       component: () => import("@/views/roleManagement/index"),
-  //       name: "Role Management",
-  //     },
-  //     {
-  //       path: "index",
-  //       component: () => import("@/views/userManagement/index"),
-  //       name: "User Management",
-  //     },
-  //   ],
-  //   meta: {
-  //     title: "Management",
-  //     icon: "el-icon-s-grid",
-  //     noCache: true,
-  //   },
-  // },
   {
     path: "/profile",
     component: Layout,
@@ -138,7 +86,29 @@ export const constantRoutes = [
       },
     ],
   },
+  {
+    path: "/operationLog",
+    component: Layout,
+    hidden: true,
+    children: [
+      {
+        path: "index",
+        component: () => import("@/views/operationLog/index"),
+        name: "Operation Log",
+        meta: { title: "OperationLog", icon: "user", noCache: true },
+      },
+    ],
+  },
+  // 新增：统一的带projectId的父路由（备用）
+  {
+    path: "/:projectId",
+    component: Layout,
+    props: true,
+    hidden: true, // 不在侧边栏显示
+    children: [],
+  },
 ];
+
 export const dynamicRoutes = [
   {
     path: "/",
@@ -151,18 +121,11 @@ export const dynamicRoutes = [
     children: [],
   },
 ];
-/**
- * asyncRoutes
- * the routes that need to be dynamically loaded based on user roles
- */
-export const asyncRoutes = [
-  // 404 page must be placed at the end !!!
-  { path: "*", redirect: "/404", hidden: true },
-];
 
-// 定义一个字典来映射组件名称与实际组件
+export const asyncRoutes = [{ path: "*", redirect: "/404", hidden: true }];
+
+// 定义组件字典
 const componentDictionary = {
-  // parametersBus,
   parametersBusNew,
   derivedparameters,
   acmfHome,
@@ -177,7 +140,6 @@ const componentDictionary = {
   userManagement,
   projectManagement,
   editderivedparameters,
-  // 其他组件
 };
 
 const createRouter = () =>
@@ -186,56 +148,163 @@ const createRouter = () =>
     routes: constantRoutes,
   });
 
-// 创建一个新的变量来保存 router 对象
 const router = createRouter();
 
+// 优化导航守卫
 // 导航守卫
 router.beforeEach((to, from, next) => {
+  // -------------------------- 核心配置 --------------------------
+  // 1. 需要projectId的页面路径（纯路径，不含projectId）
+  const needProjectIdPaths = [
+    '/parametersBus/index',
+    '/derivedparameters/index',
+    '/acmf/home',
+    '/acmf/rule',
+    '/acmf/task',
+    '/configuration/index',
+    '/acars/index',
+    '/acarsFormat/index'
+  ];
+
+  // 2. 无需projectId的白名单页面
+  const whiteList = [
+    '/login',
+    '/auth-redirect',
+    '/401',
+    '/404',
+    '/homePage/index',
+    '/profile/index',
+    '/operationLog/index'
+  ];
+
+  // -------------------------- 工具函数 --------------------------
+  // 提取纯路径（移除开头的projectId）
+  const getPurePath = (path) => {
+    // 匹配 /{数字/字符串}/{剩余路径} 格式，提取剩余路径
+    const match = path.match(/^\/[^/]+(\/.*)$/);
+    return match ? match[1] : path;
+  };
+
+  // 判断当前路径是否需要projectId
+  const isNeedProjectId = (path) => {
+    const purePath = getPurePath(path);
+    return needProjectIdPaths.includes(purePath);
+  };
+
+  // 获取projectId（优先级：路由参数 > sessionStorage）
+  const getProjectId = (to) => {
+    return to.params.projectId || sessionStorage.getItem('project_id');
+  };
+
+  // -------------------------- 核心逻辑 --------------------------
   const currentPath = to.path;
+  const projectId = getProjectId(to);
+  const purePath = getPurePath(currentPath);
+  const needProjectId = isNeedProjectId(currentPath);
 
-  // 判断当前路径
-  if (currentPath === "/") {
-    next("/parametersBus/index"); // 根路径重定向
-    return; // 确保之后的代码不再执行
+  // 1. 白名单页面直接放行
+  if (whiteList.includes(currentPath) || whiteList.includes(purePath)) {
+    next();
+    return;
   }
 
-  // 检查页面是否是刷新
-  const navigationEntries = performance.getEntriesByType("navigation");
-  const isPageReload =
-    navigationEntries.length > 0 && navigationEntries[0].type === "Reload";
-
-  // 刷新时的导航逻辑
-  if (isPageReload && to.path !== "/parametersBus/index") {
-    next("/parametersBus/index");
-    return; // 确保之后的代码不再执行
+  // 2. 根路径处理
+  if (currentPath === '/') {
+    if (projectId) {
+      // 有projectId则跳转到默认带projectId的页面
+      next(`/${projectId}/parametersBus/index`);
+    } else {
+      // 无projectId跳转到登录页
+      next('/login');
+    }
+    return;
   }
 
-  next(); // 继续导航
+  // 3. 页面刷新处理
+  const navigationEntries = performance.getEntriesByType('navigation');
+  const isPageReload = navigationEntries.length > 0 && navigationEntries[0].type === 'Reload';
+
+  if (isPageReload) {
+    if (needProjectId) {
+      if (projectId) {
+        // 刷新时：需要projectId且有projectId，检查路径格式是否正确
+        if (!currentPath.startsWith(`/${projectId}`)) {
+          // 路径格式错误，重定向到正确格式
+          next(`/${projectId}${purePath}`);
+        } else {
+          next();
+        }
+      } else {
+        // 刷新时：需要projectId但无projectId，跳转到登录页
+        next('/login');
+      }
+    } else {
+      // 刷新时：不需要projectId的页面直接放行
+      next();
+    }
+    return;
+  }
+
+  // 4. 正常导航：需要projectId的页面处理
+  if (needProjectId) {
+    if (projectId) {
+      // 有projectId，检查路径格式
+      if (to.params.projectId) {
+        // 路由参数中已有projectId，直接放行
+        next();
+      } else {
+        // 路由参数中无projectId，补充后跳转
+        next(`/${projectId}${purePath}`);
+      }
+    } else {
+      // 无projectId，跳转到登录页或首页
+      next('/login');
+    }
+    return;
+  }
+
+  // 5. 其他情况直接放行
+  next();
 });
 
-// 导出重置路由函数
+// 修复resetRouter函数
 export function resetRouter(routes) {
   if (routes) {
     routes.forEach((route) => {
       route.component = Layout;
-      route.children.forEach((child) => {
-        if (child.componentTest) {
-          child.component = componentDictionary[child.componentTest];
+
+      // 处理需要projectId的路由
+      if (route.needProjectId) {
+        // 确保path以/:projectId开头
+        if (!route.path.startsWith("/:projectId")) {
+          route.path = `/:projectId/${route.path.replace(/^\//, "")}`;
         }
-      });
+        route.props = true; // 开启props传参
+      }
+
+      // 处理子路由
+      if (route.children && route.children.length) {
+        route.children.forEach((child) => {
+          if (child.componentTest) {
+            child.component = componentDictionary[child.componentTest];
+          }
+          // 子路由如果需要projectId，也开启props
+          if (child.meta?.needProjectId) {
+            child.props = true;
+          }
+        });
+      }
     });
 
     const newRouter = new Router({
       scrollBehavior: () => ({ y: 0 }),
-      routes: routes, // 使用传入的新路由配置
+      routes: [...constantRoutes, ...routes], // 合并常量路由和动态路由
     });
 
-    asyncRoutes.length = 0; // 清空数组
+    asyncRoutes.length = 0;
     asyncRoutes.push(...routes);
 
-    // 更新现有的路由实例
-    Vue.use(Router); // 使用Vue.use()来注册Router插件
-    router.matcher = newRouter.matcher; // 更新router的matcher
+    router.matcher = newRouter.matcher;
   } else {
     const newRouter = createRouter();
     router.matcher = newRouter.matcher;

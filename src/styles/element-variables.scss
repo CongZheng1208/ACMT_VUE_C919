@@ -1,31 +1,64 @@
-/**
-* I think element-ui's default theme color is too light for long-term use.
-* So I modified the default color and you can modify it to your liking.
-**/
+/* theme color - 高级蓝紫奢华商务风（低饱和灰调蓝紫基底，质感统一更显奢华） */
+$--color-primary: #4B5FC1;    // 主色：灰调蓝紫（替代原深海蓝，既有蓝的沉稳又有紫的高级，低饱和不艳俗，奢华感拉满）
+$--color-success: #3A7048;    // 成功色：柔润墨玉绿（微调原有色值，更柔和温润，与蓝紫主色调性协调，不抢戏更显奢华）
+$--color-warning: #A67838;    // 警告色：焦糖暖棕（微调原有色值，增加一丝灰调，与蓝紫主色形成柔和对比，内敛有质感）
+$--color-danger: #823642;     // 危险色：勃艮第深酒红（微调原有色值，更深沉典雅，与蓝紫主色搭配更显奢华，严肃不刺眼）
+$--color-info: #5C677D;       // 信息色：蓝紫调石板灰（新增蓝紫灰调，与主色完美呼应，统一整体灰调基底，提升奢华感）
 
-/* theme color */
-$--color-primary: #1890ff;
-$--color-success: #13ce66;
-$--color-warning: #ffba00;
-$--color-danger: #ff4949;
-// $--color-info: #1E1E1E;
+/* 字体权重 - 保持轻微加粗，强化商务可读性，不突兀 */
+$--button-font-weight: 500;
 
-$--button-font-weight: 400;
+/* 文本色 - 灰阶细腻+蓝紫调呼应，低对比层次清晰，视觉柔和更显奢华 */
+$--color-text-primary: #2D3748;    // 主要文本：深碳灰（微调灰度，无杂色，与蓝紫主色搭配更显沉稳奢华）
+$--color-text-regular: #505F79;    // 常规文本：蓝紫调中灰（新增蓝紫调性，与主色高度呼应，整体协调不单调）
+$--color-text-placeholder: #8A97B6;// 占位文本：蓝紫调浅灰（贴合边框色，带一丝紫调，避免纯灰的廉价感，奢华感更统一）
 
-// $--color-text-regular: #1f2d3d;
+/* 边框色 - 蓝紫灰调基底，层级自然，触感细腻，更显奢华质感 */
+$--border-color-light: #D1D9E6;    // 浅边框（蓝紫调灰，替代原灰蓝，与主色呼应更紧密，柔和不生硬）
+$--border-color-lighter: #E9EDF5;  // 极浅边框（带一丝紫调，接近背景但有清晰区分，避免空洞，提升奢华呼吸感）
+$--border-color-base: #9BA7C0;     // 基础边框（蓝紫调灰，统一边框层级，与主色搭配更显高级奢华）
 
-$--border-color-light: #dfe4ed;
-$--border-color-lighter: #e6ebf5;
+/* 表格边框 - 适配新蓝紫调边框色，保持典雅奢华统一 */
+$--table-border: 1px solid #D1D9E6;
 
-$--table-border: 1px solid #dfe6ec;
+/* 背景色 - 蓝紫灰调更细腻，提升页面呼吸感与奢华质感，层次更柔和 */
+$--color-bg-page: #F7F9FC;         // 页面背景：极浅蓝紫灰（替代原浅灰蓝，更温润柔和，不刺眼，凸显奢华基底）
+$--color-bg-container: #ffffff;    // 容器背景：纯白（保留，与浅蓝紫背景形成柔和对比，突出内容区域，更显精致）
+$--color-bg-hover: #F0F2F8;        // 悬浮背景：蓝紫调浅灰（与主色/边框色调性统一，hover反馈柔和细腻，奢华感十足）
 
 /* icon font path, required */
 $--font-path: "~element-ui/lib/theme-chalk/fonts";
 
+/* 导入Element UI基础样式 */
 @import "~element-ui/packages/theme-chalk/src/index";
 
-// the :export directive is the magic sauce for webpack
-// https://www.bluematador.com/blog/how-to-share-variables-between-js-and-sass
+/* 补充额外样式优化：强化蓝紫主题的奢华质感（不破坏原有组件功能） */
+.el-card {
+  box-shadow: 0 2px 12px 0 rgba(75, 95, 193, 0.05); // 柔和蓝紫调阴影，替代原纯灰阴影，更显奢华
+  border: 1px solid $--border-color-lighter;
+}
+
+.el-button--primary {
+  background-color: $--color-primary;
+  border-color: $--color-primary;
+  &:hover, &:focus {
+    background-color: #5A6ED0; // 主色稍亮hover效果，柔和不突兀，提升交互质感
+    border-color: #5A6ED0;
+  }
+}
+
+.el-input__inner {
+  border-color: $--border-color-light;
+  &:focus {
+    border-color: $--color-primary;
+    box-shadow: 0 0 0 2px rgba(75, 95, 193, 0.1); // 柔和蓝紫调聚焦阴影，更显精致奢华
+  }
+}
+
+/* 导出变量供JS使用（保持原有逻辑，色值同步更新为新蓝紫主题） */
 :export {
   theme: $--color-primary;
+  success: $--color-success;
+  warning: $--color-warning;
+  danger: $--color-danger;
 }

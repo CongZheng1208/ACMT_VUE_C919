@@ -1,3 +1,4 @@
+import router from "../router";
 import axios from "axios";
 import { MessageBox, Message } from "element-ui";
 import store from "@/store";
@@ -6,8 +7,8 @@ import qs from "qs";
 
 // create an axios instance
 const service = axios.create({
-  baseURL: process.env.VUE_APP_BASE_API, // url = base url + request url
-  timeout: 50000, // request timeout
+  baseURL: process.env.VUE_APP_BASE_API,
+  timeout: 50000,
   headers: { "Content-Type": "application/json" },
   paramsSerializer: {
     serialize(params) {
@@ -16,11 +17,29 @@ const service = axios.create({
   },
 });
 
-// request interceptor
+// request interceptor（请求拦截器：在这里添加project_id）
 service.interceptors.request.use(
   (config) => {
+    // 1. 添加token（原有逻辑）
     if (store.getters.token) {
       config.headers["Authorization"] = `JWT ${getToken()}`;
+    }
+
+    const currentRoute = router.currentRoute.fullPath;
+    if (
+      currentRoute &&
+      (currentRoute.includes("homePage") ||
+        currentRoute.includes("userManagement"))
+    ) {
+    } else {
+      // 2. 从localStorage获取project_id并添加到请求中（新增逻辑）
+      const projectId = sessionStorage.getItem("project_id");
+      if (projectId) {
+        config.params = {
+          ...config.params, // 保留原有参数
+          project_id: projectId, // 新增project_id
+        };
+      }
     }
     return config;
   },
@@ -30,16 +49,14 @@ service.interceptors.request.use(
   }
 );
 
-// response interceptor
+// response interceptor（响应拦截器：原有逻辑不变）
 service.interceptors.response.use(
   (response) => {
     const res = response.data;
 
     if (res.code !== 2000 && res.code !== 20000) {
-      // Primary error message from backend
       let errorMessage = res.msg || "Request failed";
 
-      // Append detailed errors if available
       if (res.errors) {
         const errorDetails = Array.isArray(res.errors)
           ? res.errors.join("\n")
@@ -59,7 +76,6 @@ service.interceptors.response.use(
         });
       }
 
-      // Handle token-related errors
       if ([50008, 50012, 50014].includes(res.code)) {
         MessageBox.confirm(
           "You have been logged out. You can cancel to stay on this page or log in again.",
@@ -84,7 +100,6 @@ service.interceptors.response.use(
     let errorMessage = "Network request failed";
     let errorDetails = "";
 
-    // 1. Handle responses with errors (4xx, 5xx)
     if (error.response) {
       const { status, data } = error.response;
       errorMessage = `Request error (${status}): ${
@@ -98,14 +113,10 @@ service.interceptors.response.use(
       } else if (data.detail) {
         errorDetails = data.detail;
       }
-    }
-    // 2. Handle requests with no response (timeout etc.)
-    else if (error.request) {
+    } else if (error.request) {
       errorMessage = "Request sent but no response received";
       errorDetails = "Please check your network connection or server status.";
-    }
-    // 3. Handle configuration or other errors
-    else {
+    } else {
       errorMessage = `Request configuration error: ${error.message}`;
       errorDetails = "Please check request parameters or network settings.";
     }

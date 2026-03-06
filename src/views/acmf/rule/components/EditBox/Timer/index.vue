@@ -69,7 +69,6 @@ export default {
     }
   },
   mounted() {
-    console.log("this.content:", this.content)
     if (this.content) {
       if (this.content.type && this.content.condition) {
         this.timerTypeLeft = this.content.type

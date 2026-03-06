@@ -1,0 +1,1383 @@
+@import './variables.scss';
+@import './mixin.scss';
+@import './transition.scss';
+@import './element-ui.scss';
+@import './sidebar.scss';
+@import './btn.scss';
+@import './element-variables.scss';
+
+/* ======================================
+   1. 全局基础样式重置（现代、整洁、奢华基底）
+====================================== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Inter", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+  background-color: $--color-bg-page;
+  color: $--color-text-regular;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  padding-bottom: calc(3vh + 20px) !important;
+}
+
+
+// ========== 新增：全局极简高级滚动条样式 ==========
+// ========== 新增：全局极简高级滚动条样式（含el-table适配） ==========
+// 通用滚动条样式（适配所有带滚动条的容器 + el-table）
+::-webkit-scrollbar,
+.el-table ::-webkit-scrollbar {
+  width: 6px;   // 纵向滚动条宽度
+  height: 6px;  // 横向滚动条高度
+}
+
+::-webkit-scrollbar-track,
+.el-table ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb,
+.el-table ::-webkit-scrollbar-thumb {
+  background: rgba(200, 200, 200, 0.5); // 替代gray-300的RGB值（可根据需求调整）
+  border-radius: 4px; // 替代$border-radius-sm的具体值（如需调整可改）
+  opacity: 0;
+  transition: all 0.3s ease; // 替代$transition-base的具体值
+}
+
+::-webkit-scrollbar-thumb:hover,
+.el-table ::-webkit-scrollbar-thumb:hover {
+  background: rgb(160, 160, 160); // 替代gray-400的RGB值
+  opacity: 1;
+}
+
+// 容器hover时显示滚动条滑块（含el-table）
+:hover::-webkit-scrollbar-thumb,
+.el-table:hover ::-webkit-scrollbar-thumb {
+  opacity: 1;
+}
+
+// Firefox 兼容（可选）
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(200, 200, 200, 0.5) transparent;
+}
+
+:hover {
+  scrollbar-color: rgb(160, 160, 160) transparent;
+}
+
+// 强制el-table滚动条继承全局样式（解决Element UI默认样式覆盖问题）
+.el-table__body-wrapper,
+.el-table__header-wrapper,
+.el-table__fixed,
+.el-table__fixed-right {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(200, 200, 200, 0.5) transparent;
+
+  &:hover {
+    scrollbar-color: rgb(160, 160, 160) transparent;
+  }
+}
+// ========== 全局滚动条样式结束 ==========
+
+
+/* ======================================
+   2. 通用工具类（全局复用，减少内联样式）
+====================================== */
+// 间距工具类
+.g-mx-10 {
+  margin-left: 10px !important;
+  margin-right: 10px !important;
+}
+
+.g-my-10 {
+  margin-top: 10px !important;
+  margin-bottom: 10px !important;
+}
+
+.g-mt-10 {
+  margin-top: 10px !important;
+}
+
+.g-mb-10 {
+  margin-bottom: 10px !important;
+}
+
+.g-mb-20 {
+  margin-bottom: 20px !important;
+}
+
+// 对齐工具类
+.g-flex {
+  display: flex !important;
+}
+
+.g-flex-center {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.g-flex-between {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+}
+
+.g-flex-end {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+}
+
+.g-gap-8 {
+  gap: 8px !important;
+}
+
+.g-gap-16 {
+  gap: 16px !important;
+}
+
+// 宽度工具类
+.g-w-300 {
+  width: 300px !important;
+}
+
+.g-w-250 {
+  width: 250px !important;
+}
+
+.g-w-200 {
+  width: 200px !important;
+}
+
+.g-w-100 {
+  width: 100% !important;
+}
+
+.g-w-10 {
+  width: 10px !important;
+}
+
+// 圆角工具类（统一圆角，提升奢华柔和感）
+.g-radius-4 {
+  border-radius: 4px !important;
+}
+
+.g-radius-6 {
+  border-radius: 6px !important;
+}
+
+.g-radius-8 {
+  border-radius: 8px !important;
+}
+
+.g-radius-circle {
+  border-radius: 50% !important;
+}
+
+// 文字样式工具类（优化：标题加粗加大，高级样式）
+.g-text-title {
+  color: $--color-text-primary !important;
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.5px;
+  margin-left: 1vh;
+}
+
+.g-text-subtitle {
+  color: $--color-text-primary !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  // letter-spacing: 0.5px;
+  margin-left: 1vh;
+}
+
+// 页尾文字工具类（区分主次，提升精致感）
+.g-text-tail-primary {
+  color: $--color-text-primary !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.3px !important;
+}
+
+.g-text-tail-regular {
+  color: $--color-text-regular !important;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.2px !important;
+}
+
+.g-text-tail-light {
+   letter-spacing: 0.5px;
+
+  color: $--color-text-regular !important;
+  font-size: 12px !important;
+  font-weight: 400 !important;
+  margin: 0.5vh;
+}
+
+.g-text-tail-login {
+  color: $--border-color-base !important;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  // letter-spacing: 0.2px !important;
+}
+
+/* ======================================
+   3. 全局通用卡片样式（含头部，核心需求：加深阴影+优化标题）
+====================================== */
+// 卡片容器（包裹整个页面内容，全局复用：加深阴影）
+.global-card {
+
+  background-color: $--color-bg-container;
+  border-radius: 8px;
+  box-shadow: 0 8px 16px rgba(75, 95, 193, 0.202);
+  overflow: hidden;
+  margin: 2vh 2vh;
+}
+
+.global-card-middle {
+    // height: 80vh;
+  background-color: $--color-bg-container;
+  border-radius: 8px;
+  box-shadow: 0 8px 16px rgba(75, 95, 193, 0.202);
+  overflow: hidden;
+  margin: 2vh 0vh;
+}
+
+
+.global-subcard {
+  height: 80vh;
+  background-color: $--color-bg-container;
+  border-radius: 8px;
+  box-shadow: 0 8px 16px rgba(75, 95, 193, 0.202);
+  overflow: hidden;
+  margin: 0vh 2vh;
+}
+
+.global-subcard-left {
+    height: 80vh;
+  background-color: $--color-bg-container;
+  border-radius: 8px;
+  box-shadow: 0 8px 16px rgba(75, 95, 193, 0.202);
+  overflow: hidden;
+  margin-left: 2vh;
+}
+
+
+.global-subcard-right {
+    height: 80vh;
+  background-color: $--color-bg-container;
+  border-radius: 8px;
+  box-shadow: 0 8px 16px rgba(75, 95, 193, 0.202);
+  overflow: hidden;
+  margin-right: 2vh;
+}
+
+// 卡片头部（左侧icon+标题，右侧操作组件）
+.global-card-header {
+  border-bottom: 1px solid rgba(139, 136, 255, 0.2);
+  background: linear-gradient(90deg, rgba(248, 249, 250, 0.8), rgba(226, 221, 255, 0.3));
+  padding: 16px 20px;
+  // border-bottom: 1px solid $--border-color-lighter;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  // 左侧：icon + 标题（优化：icon加大，标题样式强化）
+  .card-header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    .card-icon {
+      font-size: 22px;
+      color: $--color-primary;
+      text-shadow: 0 1px 2px rgba(75, 95, 193, 0.1);
+    }
+
+    .card-title {
+      @extend .g-text-title;
+      margin: 0;
+    }
+  }
+
+  // 右侧：操作组件（按钮、筛选等）
+  .card-header-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+}
+
+// 卡片内容区域（包裹页面核心内容，如表格、表单）
+.global-card-body {
+  padding: 20px;
+}
+
+/* ======================================
+   4. 全局悬浮式页尾（加深阴影+圆角，核心需求：固定距底部3vh+内部内容高级化）
+====================================== */
+.global-page-tail {
+  display: flex;
+  // position: fixed;
+  // bottom: 3vh;
+  // left: 2vh;
+  // right: 2vh;
+  margin: 2vh;
+  padding: 16px 20px;
+  // background: linear-gradient(90deg, rgba(248, 249, 250, 0.8), rgba(242, 239, 255, 0.87));
+  background: rgb(250, 253, 255);
+  border-radius: 8px !important;
+  box-shadow: 0 8px 16px rgba(75, 95, 193, 0.202);
+  border: none;
+  z-index: 999;
+  align-items: center;
+  justify-content: space-between;
+
+  & > .tail-container {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  & > .tail-divider {
+    width: 1px;
+    height: 20px;
+    background-color: rgba(75, 95, 193, 0.1);
+    margin: 0 8px;
+  }
+
+  & > .tail-btn-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  & > .tail-text-group {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  & .el-pagination {
+    margin: 0;
+    .el-pagination__total {
+      @extend .g-text-tail-regular;
+    }
+    .el-pager li {
+      font-size: 13px;
+      &.active {
+        box-shadow: 0 2px 4px rgba(75, 95, 193, 0.2);
+      }
+    }
+  }
+
+  & .el-button {
+    height: 32px;
+    padding: 0 12px;
+    font-size: 13px;
+    &.el-button--primary {
+      box-shadow: 0 2px 6px rgba(75, 95, 193, 0.2);
+    }
+  }
+
+  &:hover {
+  box-shadow: 0 8px 16px rgba(75, 95, 193, 0.367);
+    transition: all 0.3s ease;
+  }
+}
+
+// 页尾变体：居中布局
+.global-page-tail-center {
+  @extend .global-page-tail;
+  justify-content: center;
+}
+
+// 页尾变体：左对齐布局
+.global-page-tail-left {
+  @extend .global-page-tail;
+  justify-content: flex-start;
+}
+
+.global-page-tail-right {
+  @extend .global-page-tail;
+  // 重置原有 justify-content: flex-end，改为 center 保证内部 wrapper 居中填充
+  justify-content: center;
+  padding: 16px 20px;
+
+  // 新增：内部两端对齐容器
+  .tail-content-wrapper {
+    width: 100%; // 占满父容器宽度，才能实现两端对齐
+    display: flex;
+    align-items: center; // 垂直居中，保证 RuleHeader 和按钮对齐
+    justify-content: space-between; // 核心：两端对齐（左区域居左，右区域居右）
+    gap: 16px; // 最小间距，防止小屏下重叠
+  }
+
+  // 左区域：保证 RuleHeader 居左，不被挤压
+  .tail-left-content {
+    display: flex;
+    align-items: center;
+    flex: 0 0 auto; // 不拉伸、不压缩，保持自身宽度
+  }
+
+  // 复用原有 tail-btn-group 样式，补充右对齐细节（可选）
+  .tail-btn-group {
+    display: flex;
+    align-items: center;
+    gap: 12px; // 保留按钮之间的间距
+    flex: 0 0 auto; // 不拉伸、不压缩
+  }
+}
+
+/* ======================================
+   5. 全局高级按钮样式（新增：右上角新增按钮 + 表格操作按钮）
+====================================== */
+// 5.1 右上角新增按钮（主操作按钮，晶莹蓝紫渐变，高级悬浮效果）
+.global-btn-add {
+  background: linear-gradient(135deg, rgba(75, 95, 193, 0.9), rgba(90, 110, 208, 0.8));
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  color: #ffffff !important;
+  border-radius: 6px !important;
+  padding: 0 16px !important;
+  height: 36px;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.3px !important;
+  box-shadow: 0 3px 10px rgba(75, 95, 193, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.4) !important;
+  // 核心修改：添加 0.3s 延迟，保持原有 0.3s 动画时长和 ease 缓动
+  transition: all 0.3s ease 0.3s !important;
+
+  // hover效果：渐变提亮，阴影加深，轻微上浮
+  &:hover, &:focus {
+    background: linear-gradient(135deg, #5A6ED0, #6B7EDF) !important;
+    border-color: rgba(255, 255, 255, 0.3) !important;
+    box-shadow: 0 5px 15px rgba(75, 95, 193, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.5) !important;
+    transform: translateY(-2px) !important;
+  }
+
+  // 禁用状态
+  &.is-disabled {
+    background: linear-gradient(135deg, rgba(75, 95, 193, 0.4), rgba(90, 110, 208, 0.3)) !important;
+    box-shadow: none !important;
+    transform: none !important;
+    cursor: not-allowed !important;
+    // 禁用状态取消延迟
+    transition-delay: 0s !important;
+  }
+
+  // 适配mini尺寸（页面中使用的是mini，单独兼容）
+  &.el-button--mini {
+    height: 28px !important;
+    padding: 0 12px !important;
+    font-size: 12px !important;
+  }
+}
+
+.global-btn-cancel {
+  // 深灰色主色调：暗灰到中灰渐变，保持原有布局和交互参数
+  background: linear-gradient(135deg, rgba(60, 64, 67, 0.9), rgba(95, 99, 104, 0.8));
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  color: #ffffff !important;
+  border-radius: 6px !important;
+  padding: 0 16px !important;
+  height: 36px;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.3px !important;
+  box-shadow: 0 3px 10px rgba(60, 64, 67, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.4) !important;
+  // 核心修改：添加 0.3s 延迟
+  transition: all 0.3s ease 0.3s !important;
+
+  // hover效果：深灰提亮为中灰，阴影加深，轻微上浮（保持原有交互动效）
+  &:hover, &:focus {
+    background: linear-gradient(135deg, #5F6368, #75787D) !important;
+    border-color: rgba(255, 255, 255, 0.3) !important;
+    box-shadow: 0 5px 15px rgba(60, 64, 67, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.5) !important;
+    transform: translateY(-2px) !important;
+  }
+
+  // 禁用状态：深灰降透，移除阴影和上浮效果
+  &.is-disabled {
+    background: linear-gradient(135deg, rgba(60, 64, 67, 0.4), rgba(95, 99, 104, 0.3)) !important;
+    box-shadow: none !important;
+    transform: none !important;
+    cursor: not-allowed !important;
+    // 禁用状态取消延迟
+    transition-delay: 0s !important;
+  }
+
+  // 适配mini尺寸（和.global-btn-add保持一致的mini尺寸兼容）
+  &.el-button--mini {
+    height: 28px !important;
+    padding: 0 12px !important;
+    font-size: 12px !important;
+  }
+}
+
+// 5.2 表格操作按钮组（统一间距，紧凑布局）
+.global-table-btn-group {
+  // display: flex !important;
+  align-items: center !important;
+  gap: 1px !important; // 紧凑间距，适配表格操作列
+}
+
+.btn-type-new {
+  border-radius: 6px !important;
+  height: 36px !important;
+  padding: 0 16px !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  border: 1px solid transparent !important;
+  // 核心修改：添加 0.3s 延迟
+  transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) 0.3s !important;
+  cursor: pointer;
+  color: #ffffff !important;
+  box-sizing: border-box !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin: 8px 4px !important;
+  // 新增：轻微文字阴影，提升白色字体立体感，更精致
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1) !important;
+  background: linear-gradient(135deg, rgba(75, 95, 193, 0.9), rgba(90, 110, 208, 0.8));
+  border-color: rgba(90, 110, 216, 0.5) !important; // 微调边框透明度，更融合
+  // 核心调整：阴影缩小（偏移+模糊半径降低），保留立体感不臃肿
+  box-shadow: 0 4px 12px rgba(72, 89, 184, 0.25),
+              0 2px 6px rgba(72, 89, 184, 0.15) !important;
+
+  &:hover {
+    background: linear-gradient(135deg, #5A6ED0, #6B7EDF) !important;
+    border-color: rgba(255, 255, 255, 0.3) !important;
+    box-shadow: 0 5px 15px rgba(75, 95, 193, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.5) !important;
+    transform: translateY(-1px); // 微调上浮距离，配合小阴影更协调
+  }
+
+  &.is-active,
+  &:active {
+    background: linear-gradient(135deg, #4050a8, #5064c8) !important;
+    border-color: rgba(90, 110, 216, 0.8) !important;
+    // 选中阴影进一步收缩，保留按压质感
+    box-shadow: 0 3px 10px rgba(72, 89, 184, 0.3),
+                inset 0 2px 4px rgba(0, 0, 0, 0.1) !important;
+    transform: translateY(0) scale(0.98);
+    // 点击状态取消延迟
+    transition-delay: 0s !important;
+  }
+}
+
+// 圆形操作按钮主类（统一圆形样式、交互逻辑）
+.global-operation-btn {
+  // 核心：设置圆形（border-radius: 50%），固定宽高相等实现正圆
+  width: 20px !important;
+  height: 20px !important;
+  border-radius: 50% !important;
+  padding: 0 !important; // 清除内边距，保证图标居中
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  color: #ffffff !important;
+  font-size: 12px !important; // 图标字体尺寸适配圆形
+  font-weight: 500 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important; // 保证图标/内容垂直水平居中
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.4) !important;
+  // 核心修改：添加 0.3s 延迟
+  transition: all 0.3s ease 0.3s !important;
+
+  // hover通用效果：轻微上浮、阴影加深、边框提亮
+  &:hover, &:focus {
+    border-color: rgba(255, 255, 255, 0.3) !important;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.5) !important;
+    transform: translateY(-1px) !important;
+  }
+
+  // 禁用状态通用样式
+  &.is-disabled {
+    box-shadow: none !important;
+    transform: none !important;
+    cursor: not-allowed !important;
+    opacity: 0.6 !important;
+    // 禁用状态取消延迟
+    transition-delay: 0s !important;
+  }
+
+  // --- 类型1：primary 蓝紫主色（延续global-btn-add的色彩风格）---
+  &.primary {
+    background: linear-gradient(135deg, rgba(75, 95, 193, 0.9), rgba(90, 110, 208, 0.8)) !important;
+
+    &:hover, &:focus {
+      background: linear-gradient(135deg, #5A6ED0, #6B7EDF) !important;
+    }
+
+    &.is-disabled {
+      background: linear-gradient(135deg, rgba(75, 95, 193, 0.4), rgba(90, 110, 208, 0.3)) !important;
+    }
+  }
+
+  // --- 类型2：danger 警示红色（搭配圆形操作按钮，适合删除/重置等危险操作）---
+  &.danger {
+    background: linear-gradient(135deg, rgba(217, 48, 37, 0.9), rgba(234, 67, 53, 0.8)) !important;
+
+    &:hover, &:focus {
+      background: linear-gradient(135deg, #EA4335, #F15946) !important;
+    }
+
+    &.is-disabled {
+      background: linear-gradient(135deg, rgba(217, 48, 37, 0.4), rgba(234, 67, 53, 0.3)) !important;
+    }
+  }
+}
+
+// 5.3 表格操作按钮（精致小巧，区分类型，低饱和阴影）
+.global-table-btn {
+  border-radius: 6px !important;
+  height: 36px !important;
+  padding: 0 16px !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  border: 1px solid transparent !important;
+  // 核心修改：添加 0.3s 延迟
+  transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) !important;
+  cursor: pointer;
+  color: #ffffff !important;
+  box-sizing: border-box !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin: 8px 4px !important;
+  // 新增：轻微文字阴影，提升白色字体立体感，更精致
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1) !important;
+
+  // 主色调：编辑/复制（阴影缩小，渐变更柔和）
+  &.btn-type-primary {
+    background: linear-gradient(135deg, #4859b8, #5a6ed8) !important;
+    border-color: rgba(90, 110, 216, 0.5) !important; // 微调边框透明度，更融合
+    // 核心调整：阴影缩小（偏移+模糊半径降低），保留立体感不臃肿
+    box-shadow: 0 4px 12px rgba(72, 89, 184, 0.25),
+                0 2px 6px rgba(72, 89, 184, 0.15) !important;
+
+    &:hover {
+      background: linear-gradient(135deg, #5263c2, #667be0) !important;
+      border-color: rgba(90, 110, 216, 0.7) !important;
+      // 悬浮阴影同步缩小，比静态稍明显，不夸张
+      box-shadow: 0 5px 14px rgba(72, 89, 184, 0.35),
+                  0 3px 8px rgba(72, 89, 184, 0.25) !important;
+      transform: translateY(-1px); // 微调上浮距离，配合小阴影更协调
+    }
+
+    &.is-active,
+    &:active {
+      background: linear-gradient(135deg, #4050a8, #5064c8) !important;
+      border-color: rgba(90, 110, 216, 0.8) !important;
+      // 选中阴影进一步收缩，保留按压质感
+      box-shadow: 0 3px 10px rgba(72, 89, 184, 0.3),
+                  inset 0 2px 4px rgba(0, 0, 0, 0.1) !important;
+      transform: translateY(0) scale(0.98);
+      // 点击状态取消延迟
+      transition-delay: 0s !important;
+    }
+  }
+
+  // 辅助色调：信息（阴影缩小，质感更沉稳）
+  &.btn-type-info {
+    background: linear-gradient(135deg, #586a75, #74848e) !important;
+    border-color: rgba(141, 160, 172, 0.5) !important;
+    // 核心调整：阴影缩小，低饱和更精致
+    box-shadow: 0 4px 12px rgba(88, 106, 117, 0.25),
+                0 2px 6px rgba(88, 106, 117, 0.15) !important;
+
+    &:hover {
+      background: linear-gradient(135deg, #667d8b, #79929f) !important;
+      border-color: rgba(141, 160, 172, 0.7) !important;
+      box-shadow: 0 5px 14px rgba(88, 106, 117, 0.35),
+                  0 3px 8px rgba(88, 106, 117, 0.25) !important;
+      transform: translateY(-1px);
+    }
+
+    &.is-active,
+    &:active {
+      background: linear-gradient(135deg, #4e5e69, #6c818d) !important;
+      border-color: rgba(141, 160, 172, 0.8) !important;
+      box-shadow: 0 3px 10px rgba(88, 106, 117, 0.3),
+                  inset 0 2px 4px rgba(0, 0, 0, 0.1) !important;
+      transform: translateY(0) scale(0.98);
+      // 点击状态取消延迟
+      transition-delay: 0s !important;
+    }
+  }
+
+  // 危险色调：删除（阴影缩小，不刺眼更精致）
+  &.btn-type-danger {
+    background: linear-gradient(135deg, #c44444, #f26b6b) !important;
+    border-color: rgba(242, 107, 107, 0.5) !important;
+    // 核心调整：阴影缩小，低饱和不浮夸
+    box-shadow: 0 4px 12px rgba(196, 68, 68, 0.25),
+                0 2px 6px rgba(196, 68, 68, 0.15) !important;
+
+    &:hover {
+      background: linear-gradient(135deg, #d04c4c, #f87878) !important;
+      border-color: rgba(242, 107, 107, 0.7) !important;
+      box-shadow: 0 5px 14px rgba(196, 68, 68, 0.35),
+                  0 3px 8px rgba(196, 68, 68, 0.25) !important;
+      transform: translateY(-1px);
+    }
+
+    &.is-active,
+    &:active {
+      background: linear-gradient(135deg, #b83c3c, #e65f5f) !important;
+      border-color: rgba(242, 107, 107, 0.8) !important;
+      box-shadow: 0 3px 10px rgba(196, 68, 68, 0.3),
+                  inset 0 2px 4px rgba(0, 0, 0, 0.1) !important;
+      transform: translateY(0) scale(0.98);
+      // 点击状态取消延迟
+      transition-delay: 0s !important;
+    }
+  }
+}
+
+// 5.4 蓝紫色晶莹剔透专属按钮（下载按钮专用，保留原有样式）
+.global-btn-crystal {
+  background: linear-gradient(135deg, rgba(75, 95, 193, 0.9), rgba(90, 110, 208, 0.8));
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  color: #ffffff !important;
+  border-radius: 50% !important;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(75, 95, 193, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  // 核心修改：添加 0.3s 延迟
+  transition: all 0.3s ease 0.3s;
+
+  &:hover, &:focus {
+    background: linear-gradient(135deg, rgba(90, 110, 208, 1), rgba(100, 120, 218, 0.9));
+    box-shadow: 0 4px 12px rgba(75, 95, 193, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    transform: translateY(-1px);
+    border-color: rgba(255, 255, 255, 0.3) !important;
+  }
+
+  &.is-disabled {
+    background: linear-gradient(135deg, rgba(75, 95, 193, 0.4), rgba(90, 110, 208, 0.3));
+    box-shadow: none;
+    transform: none;
+    cursor: not-allowed;
+    // 禁用状态取消延迟
+    transition-delay: 0s;
+  }
+}
+// 5.5 计算类按钮（新增：运算符 + 常量 + 函数 + 函数1四种类型）
+.global-calc-btn {
+  border-radius: 6px !important;
+  margin: 5px !important;
+  // height: 42px !important;
+  padding: 0 16px !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  border: 1px solid transparent !important;
+  transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) 0.3s !important;
+  cursor: pointer;
+  box-sizing: border-box !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 1;
+  min-width: 60px;
+  white-space: nowrap;
+
+  // --- 运算符类型：参考primary风格，蓝紫色渐变 ---
+  &.operator {
+    color: #ffffff !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1) !important;
+    background: linear-gradient(135deg, #4859b8, #5a6ed8) !important;
+    border-color: rgba(90, 110, 216, 0.5) !important;
+    box-shadow: 0 2px 8px rgba(72, 89, 184, 0.2),
+                0 1px 4px rgba(72, 89, 184, 0.1) !important;
+
+    &:hover, &:focus {
+      background: linear-gradient(135deg, #5263c2, #667be0) !important;
+      border-color: rgba(90, 110, 216, 0.7) !important;
+      box-shadow: 0 3px 10px rgba(72, 89, 184, 0.3),
+                  0 2px 6px rgba(72, 89, 184, 0.2) !important;
+      transform: translateY(-1px);
+    }
+
+    &.is-active, &:active {
+      background: linear-gradient(135deg, #4050a8, #5064c8) !important;
+      border-color: rgba(90, 110, 216, 0.8) !important;
+      box-shadow: 0 2px 6px rgba(72, 89, 184, 0.3),
+                  inset 0 1px 3px rgba(0, 0, 0, 0.1) !important;
+      transform: translateY(0) scale(0.98);
+      transition-delay: 0s !important;
+    }
+
+    &.is-disabled {
+      background: linear-gradient(135deg, rgba(72, 89, 184, 0.4), rgba(90, 110, 216, 0.3)) !important;
+      box-shadow: none !important;
+      transform: none !important;
+      cursor: not-allowed !important;
+      opacity: 0.7 !important;
+      transition-delay: 0s !important;
+    }
+  }
+
+  // --- 常量类型：浅紫色主题，精致简约 ---
+  &.constant {
+    color: #4a4e69 !important; // 深紫灰色文字，保证可读性
+    background: linear-gradient(135deg, #fcfbff, #f5f3ff) !important; // 浅紫色渐变
+    border-color: rgba(192, 183, 255, 0.6) !important; // 浅紫边框
+    box-shadow: 0 2px 6px rgba(139, 136, 255, 0.08),
+                0 1px 3px rgba(139, 136, 255, 0.05) !important;
+
+    &:hover, &:focus {
+      background: linear-gradient(135deg, #faf8ff, #fcfbff) !important;
+      border-color: rgba(167, 156, 255, 0.7) !important;
+      box-shadow: 0 3px 8px rgba(139, 136, 255, 0.12),
+                  0 2px 4px rgba(139, 136, 255, 0.08) !important;
+      transform: translateY(-1px);
+    }
+
+    &.is-active, &:active {
+      background: linear-gradient(135deg, #f0edff, #f5f3ff) !important;
+      border-color: rgba(145, 133, 255, 0.8) !important;
+      box-shadow: 0 2px 5px rgba(139, 136, 255, 0.15),
+                  inset 0 1px 2px rgba(139, 136, 255, 0.08) !important;
+      transform: translateY(0) scale(0.98);
+      transition-delay: 0s !important;
+    }
+
+    &.is-disabled {
+      background: linear-gradient(135deg, rgba(252, 251, 255, 0.7), rgba(245, 243, 255, 0.6)) !important;
+      color: #918ea8 !important;
+      box-shadow: none !important;
+      transform: none !important;
+      cursor: not-allowed !important;
+      opacity: 0.8 !important;
+      transition-delay: 0s !important;
+    }
+  }
+
+  // --- 函数类型：酒红色主题（Deg模式）---
+  &.function {
+    color: #ffffff !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1) !important;
+    background: linear-gradient(135deg, #9a2e48, #b03a58) !important; // 酒红色渐变
+    border-color: rgba(176, 58, 88, 0.5) !important;
+    box-shadow: 0 2px 8px rgba(154, 46, 72, 0.2),
+                0 1px 4px rgba(154, 46, 72, 0.1) !important;
+
+    &:hover, &:focus {
+      background: linear-gradient(135deg, #a83552, #bc4262) !important;
+      border-color: rgba(176, 58, 88, 0.7) !important;
+      box-shadow: 0 3px 10px rgba(154, 46, 72, 0.3),
+                  0 2px 6px rgba(154, 46, 72, 0.2) !important;
+      transform: translateY(-1px);
+    }
+
+    &.is-active, &:active {
+      background: linear-gradient(135deg, #8c2840, #a03450) !important;
+      border-color: rgba(176, 58, 88, 0.8) !important;
+      box-shadow: 0 2px 6px rgba(154, 46, 72, 0.3),
+                  inset 0 1px 3px rgba(0, 0, 0, 0.1) !important;
+      transform: translateY(0) scale(0.98);
+      transition-delay: 0s !important;
+    }
+
+    &.is-disabled {
+      background: linear-gradient(135deg, rgba(154, 46, 72, 0.4), rgba(176, 58, 88, 0.3)) !important;
+      box-shadow: none !important;
+      transform: none !important;
+      cursor: not-allowed !important;
+      opacity: 0.7 !important;
+      transition-delay: 0s !important;
+    }
+  }
+
+  // --- 函数1类型：蓝绿色主题（Rad模式）---
+  &.function1 {
+    color: #ffffff !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1) !important;
+    // 核心修改：蓝绿色渐变背景（主色）
+    background: linear-gradient(135deg, #2d9596, #3bb7b9) !important;
+    // 蓝绿色边框
+    border-color: rgba(59, 183, 185, 0.5) !important;
+    // 蓝绿色阴影
+    box-shadow: 0 2px 8px rgba(45, 149, 150, 0.2),
+                0 1px 4px rgba(45, 149, 150, 0.1) !important;
+
+    &:hover, &:focus {
+      // hover时更亮的蓝绿色
+      background: linear-gradient(135deg, #35a5a6, #42c4c6) !important;
+      border-color: rgba(59, 183, 185, 0.7) !important;
+      box-shadow: 0 3px 10px rgba(45, 149, 150, 0.3),
+                  0 2px 6px rgba(45, 149, 150, 0.2) !important;
+      transform: translateY(-1px);
+    }
+
+    &.is-active, &:active {
+      // 点击时更深的蓝绿色
+      background: linear-gradient(135deg, #268687, #33a0a2) !important;
+      border-color: rgba(59, 183, 185, 0.8) !important;
+      box-shadow: 0 2px 6px rgba(45, 149, 150, 0.3),
+                  inset 0 1px 3px rgba(0, 0, 0, 0.1) !important;
+      transform: translateY(0) scale(0.98);
+      transition-delay: 0s !important;
+    }
+
+    &.is-disabled {
+      // 禁用状态的浅蓝绿色
+      background: linear-gradient(135deg, rgba(45, 149, 150, 0.4), rgba(59, 183, 185, 0.3)) !important;
+      box-shadow: none !important;
+      transform: none !important;
+      cursor: not-allowed !important;
+      opacity: 0.7 !important;
+      transition-delay: 0s !important;
+    }
+  }
+
+  // 适配mini尺寸
+  &.el-button--mini {
+    height: 28px !important;
+    padding: 0 8px !important;
+    font-size: 11px !important;
+  }
+}
+
+// 5.6 公式操作按钮（精致小巧，区分类型，低饱和阴影）
+.global-condition-btn {
+  border-radius: 6px !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  border: 1px solid transparent !important;
+
+  transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) !important;
+  cursor: pointer;
+  color: #ffffff !important;
+  box-sizing: border-box !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  // margin: 8px 4px !important;
+  // 新增：轻微文字阴影，提升白色字体立体感，更精致
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1) !important;
+
+  // 主色调：编辑/复制（阴影缩小，渐变更柔和）
+  &.btn-type-primary {
+    background: linear-gradient(135deg, #4859b8, #5a6ed8) !important;
+    border-color: rgba(90, 110, 216, 0.5) !important; // 微调边框透明度，更融合
+    // 核心调整：阴影缩小（偏移+模糊半径降低），保留立体感不臃肿
+    box-shadow: 0 4px 12px rgba(72, 89, 184, 0.25),
+                0 2px 6px rgba(72, 89, 184, 0.15) !important;
+
+    &:hover {
+      background: linear-gradient(135deg, #5263c2, #667be0) !important;
+      border-color: rgba(90, 110, 216, 0.7) !important;
+      // 悬浮阴影同步缩小，比静态稍明显，不夸张
+      box-shadow: 0 5px 14px rgba(72, 89, 184, 0.35),
+                  0 3px 8px rgba(72, 89, 184, 0.25) !important;
+      transform: translateY(-1px); // 微调上浮距离，配合小阴影更协调
+    }
+
+    &.is-active,
+    &:active {
+      background: linear-gradient(135deg, #4050a8, #5064c8) !important;
+      border-color: rgba(90, 110, 216, 0.8) !important;
+      // 选中阴影进一步收缩，保留按压质感
+      box-shadow: 0 3px 10px rgba(72, 89, 184, 0.3),
+                  inset 0 2px 4px rgba(0, 0, 0, 0.1) !important;
+      transform: translateY(0) scale(0.98);
+      // 点击状态取消延迟
+      transition-delay: 0s !important;
+    }
+  }
+
+  // 辅助色调：信息（阴影缩小，质感更沉稳）
+  &.btn-type-info {
+    background: linear-gradient(135deg, #586a75, #74848e) !important;
+    border-color: rgba(141, 160, 172, 0.5) !important;
+    // 核心调整：阴影缩小，低饱和更精致
+    box-shadow: 0 4px 12px rgba(88, 106, 117, 0.25),
+                0 2px 6px rgba(88, 106, 117, 0.15) !important;
+
+    &:hover {
+      background: linear-gradient(135deg, #667d8b, #79929f) !important;
+      border-color: rgba(141, 160, 172, 0.7) !important;
+      box-shadow: 0 5px 14px rgba(88, 106, 117, 0.35),
+                  0 3px 8px rgba(88, 106, 117, 0.25) !important;
+      transform: translateY(-1px);
+    }
+
+    &.is-active,
+    &:active {
+      background: linear-gradient(135deg, #4e5e69, #6c818d) !important;
+      border-color: rgba(141, 160, 172, 0.8) !important;
+      box-shadow: 0 3px 10px rgba(88, 106, 117, 0.3),
+                  inset 0 2px 4px rgba(0, 0, 0, 0.1) !important;
+      transform: translateY(0) scale(0.98);
+      // 点击状态取消延迟
+      transition-delay: 0s !important;
+    }
+  }
+
+  // 危险色调：删除（阴影缩小，不刺眼更精致）
+  &.btn-type-danger {
+    background: linear-gradient(135deg, #c44444, #f26b6b) !important;
+    border-color: rgba(242, 107, 107, 0.5) !important;
+    // 核心调整：阴影缩小，低饱和不浮夸
+    box-shadow: 0 4px 12px rgba(196, 68, 68, 0.25),
+                0 2px 6px rgba(196, 68, 68, 0.15) !important;
+
+    &:hover {
+      background: linear-gradient(135deg, #d04c4c, #f87878) !important;
+      border-color: rgba(242, 107, 107, 0.7) !important;
+      box-shadow: 0 5px 14px rgba(196, 68, 68, 0.35),
+                  0 3px 8px rgba(196, 68, 68, 0.25) !important;
+      transform: translateY(-1px);
+    }
+
+    &.is-active,
+    &:active {
+      background: linear-gradient(135deg, #b83c3c, #e65f5f) !important;
+      border-color: rgba(242, 107, 107, 0.8) !important;
+      box-shadow: 0 3px 10px rgba(196, 68, 68, 0.3),
+                  inset 0 2px 4px rgba(0, 0, 0, 0.1) !important;
+      transform: translateY(0) scale(0.98);
+      // 点击状态取消延迟
+      transition-delay: 0s !important;
+    }
+  }
+}
+
+// 核心调整1：边框变细（从2px改为1px），边框色与背景更贴近（降低不透明度，匹配渐变底层色）
+.btn-circle {
+  color: #FFFFFF !important;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border-radius: 20px; // 纯圆形
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  border: 1px solid transparent; // 边框变细（1px），默认透明
+  // 基础阴影优化：增加一点点内阴影，提升晶莹「通透感」
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.01), 0 2px 4px rgba(0, 0, 0, 0.2), inset 0 1px 1px rgba(255, 255, 255, 0.1);
+
+  // 通用禁用态：弱化样式，不生硬灰暗，匹配深色晶莹风格
+  &:disabled {
+    color: rgba(212, 217, 226, 0.8) !important; // $gray-300 = #D4D9E2
+    cursor: not-allowed;
+    opacity: 0.6;
+    background: linear-gradient(135deg, #9DA4B0, #6C7482) !important; // $gray-400 = #9DA4B0, $gray-500 = #6C7482
+    border-color: transparent !important;
+    box-shadow: none;
+    transform: none !important;
+
+    &:hover {
+      box-shadow: none;
+      background: linear-gradient(135deg, #9DA4B0, #6C7482) !important;
+      border-color: transparent !important;
+    }
+  }
+
+  // 点击:active：还原位置，保持质感（通用）
+  &:active {
+    transform: translateY(0) scale(1);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.01), 0 2px 4px rgba(0, 0, 0, 0.2), inset 0 1px 1px rgba(255, 255, 255, 0.05); // $shadow-xs = 0 1px 3px rgba(0, 0, 0, 0.01)
+  }
+
+  // 1. 编辑/克隆按钮 - 主色系列（核心：#4B5FC1 深色晶莹渐变）
+  &.btn-edit,
+  &.btn-clone {
+    // 基础样式：三层渐变（深→主→浅高光），打造晶莹通透感
+    background: linear-gradient(135deg, #3A4AAD, #4B5FC1, #5B70D9); // 自定义的深浅值，基于#4B5FC1推导
+    border-color: rgba(#2A3A99, 0.7); // $primary-color-dark 推导值 #2A3A99
+
+    // 悬浮态：渐变加深 + 边框加深 + 专属晶莹发光阴影 + 交互变形（强化通透感）
+    &:not(:disabled):hover {
+      transform: translateY(-2px) scale(1.03);
+      // hover渐变：更深的层次，提升视觉聚焦感
+      background: linear-gradient(135deg, #3A4AAD, #2A3A99, #4B5FC1);
+      border-color: rgba(#4B5FC1, 0.8); // $primary-color = #4B5FC1
+      // 晶莹阴影优化：内高光+外发光，打造「水润/晶莹」的视觉效果
+      box-shadow: 0 0 15px rgba(#5B70D9, 0.5), 0 4px 15px rgba(0, 0, 0, 0.3), inset 0 1px 2px rgba(255, 255, 255, 0.15); // $primary-color-light = #5B70D9
+    }
+  }
+
+  // 2. 备份/下载JSON按钮 - 警告色系列（深褐色，高贵沉稳）
+  &.btn-backup,
+  &.btn-download-json {
+    // 基础样式：专属深褐渐变 + 晶莹高光
+    background: linear-gradient(135deg, #5A482A, #705A38, #806A46); // 自定义的深浅值，基于#705A38推导
+    border-color: rgba(#5A482A, 0.7); // $warning-color-dark = #5A482A
+
+    // 悬浮态：渐变加深 + 专属发光阴影 + 交互变形
+    &:not(:disabled):hover {
+      transform: translateY(-2px) scale(1.03);
+      background: linear-gradient(135deg, #5A482A, #705A38, #5A482A);
+      border-color: rgba(#705A38, 0.8); // $warning-color = #705A38
+      box-shadow: 0 0 15px rgba(#806A46, 0.5), 0 4px 15px rgba(0, 0, 0, 0.3), inset 0 1px 2px rgba(255, 255, 255, 0.15); // $warning-color-light = #806A46
+    }
+  }
+
+  // 3. 回滚/查看图表按钮 - 中性色系列（匹配主色深色晶莹风格）
+  &.btn-rollback,
+  &.btn-view-graph {
+    // 基础样式：专属深色渐变 + 晶莹高光
+    background: linear-gradient(135deg, #364258, #465369, #56637A); // 自定义的深浅值，基于#465369推导
+    border-color: rgba(#364258, 0.7); // $neutral-color-dark = #364258
+    // 中性色文字稍暗，提升可读性
+    color: rgba(255, 255, 255, 0.95) !important;
+
+    // 悬浮态：渐变加深 + 专属发光阴影 + 交互变形
+    &:not(:disabled):hover {
+      transform: translateY(-2px) scale(1.03);
+      background: linear-gradient(135deg, #364258, #465369, #364258);
+      border-color: rgba(#465369, 0.8); // $neutral-color = #465369
+      box-shadow: 0 0 15px rgba(#56637A, 0.5), 0 4px 15px rgba(0, 0, 0, 0.3), inset 0 1px 2px rgba(255, 255, 255, 0.15); // $neutral-color-light = #56637A
+    }
+  }
+
+  // 4. 下载XML按钮 - 成功色系列（褐绿色，高贵雅致）
+  &.btn-download-xml {
+    // 基础样式：专属褐绿渐变 + 晶莹高光
+    background: linear-gradient(135deg, #4A5C38, #5A6D46, #6A7E54); // 自定义的深浅值，基于#5A6D46推导
+    border-color: rgba(#4A5C38, 0.7); // $success-color-dark = #4A5C38
+
+    // 悬浮态：渐变加深 + 专属发光阴影 + 交互变形
+    &:not(:disabled):hover {
+      transform: translateY(-2px) scale(1.03);
+      background: linear-gradient(135deg, #4A5C38, #5A6D46, #4A5C38);
+      border-color: rgba(#5A6D46, 0.8); // $success-color = #5A6D46
+      box-shadow: 0 0 15px rgba(#6A7E54, 0.5), 0 4px 15px rgba(0, 0, 0, 0.3), inset 0 1px 2px rgba(255, 255, 255, 0.15); // $success-color-light = #6A7E54
+    }
+  }
+
+  // 5. 删除按钮 - 危险色系列（酒红色，高贵浓郁）
+  &.btn-delete {
+    // 基础样式：专属酒红渐变 + 晶莹高光
+    background: linear-gradient(135deg, #582E32, #683E42, #784E52); // 自定义的深浅值，基于#683E42推导
+    border-color: rgba(#582E32, 0.7); // $danger-color-dark = #582E32
+
+    // 悬浮态：渐变加深 + 专属发光阴影 + 交互变形
+    &:not(:disabled):hover {
+      transform: translateY(-2px) scale(1.03);
+      background: linear-gradient(135deg, #582E32, #683E42, #582E32);
+      border-color: rgba(#683E42, 0.8); // $danger-color = #683E42
+      box-shadow: 0 0 15px rgba(#784E52, 0.5), 0 4px 15px rgba(0, 0, 0, 0.3), inset 0 1px 2px rgba(255, 255, 255, 0.15); // $danger-color-light = #784E52
+    }
+  }
+}
+/* ======================================
+   6. Element 组件全局美化（修复：表格固定列头样式 + 蓝紫主题融合）
+====================================== */
+// 表格组件（核心优化：修复固定列（左右）表头样式失效 + 提升质感）
+.el-table {
+  background-color: $--color-bg-container;
+  border-radius: 8px !important;
+  box-shadow: 0 1px 3px rgba(75, 95, 193, 0.06);
+  overflow: hidden;
+
+  // 普通表头样式
+  // .el-table__header-wrapper {
+  //   th {
+  //     background-color: $--color-bg-hover !important;
+  //     color: $--color-text-primary !important;
+  //     font-weight: 500 !important;
+  //     border-bottom: 1px solid $--border-color-lighter !important;
+  //     padding: 12px 0 !important; // 统一表头内边距，更精致
+  //   }
+  // }
+
+  // 修复：左侧固定列表头样式（失效问题核心：单独匹配固定列头类名）
+  // .el-table__fixed {
+  //   .el-table__fixed-header-wrapper {
+  //     th {
+  //       background-color: $--color-bg-hover !important;
+  //       color: $--color-text-primary !important;
+  //       font-weight: 500 !important;
+  //       border-bottom: 1px solid $--border-color-lighter !important;
+  //       padding: 12px 0 !important;
+  //       // 消除固定列与主表格的缝隙感
+  //       &:last-child {
+  //         border-right: 1px solid $--border-color-lighter !important;
+  //       }
+  //     }
+  //   }
+  // }
+
+  // // 修复：右侧固定列表头样式（失效问题核心：单独匹配右侧固定列头类名）
+  // .el-table__fixed-right {
+  //   .el-table__fixed-right-header-wrapper {
+  //     th {
+  //       background-color: $--color-bg-hover !important;
+  //       color: $--color-text-primary !important;
+  //       font-weight: 500 !important;
+  //       border-bottom: 1px solid $--border-color-lighter !important;
+  //       padding: 12px 0 !important;
+  //       // 消除固定列与主表格的缝隙感
+  //       &:first-child {
+  //         border-left: 1px solid $--border-color-lighter !important;
+  //       }
+  //     }
+  //   }
+  // }
+
+  // // 表格内容
+  // .el-table__body-wrapper {
+  //   td {
+  //     border-bottom: 1px solid $--border-color-lighter !important;
+  //     color: $--color-text-regular;
+  //     padding: 12px 0 !important; // 统一单元格内边距，与表头协调
+  //   }
+
+  //   // 行悬浮效果
+  //   tr:hover > td {
+  //     background-color: $--color-bg-hover !important;
+  //   }
+  // }
+
+  // 加载样式适配
+  .el-loading-mask {
+    border-radius: 8px;
+  }
+}
+
+// 分页组件（全局统一，奢华底部栏）
+.el-pagination {
+  margin-top: 0;
+
+
+  .el-pagination__total {
+    color: $--color-text-regular;
+  }
+
+  .el-pagination__sizes .el-input {
+    .el-input__inner {
+      border-color: $--border-color-light;
+      border-radius: 4px;
+    }
+  }
+
+  .el-pager li {
+    color: $--color-text-regular;
+
+    &.active {
+      background-color: $--color-primary;
+      border-color: $--color-primary;
+      color: #fff;
+    }
+  }
+}
+
+// 弹窗组件
+.el-dialog {
+  border-radius: 8px !important;
+  box-shadow: 0 4px 16px rgba(75, 95, 193, 0.12);
+
+  .el-dialog__header {
+    border-bottom: 1px solid $--border-color-lighter;
+    padding: 16px 20px;
+
+    .el-dialog__title {
+      color: $--color-text-primary;
+      font-weight: 500;
+    }
+  }
+
+  .el-dialog__body {
+    padding: 20px;
+  }
+
+  .el-dialog__footer {
+    border-top: 1px solid $--border-color-lighter;
+    padding: 12px 20px;
+  }
+}
+
+// 按钮组件（强化蓝紫主题，柔和交互，兼容全局高级按钮）
+.el-button {
+  // border-radius: 6px !important;
+  font-weight: $--button-font-weight;
+
+  &.el-button--info {
+    background-color: $--color-bg-hover;
+    border-color: $--border-color-light;
+    color: $--color-info;
+
+    &:hover, &:focus {
+      background-color: $--color-bg-hover;
+      border-color: $--border-color-base;
+      color: $--color-primary;
+    }
+  }
+
+  &.el-button--primary {
+    background-color: $--color-primary;
+    border-color: $--color-primary;
+
+    &:hover, &:focus {
+      background-color: #5A6ED0;
+      border-color: #5A6ED0;
+    }
+  }
+}
+
+// 输入框组件
+.el-input {
+  .el-input__inner {
+    border-radius: 4px;
+    border-color: $--border-color-light;
+    color: $--color-text-regular;
+    background-color: $--color-bg-container;
+
+    &:focus {
+      border-color: $--color-primary;
+      box-shadow: 0 0 0 2px rgba(75, 95, 193, 0.1);
+    }
+  }
+}
+
+// 选择器组件
+.el-select {
+  .el-input__inner {
+    border-radius: 4px;
+    border-color: $--border-color-light;
+  }
+
+  .el-select-dropdown {
+    border-radius: 6px;
+    box-shadow: 0 2px 12px rgba(75, 95, 193, 0.08);
+  }
+}
+
+// 复选框组件
+.el-checkbox {
+  .el-checkbox__label {
+    color: $--color-text-regular;
+  }
+}
+
+/* ======================================
+   7. 全局通用业务样式（供多个页面复用）
+====================================== */
+// 错误提示样式（低饱和，符合蓝紫主题，替代原#ffebee）
+.global-error-bg {
+  background-color: rgba(130, 54, 66, 0.05) !important;
+  color: $--color-danger !important;
+  padding: 4px 8px;
+  border-radius: 4px;
+}
+
+// 选项内容容器（全局复用）
+.global-option-content {
+  display: flex;
+  align-items: center;
+}

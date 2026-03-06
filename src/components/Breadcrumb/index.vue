@@ -75,7 +75,7 @@ export default {
         this.$router.push(redirect)
         return
       }
-      this.$router.push(this.pathCompile('/projectManagement/index'))
+      this.$router.push(this.pathCompile('/homePage/index'))
     }
   }
 }

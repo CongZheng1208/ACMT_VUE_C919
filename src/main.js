@@ -5,6 +5,7 @@ import "normalize.css/normalize.css"; // a modern alternative to CSS resets
 
 import Element from "element-ui";
 import "./styles/element-variables.scss";
+import "@/styles/global.scss"; // 刚才创建的全局样式文件
 import enLang from "element-ui/lib/locale/lang/en"; // 如果使用中文语言包请默认支持，无需额外引入，请删除该依赖
 
 import "@/styles/index.scss"; // global css
@@ -40,7 +41,7 @@ axios.defaults.baseURL = "http://127.0.0.1:8000";
 // axios.defaults.baseURL = "http://127.0.0.1:80";
 
 // 内网部署Linux环境api：10.11.54.52:80/
-// axios.defaults.baseURL = "http://10.11.54.52:80";
+// axios.defaults.baseURL = "http://10.11.54.52:80/acmt/";
 Vue.prototype.$axios = axios;
 
 /**

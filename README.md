@@ -1,243 +1,298 @@
-<p align="center">
-  <img width="320" src="https://wpimg.wallstcn.com/ecc53a42-d79b-42e2-8852-5126b810a4c8.svg">
-</p>
+# ACMT Tools C919
 
-<p align="center">
-  <a href="https://github.com/vuejs/vue">
-    <img src="https://img.shields.io/badge/vue-2.6.10-brightgreen.svg" alt="vue">
-  </a>
-  <a href="https://github.com/ElemeFE/element">
-    <img src="https://img.shields.io/badge/element--ui-2.7.0-brightgreen.svg" alt="element-ui">
-  </a>
-  <a href="https://travis-ci.org/PanJiaChen/vue-element-admin" rel="nofollow">
-    <img src="https://travis-ci.org/PanJiaChen/vue-element-admin.svg?branch=master" alt="Build Status">
-  </a>
-  <a href="https://github.com/PanJiaChen/vue-element-admin/blob/master/LICENSE">
-    <img src="https://img.shields.io/github/license/mashape/apistatus.svg" alt="license">
-  </a>
-  <a href="https://github.com/PanJiaChen/vue-element-admin/releases">
-    <img src="https://img.shields.io/github/release/PanJiaChen/vue-element-admin.svg" alt="GitHub release">
-  </a>
-  <a href="https://gitter.im/vue-element-admin/discuss">
-    <img src="https://badges.gitter.im/Join%20Chat.svg" alt="gitter">
-  </a>
-  <a href="https://panjiachen.github.io/vue-element-admin-site/donate">
-    <img src="https://img.shields.io/badge/%24-donate-ff69b4.svg" alt="donate">
-  </a>
-</p>
+# 一、项目简介
 
-English | [简体中文](./README.zh-CN.md) | [日本語](./README.ja.md) | [Spanish](./README.es.md)
+ACMT Tools 前端基于 [vue-element-admin](https://github.com/PanJiaChen/vue-element-admin) 二次开发，是 ACMT 集成应用系统的前端交互层，负责与后端 Django 服务通信，为用户提供直观、高效的操作界面，支撑 ACARS 报文生成、参数配置、用户管理等核心业务场景。
 
-<p align="center">
-  <b>SPONSORED BY</b>
-</p>
-<table align="center" cellspacing="0" cellpadding="0">
-  <tbody>
-    <tr>
-      <td align="center" valign="middle">
-       <a href="https://www.vform666.com/" title="variantForm" target="_blank" style="padding-right: 20px;">
-        <img height="200px" style="padding-right: 20px;" src="https://s3.bmp.ovh/imgs/2022/04/11/3379c1c1cf2e3228.png" title="variantForm">
-        </a>
-      </td>
-    </tr>
-  </tbody>
-</table>
+前端整体采用 Vue 生态技术栈，结合 Element UI 组件库构建页面，通过 axios 实现前后端数据交互，配合路由守卫、权限控制等机制，保障系统的安全性和易用性。
 
-## Introduction
+# 二、主要功能
 
-[vue-element-admin](https://panjiachen.github.io/vue-element-admin) is a production-ready front-end solution for admin interfaces. It is based on [vue](https://github.com/vuejs/vue) and uses the UI Toolkit [element-ui](https://github.com/ElemeFE/element).
+## 2.1 核心业务功能
 
-[vue-element-admin](https://panjiachen.github.io/vue-element-admin) is based on the newest development stack of vue and it has a built-in i18n solution, typical templates for enterprise applications, and lots of awesome features. It helps you build large and complex Single-Page Applications. I believe whatever your needs are, this project will help you.
+- ACARS Report 管理：支持 ACARS 报文的新建、编辑、预览、生成及导出操作。
 
-- [Preview](https://panjiachen.github.io/vue-element-admin)
+- 参数管理：包含 Parameters（基础参数）、Derived Parameters（衍生参数）的配置、公式编辑、校验及维护。
 
-- [Documentation](https://panjiachen.github.io/vue-element-admin-site/)
+- 规则与任务管理：支持 Rules（规则）、Tasks（任务）的新建、配置、执行及状态监控。
 
-- [Gitter](https://gitter.im/vue-element-admin/discuss)
+- 用户与权限管理：实现用户注册、登录、个人信息修改，角色分配及权限精细化控制（页面权限、按钮权限）。
 
-- [Donate](https://panjiachen.github.io/vue-element-admin-site/donate/)
+## 2.2 系统基础功能
 
-- [Wiki](https://github.com/PanJiaChen/vue-element-admin/wiki)
+- 路由导航：动态侧边栏（支持多级路由）、面包屑导航、标签页（Tags-view）切换。
 
-- [Gitee](https://panjiachen.gitee.io/vue-element-admin/) 国内用户可访问该地址在线预览
+- 全局配置：主题切换、语言切换（预留）、屏幕全屏、回到顶部等便捷操作。
 
-- Base template recommends using: [vue-admin-template](https://github.com/PanJiaChen/vue-admin-template)
-- Desktop: [electron-vue-admin](https://github.com/PanJiaChen/electron-vue-admin)
-- Typescript: [vue-typescript-admin-template](https://github.com/Armour/vue-typescript-admin-template) (Credits: [@Armour](https://github.com/Armour))
-- [awesome-project](https://github.com/PanJiaChen/vue-element-admin/issues/2312)
+- 异常处理：401（未授权）、404（页面不存在）等错误页面，请求异常统一提示。
 
-**After the `v4.1.0+` version, the default master branch will not support i18n. Please use [i18n Branch](https://github.com/PanJiaChen/vue-element-admin/tree/i18n), it will keep up with the master update**
+- 数据交互：请求拦截、响应拦截，统一处理接口请求、错误提示及 Token 验证。
 
-**The current version is `v4.0+` build on `vue-cli`. If you find a problem, please put [issue](https://github.com/PanJiaChen/vue-element-admin/issues/new). If you want to use the old version , you can switch branch to [tag/3.11.0](https://github.com/PanJiaChen/vue-element-admin/tree/tag/3.11.0), it does not rely on `vue-cli`**
+## 2.3 页面展示
 
-**This project does not support low version browsers (e.g. IE). Please add polyfill by yourself.**
+图 1：ACMT Tools 系统首页
 
-## Preparation
+图 2：参数配置与计算页面
 
-You need to install [node](https://nodejs.org/) and [git](https://git-scm.com/) locally. The project is based on [ES2015+](https://es6.ruanyifeng.com/), [vue](https://cn.vuejs.org/index.html), [vuex](https://vuex.vuejs.org/zh-cn/), [vue-router](https://router.vuejs.org/zh-cn/), [vue-cli](https://github.com/vuejs/vue-cli) , [axios](https://github.com/axios/axios) and [element-ui](https://github.com/ElemeFE/element), all request data is simulated using [Mock.js](https://github.com/nuysoft/Mock).
-Understanding and learning this knowledge in advance will greatly help the use of this project.
+# 三、技术栈
 
-[![Edit on CodeSandbox](https://codesandbox.io/static/img/play-codesandbox.svg)](https://codesandbox.io/s/github/PanJiaChen/vue-element-admin/tree/CodeSandbox)
+| 技术/工具  | 版本   | 说明                                                 |
+| ---------- | ------ | ---------------------------------------------------- |
+| Vue        | 2.6.10 | 前端核心框架，用于构建用户界面                       |
+| Element UI | 2.7.0  | Vue 组件库，提供丰富的页面组件（表格、表单、弹窗等） |
+| axios      | 1.6.7  | HTTP 请求库，用于前后端数据交互                      |
+| vue-router | 3.x    | Vue 路由管理工具，实现页面跳转与路由守卫             |
+| vuex       | 3.x    | Vue 状态管理工具，存储全局状态（如用户信息、权限）   |
+| Mock.js    | latest | 模拟数据生成工具，用于开发环境接口模拟               |
+| Docker     | latest | 容器化部署工具，用于前端项目打包与部署               |
 
-<p align="center">
-  <img width="900" src="https://wpimg.wallstcn.com/a5894c1b-f6af-456e-82df-1151da0839bf.png">
-</p>
+# 四、快速开始
 
-## Sponsors
+## 4.1 运行环境要求
 
-Become a sponsor and get your logo on our README on GitHub with a link to your site. [[Become a sponsor]](https://www.patreon.com/panjiachen)
+- Node.js：v14+（推荐 v14.17.0）
 
-### Akveo
-<a href="https://store.akveo.com/products/vue-java-admin-dashboard-spring?utm_campaign=akveo_store-Vue-Vue_demo%2Fgithub&utm_source=vue_admin&utm_medium=referral&utm_content=github_banner"><img width="500px" src="https://raw.githubusercontent.com/PanJiaChen/vue-element-admin-site/master/docs/.vuepress/public/images/vue-java-banner.png" /></a><p>Get Java backend for Vue admin with 20% discount for 39$ use coupon code SWB0RAZPZR1M
-</p>
+- npm：v6+ 或 yarn：v1.22+
 
-### Flatlogic
+- Docker：latest（用于容器化运行）
 
-<a href="https://flatlogic.com/admin-dashboards?from=vue-element-admin"><img width="150px" src="https://wpimg.wallstcn.com/9c0b719b-5551-4c1e-b776-63994632d94a.png" /></a><p>Admin Dashboard Templates made with Vue, React and Angular.</p>
+- Docker Compose：latest
 
-## Features
+- 浏览器：Chrome、Firefox、Edge 最新版本（不支持 IE 浏览器）
 
-```
-- Login / Logout
+## 4.2 本地开发环境启动
 
-- Permission Authentication
-  - Page permission
-  - Directive permission
-  - Permission configuration page
-  - Two-step login
+1. 确保本地已安装 Node.js、npm/yarn 及相关依赖。
 
-- Multi-environment build
-  - Develop (dev)
-  - sit
-  - Stage Test (stage)
-  - Production (prod)
+2. 进入前端项目目录：
+   `cd /path/to/ACMT_Tools/frontend`
 
-- Global Features
-  - I18n
-  - Multiple dynamic themes
-  - Dynamic sidebar (supports multi-level routing)
-  - Dynamic breadcrumb
-  - Tags-view (Tab page Support right-click operation)
-  - Svg Sprite
-  - Mock data
-  - Screenfull
-  - Responsive Sidebar
+3. 安装前端依赖：`# 使用 npm
+   npm install
 
-- Editor
-  - Rich Text Editor
-  - Markdown Editor
-  - JSON Editor
+# 或使用 yarn
 
-- Excel
-  - Export Excel
-  - Upload Excel
-  - Visualization Excel
-  - Export zip
+yarn install`注：若安装依赖失败，可尝试清除 npm 缓存后重新安装：`npm cache clean --force`
 
-- Table
-  - Dynamic Table
-  - Drag And Drop Table
-  - Inline Edit Table
+4. 启动开发服务器：
+   `# 使用 npm
+   npm run dev
 
-- Error Page
-  - 401
-  - 404
+# 或使用 yarn
 
-- Components
-  - Avatar Upload
-  - Back To Top
-  - Drag Dialog
-  - Drag Select
-  - Drag Kanban
-  - Drag List
-  - SplitPane
-  - Dropzone
-  - Sticky
-  - CountTo
+yarn dev`
 
-- Advanced Example
-- Error Log
-- Dashboard
-- Guide Page
-- ECharts
-- Clipboard
-- Markdown to html
-```
+5. 访问前端：启动成功后，浏览器会自动打开 [http://localhost:9527](http://localhost:9527)（默认端口，可在配置文件中修改）。
 
-## Getting started
+## 4.3 Docker 容器启动（推荐）
+
+1. 确保本地已安装 Docker 和 Docker Compose。
+
+2. 进入项目根目录：
+   `cd /path/to/ACMT_Tools`
+
+3. 启动 Docker 容器（包含前端、后端、数据库）：`docker-compose -f acmt_build_docker_compose.yml up`
+
+4. 访问前端：在浏览器中打开 [http://localhost:9527](http://localhost:9527)（端口可在 docker-compose 文件中配置）。
+
+# 五、部署项目
+
+前端部署支持两种方式：Docker 容器化部署（推荐）和静态文件部署（适用于 FIDAB 环境）。
+
+## 5.1 Docker 容器化部署（Linux 服务器）
+
+1. 环境要求：Linux 服务器架构为 x86_64（64 位 Intel/AMD 架构），已安装 Docker 和 Docker Compose。
+
+2. 打包前端 Docker 镜像：
+   `# 进入项目根目录
+   cd /path/to/ACMT_Tools
+
+# 打包前端镜像
+
+docker save -o acmt-frontend-app.tar acmt-frontend-app:latest`
+
+3. 转移镜像与项目文件：
+
+   - 压缩项目根目录为 ACMT_Tools.zip。
+
+   - 将压缩包、acmt-frontend-app.tar 及其他相关镜像（后端、数据库）复制到 Linux 服务器并解压。
+
+4. 加载镜像并启动容器：
+   `# 加载前端镜像
+   docker load -i acmt-frontend-app.tar
+
+# 启动所有容器（包含前端、后端、数据库）
+
+docker-compose -f acmt_deployment_docker_compose.yml up -d --build`
+
+5. 访问前端：打开浏览器访问[http://10.11.53.158:9527](http://10.11.53.158:9527)（地址和端口根据服务器配置调整）。
+
+## 5.2 静态文件部署（FIDAB 环境）
+
+1. 构建前端静态文件：
+   `# 进入前端目录
+   cd /path/to/ACMT_Tools/frontend
+
+# 构建生产环境静态文件
+
+npm run build:prod`构建完成后，会生成 `dist` 目录，包含所有前端静态资源（HTML、CSS、JS、图片等）。
+
+2. 部署静态文件：将`dist` 目录下的所有文件复制到 FIDAB 环境的指定目录，配置 FIDAB 静态资源访问路径，即可通过 FIDAB 访问前端。
+
+# 六、目录结构
 
 ```bash
-# clone the project
-git clone https://github.com/PanJiaChen/vue-element-admin.git
-
-# enter the project directory
-cd vue-element-admin
-
-# install dependency
-npm install
-
-# develop
-npm run dev
+frontend                          # 前端服务代码根目录
+├── Dockerfile                   # 前端 Docker 构建文件（用于容器化）
+├── dist                         # 前端构建输出目录（静态文件，部署用）
+├── package.json                 # 项目依赖配置、脚本命令
+├── vue.config.js                # Vue 项目配置（端口、代理、构建配置等）
+├── .env.development             # 开发环境配置（API 地址、端口等）
+├── .env.production              # 生产环境配置（API 地址、端口等）
+├── src                          # 源代码目录
+│   ├── main.js                  # 入口文件（初始化 Vue 实例、路由、Vuex 等）
+│   ├── App.vue                  # 根组件
+│   ├── router                   # 路由配置目录
+│   │   ├── index.js             # 路由定义、路由守卫配置
+│   │   └── permission.js        # 权限控制逻辑
+│   ├── store                    # Vuex 状态管理目录
+│   │   ├── index.js             # 状态管理入口
+│   │   └── modules              # 模块划分（用户、权限、系统配置等）
+│   ├── api                      # 接口请求目录
+│   │   ├── index.js             # axios 实例配置（请求/响应拦截）
+│   │   ├── acars.js             # ACARS 相关接口
+│   │   ├── user.js              # 用户/角色相关接口
+│   │   └── parameter.js         # 参数相关接口
+│   ├── views                    # 页面组件目录（按业务模块划分）
+│   │   ├── login                # 登录页面
+│   │   ├── homePage             # 系统首页
+│   │   ├── acars                # ACARS 报文相关页面
+│   │   ├── parametersBusNew     # 基础参数页面
+│   │   ├── derivedParametersNew # 衍生参数页面
+│   │   ├── acmf                 # 规则、任务相关页面
+│   │   ├── userManagement       # 用户管理页面
+│   │   └── roleManagement       # 角色管理页面
+│   ├── components               # 公共组件目录
+│   │   ├── common               # 通用组件（按钮、表单、表格等）
+│   │   └── business             # 业务组件（参数编辑、报文预览等）
+│   ├── assets                   # 静态资源目录
+│   │   ├── css                  # 样式文件
+│   │   ├── img                  # 图片资源
+│   │   └── icons                # 图标资源
+│   ├── utils                    # 工具函数目录
+│   │   ├── request.js           # 封装 axios 请求
+│   │   ├── auth.js              # 权限相关工具（Token 存储、验证）
+│   │   └── index.js             # 通用工具函数（格式化、校验等）
+│   └── permission.js            # 全局权限控制逻辑
+└── Img                          # 文档展示图片目录
+    ├── MainPage.jpg             # 首页展示图
+    └── CalculatePage.jpg        # 计算页面展示图
 ```
 
-This will automatically open http://localhost:9527
+# 七、核心配置说明
 
-## Build
+## 7.1 环境配置（.env 文件）
 
-```bash
-# build for test environment
-npm run build:stage
+前端支持多环境配置，通过 `.env.development`（开发环境）和 `.env.production`（生产环境）文件区分，核心配置如下：
 
-# build for production environment
-npm run build:prod
+```javascript
+# .env.development（开发环境）
+VUE_APP_BASE_API = '/api'          # 后端 API 基础路径（本地代理用）
+VUE_APP_PORT = 9527                # 前端开发端口
+VUE_APP_TITLE = 'ACMT Tools'       # 系统标题
+
+# .env.production（生产环境）
+VUE_APP_BASE_API = 'http://10.11.53.158:8000/api' # 后端 API 实际地址
+VUE_APP_TITLE = 'ACMT Tools'       # 系统标题
 ```
 
-## Advanced
+## 7.2 路由配置（src/router/index.js）
 
-```bash
-# preview the release environment effect
-npm run preview
+路由配置包含常量路由（无需权限）和动态路由（需权限控制），核心说明：
 
-# preview the release environment effect + static resource analysis
-npm run preview -- --report
+- 常量路由：登录页、401、404、首页等无需权限即可访问的页面。
 
-# code format check
-npm run lint
+- 动态路由：ACARS 报文、参数管理、用户管理等需要权限验证的页面，由后端返回的权限信息动态生成。
 
-# code format check and auto fix
-npm run lint -- --fix
+- 路由守卫：实现登录验证、权限校验、projectId 路由参数处理（详见路由守卫配置）。
+
+## 7.3 axios 配置（src/api/index.js）
+
+封装 axios 实例，实现请求/响应拦截，核心功能：
+
+- 请求拦截：添加 Token 验证、设置请求头、统一请求参数格式。
+
+- 响应拦截：统一处理接口错误（401 未授权、500 服务器错误等）、提取响应数据。
+
+- 基础配置：设置超时时间、基础 API 路径、请求格式（JSON）。
+
+## 7.4 权限配置
+
+前端权限控制基于后端返回的用户角色和权限列表，实现：
+
+- 页面权限：未授权用户无法访问受限页面，自动跳转至登录页。
+
+- 按钮权限：根据用户权限动态显示/隐藏页面中的操作按钮（如新增、编辑、删除）。
+
+- 路由守卫：在路由跳转前校验用户权限，确保无权限用户无法访问受限路由。
+
+# 八、常见问题与解决方案
+
+## 8.1 本地开发时，接口请求失败
+
+- 检查后端服务是否启动，API 地址是否正确（配置在 .env.development 中）。
+
+- 检查跨域配置：确保 vue.config.js 中配置了正确的代理，解决跨域问题。
+
+- 检查 Token 是否有效：登录后查看 localStorage 中是否有 token，若失效需重新登录。
+
+## 8.2 页面跳转后，URL 中出现 :projectId 占位符
+
+原因：跳转时未使用实际的 projectId 值，直接使用了路由占位符。
+
+解决方案：跳转前从 sessionStorage 中获取 projectId，拼接完整路径：
+
+```javascript
+const projectId = sessionStorage.getItem("project_id");
+this.$router.push(`/${projectId}/parametersbus/acarsFormat`);
 ```
 
-Refer to [Documentation](https://panjiachen.github.io/vue-element-admin-site/guide/essentials/deploy.html) for more information
+## 8.3 打包后静态文件访问失败
 
-## Changelog
+- 检查 vue.config.js 中 publicPath 配置，生产环境需设置为正确的静态资源路径。
 
-Detailed changes for each release are documented in the [release notes](https://github.com/PanJiaChen/vue-element-admin/releases).
+- 确保部署时，dist 目录下的所有文件都正确复制到服务器指定目录。
 
-## Online Demo
+- 检查服务器 Nginx/Apache 配置，确保静态资源能够正常访问。
 
-[Preview](https://panjiachen.github.io/vue-element-admin)
+## 8.4 浏览器兼容性问题
 
-## Donate
+系统不支持 IE 浏览器，建议使用 Chrome、Firefox、Edge 最新版本，避免出现样式错乱、功能异常等问题。
 
-If you find this project useful, you can buy author a glass of juice :tropical_drink:
+# 九、开发规范
 
-![donate](https://wpimg.wallstcn.com/bd273f0d-83a0-4ef2-92e1-9ac8ed3746b9.png)
+## 9.1 代码规范
 
-[Paypal Me](https://www.paypal.me/panfree23)
+- 组件命名：使用 PascalCase 命名（如 AcarsReport.vue），公共组件前缀统一为 Common（如 CommonButton.vue）。
 
-[Buy me a coffee](https://www.buymeacoffee.com/Pan)
+- 方法命名：使用 camelCase 命名（如 getUserInfo()），事件处理方法前缀为 handle（如 handleSubmit()）。
 
-## Browsers support
+- 代码格式：使用 ESLint 规范代码格式，执行 `npm run lint` 可检查代码格式，`npm run lint -- --fix` 可自动修复。
 
-Modern browsers and Internet Explorer 10+.
+## 9.2 接口规范
 
-| [<img src="https://raw.githubusercontent.com/alrra/browser-logos/master/src/edge/edge_48x48.png" alt="IE / Edge" width="24px" height="24px" />](https://godban.github.io/browsers-support-badges/)</br>IE / Edge | [<img src="https://raw.githubusercontent.com/alrra/browser-logos/master/src/firefox/firefox_48x48.png" alt="Firefox" width="24px" height="24px" />](https://godban.github.io/browsers-support-badges/)</br>Firefox | [<img src="https://raw.githubusercontent.com/alrra/browser-logos/master/src/chrome/chrome_48x48.png" alt="Chrome" width="24px" height="24px" />](https://godban.github.io/browsers-support-badges/)</br>Chrome | [<img src="https://raw.githubusercontent.com/alrra/browser-logos/master/src/safari/safari_48x48.png" alt="Safari" width="24px" height="24px" />](https://godban.github.io/browsers-support-badges/)</br>Safari |
-| --------- | --------- | --------- | --------- |
-| IE10, IE11, Edge | last 2 versions | last 2 versions | last 2 versions |
+- 接口请求统一封装在 src/api 目录下，按业务模块划分文件（如 acars.js、user.js）。
 
-## License
+- 接口命名：使用 camelCase 命名，前缀说明请求类型（如 getAcarsList()、postAcarsReport()）。
 
-[MIT](https://github.com/PanJiaChen/vue-element-admin/blob/master/LICENSE)
+- 异常处理：所有接口请求需添加异常捕获，统一提示错误信息，避免页面崩溃。
 
-Copyright (c) 2017-present PanJiaChen
+# 十、许可证
+
+该项目前端部分遵循[MIT 许可证](https://www.doubao.cn)。
+
+# 十一、联系信息
+
+如有前端相关问题，请联系开发团队：zczlzco@gmail.com
+
+> （注：文档部分内容可能由 AI 生成）

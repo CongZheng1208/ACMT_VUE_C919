@@ -1,44 +1,31 @@
 <template>
-  <div>
-    <el-row style="z-index: 0;">
-      <el-col :span="2">
-        <el-row>
+  <div class="page-root">
+    <div style="z-index: 0;margin-top: 2vh;">
+      <Property v-if="$store.state.parameters.derivedParameterPageShow == 0" />
+      <!-- 触发编辑组件 -->
+      <calculation v-else="$store.state.parameters.derivedParameterPageShow == 1" />
+      <!-- <el-col :span="14">
+        <calculation />
+      </el-col>
+      <el-col :span="10">
+        <Blocks />
+      </el-col> -->
+    </div>
+    <div class="global-page-tail-right">
+      <div class="tail-content-wrapper">
+        <div class="tail-left-content">
           <DerivedParameterHeader />
-        </el-row>
-      </el-col>
-      <el-col :span="22">
-        <!-- 属性命名组件 -->
-        <el-row v-show="$store.state.parameters.derivedParameterPageShow == 0">
-          <Property />
-        </el-row>
-        <!-- 触发编辑组件 -->
-        <el-row v-show="$store.state.parameters.derivedParameterPageShow == 1">
-          <el-col :span="14">
-            <calculation />
-          </el-col>
-          <el-col :span="10">
-            <Blocks />
-            <!-- <el-row>
-              <el-col :span="24">
-                 <ResultTest />
-              </el-col>
-            </el-row> -->
-          </el-col>
-        </el-row>
-      </el-col>
-    </el-row>
-    <el-row class="pageTail">
-      <div style="margin-left: 2vh;">
-        <el-button size="mini"
-                   type="primary"
-                   plain
-                   @click="submitDerivedParameter">Save</el-button>
-        <el-button size="mini"
-                   type="primary"
-                   plain
-                   @click="returnToDerivedParameters">Cancel</el-button>
+        </div>
+        <div class="tail-btn-group">
+          <el-button class="global-btn-add"
+                     icon="el-icon-circle-check"
+                     @click="submitDerivedParameter">Save</el-button>
+          <el-button class="global-btn-cancel"
+                     icon="el-icon-circle-close"
+                     @click="returnToDerivedParameters">Cancel</el-button>
+        </div>
       </div>
-    </el-row>
+    </div>
   </div>
 </template>
 <script>
@@ -47,14 +34,12 @@ import DerivedParameterHeader from './components/DerivedParameterHeader';
 import Property from './components/Property';
 import Blocks from './components/Blocks';
 import Calculation from './components/Calculation';
-import ResultTest from './components/ResultTest';
 
 export default {
   components: {
     Property,
     Blocks,
     Calculation,
-    ResultTest,
     DerivedParameterHeader
   },
   data() {
@@ -70,12 +55,15 @@ export default {
     }
   },
   async created() {
+    const storedProjectId = sessionStorage.getItem('project_id');
+    if (storedProjectId) {
+      this.$store.dispatch('user/setProject', storedProjectId);
+    }
 
-    const rowId = this.$route.query.id; // 从查询参数获取
-    console.log("rowId is fuck:", rowId)
-    if (rowId == "-1") {
-
-      let parameterForm = {
+    const rowId = this.$route.query.id;
+    // 仅在爷爷组件请求一次接口，避免重复覆盖
+    if (rowId === "-1") {
+      const parameterForm = {
         parameter_name: 'Derived Parameter 1',
         calculation_rate: '1',
         calculation_frame_offset: 0,
@@ -85,99 +73,67 @@ export default {
         min: '',
         max: '',
         display_values: false,
-        number_of_bits: '',
-        units: '',
         steady_state_filter: false,
         value_scaling: false,
         translate_before: '',
         translate_after: '',
-
-        calculation_standard: {},
-        calculation_conditional: {},
+        calculation_standard_new: {},
+        calculation_conditional_new: {},
         calculation_source_selection: {},
-
         calculation_reversion: {},
         calculation_rolling_average: {},
         calculation_valid_average: {}
-      }
+      };
       this.$store.dispatch('derivedParameters/updateParameterForm', parameterForm);
-      console.log("this is a new param", parameterForm)
-
-
     } else {
-      const parameter_name = this.$route.query.parameter_name; // 从查询参数获取
-      // const result = await getDerivedParameter({ project_id: this.$store.getters.project_id, id: this.$route.query.id })
-      const result = await getDerivedParameter({ project_id: this.$store.getters.project_id, id: this.$route.query.id })
-
-      if (result) {
-        this.rowData = result.data[0]
-        this.$store.dispatch('derivedParameters/updateParameterForm', this.rowData);
+      try {
+        const result = await getDerivedParameter({
+          project_id: this.$store.getters.project_id,
+          id: rowId
+        });
+        if (result && result.data[0]) {
+          this.rowData = result.data[0];
+          // 这里的updateParameterForm会被Vuex的mutation解析为对象
+          this.$store.dispatch('derivedParameters/updateParameterForm', this.rowData);
+        }
+      } catch (error) {
+        console.error('获取参数数据失败:', error);
       }
     }
 
     this.fetchAllParameterNames();
-
-    const storedProjectId = localStorage.getItem('project_id');
-    if (storedProjectId) {
-      this.$store.dispatch('user/setProject', storedProjectId);
-    }
+    console.log("$store.state.parameters.derivedParameterPageShow", this.$store.state.parameters.derivedParameterPageShow);
   },
-
   beforeRouteLeave(to, from, next) {
     console.log("clean!")
     this.$store.dispatch('derivedParameters/updateParameterForm', {});
     next(); // 继续路由跳转
   },
+
   methods: {
     returnToDerivedParameters() {
-      this.$store.commit('parameters/derivedParameterPageShow', 0)
+      this.$store.commit('parameters/derivedParameterPageShow', 0);
       this.$router.push({ path: '/parametersbus/derivedparameters' });
     },
 
-    async handleClone(scope) {
-      this.$confirm('Confirm to clone the project?', 'Warning', {
-        confirmButtonText: 'Confirm',
-        cancelButtonText: 'Cancel',
-        type: 'warning'
-      }).then(async () => {
-        await addProject(scope.row)
-        this.projectsList.push(scope.row)
-
-        this.getProjects({
-          page: this.currentPage,
-          limit: this.pageSize
-        })
-
-        this.$message({
-          type: 'success',
-          message: 'Clone successd!'
-        })
-      }).catch(err => { console.error(err) })
-    },
-
+    // 修复序列化逻辑：仅处理对象，判断是否为空对象
     isJsonObject(value) {
-      // 判断对象是否为有效的 JSON 对象且不为 null
-
+      // 空对象返回"{}"，非空对象序列化，其他类型返回原值
+      if (typeof value === 'object' && !Array.isArray(value) && value !== null) {
+        // 判断是否为空对象
+        return Object.keys(value).length === 0 ? '{}' : JSON.stringify(value);
+      }
+      // 字符串直接返回（兼容极端情况）
       if (typeof value === 'string') {
-        // 如果已经是字符串，直接返回
         return value;
       }
-
-      // 判断是否为对象
-      if (typeof value === 'object' && !Array.isArray(value) && value !== null) {
-        return JSON.stringify(value);
-      }
-
-      // 对于其他情况，直接返回原值
       return value;
     },
 
-    // 获取所有参数名称的方法
     fetchAllParameterNames() {
       getDerivedParameter({
         project_id: this.$store.getters.project_id
       }).then(res => {
-        // 提取所有参数名称并存储
         this.allParameterNames = res.data.map(item => item.parameter_name);
       }).catch(error => {
         console.error('Error fetching parameter names:', error);
@@ -185,10 +141,8 @@ export default {
       });
     },
 
-    // 验证函数（修改为同步版本）
     validateFormData() {
-      const invalidChars = ['%', '\\', '/', ':', '*', '?', '"', '<', '>', '|'];
-      // 现有验证逻辑
+      // 验证逻辑保持不变
       const requiredFields = [
         'parameter_name',
         'calculation_rate',
@@ -217,7 +171,6 @@ export default {
         };
       }
 
-      // Validate min and max values (when applicable)
       if (this.showType !== 'NU') {
         const { min, max } = this.$store.getters.derivedParameters;
         if (min === '' || max === '') {
@@ -228,7 +181,6 @@ export default {
         }
       }
 
-      // Validate display value translation fields
       if (this.showType === 'DDDNU' && this.$store.getters.derivedParameters.display_values) {
         const { translate_before, translate_after } = this.$store.getters.derivedParameters;
         if (translate_before === '' || translate_after === '') {
@@ -239,31 +191,11 @@ export default {
         }
       }
 
-
-      // // 新增：验证参数名称唯一性（同步检查）
-      // const newParameterName = this.$store.getters.derivedParameters.parameter_name;
-      // // 检查参数名称是否已存在
-      // if (this.$store.getters.derivedParameters.id == -1 && this.allParameterNames.includes(newParameterName)) {
-      //   return {
-      //     isValid: false,
-      //     message: 'Parameter Name already exists. Please choose a different name.'
-      //   };
-      // }
-
-      // // 检查是否包含任何不允许的字符
-      // const hasInvalidChar = invalidChars.some(char => newParameterName.includes(char));
-
-      // if (hasInvalidChar) {
-      //   return {
-      //     isValid: false,
-      //     message: 'Name cannot contain special characters: % \\ / : * ? " < > |'
-      //   }
-      // }
       return { isValid: true };
     },
+
     async submitDerivedParameter() {
       try {
-
         const validationResult = this.validateFormData();
         if (!validationResult.isValid) {
           this.$message.error(validationResult.message);
@@ -271,45 +203,49 @@ export default {
           return;
         }
 
-        let tmp = this.$store.getters.derivedParameters;
+        // 从Vuex获取数据（此时calculation_source_selection是对象）
+        let tmp = { ...this.$store.getters.derivedParameters };
+        tmp.project = this.$store.getters.project_id;
 
-        tmp['project'] = this.$store.getters.project_id
+        console.log("保存前的原始数据:", tmp);
 
-        tmp['calculation_standard'] = tmp['calculation_standard'] !== '{}' ? this.isJsonObject(tmp['calculation_standard']) : '{}';
-        tmp['calculation_conditional'] = tmp['calculation_conditional'] !== '{}' ? this.isJsonObject(tmp['calculation_conditional']) : '{}';
-        tmp['calculation_reversion'] = tmp['calculation_reversion'] !== '{}' ? this.isJsonObject(tmp['calculation_reversion']) : '{}';
-        tmp['calculation_source_selection'] = tmp['calculation_source_selection'] !== '{}' ? this.isJsonObject(tmp['calculation_source_selection']) : '{}';
-        tmp['calculation_rolling_average'] = tmp['calculation_rolling_average'] !== '{}' ? this.isJsonObject(tmp['calculation_rolling_average']) : '{}';
-        tmp['calculation_valid_average'] = tmp['calculation_valid_average'] !== '{}' ? this.isJsonObject(tmp['calculation_valid_average']) : '{}';
+        // 统一序列化对象为字符串
+        const calculationFields = [
+          'calculation_standard_new',
+          'calculation_conditional_new',
+          'calculation_reversion',
+          'calculation_source_selection',
+          'calculation_rolling_average',
+          'calculation_valid_average'
+        ];
+        calculationFields.forEach(field => {
+          tmp[field] = this.isJsonObject(tmp[field]);
+        });
 
-        tmp['calculation_custom'] = '{}';
-        // tmp['format_type_key'] = '200001';
-        tmp['display_values'] = String(tmp['display_values']);
-        tmp['steady_state_filter'] = String(tmp['steady_state_filter']);
-        tmp['value_scaling'] = String(tmp['value_scaling']);
+        tmp.calculation_custom = '{}';
+        tmp.display_values = String(tmp.display_values);
+        tmp.steady_state_filter = String(tmp.steady_state_filter);
+        tmp.value_scaling = String(tmp.value_scaling);
 
-        // console.log("After the tmp is:", tmp)
+        console.log("保存前序列化后的数据:", tmp);
 
-        this.$store.commit('parameters/derivedParameterPageShow', 0)
-
+        this.$store.commit('parameters/derivedParameterPageShow', 0);
 
         const rowId = this.$route.query.id;
         if (rowId == "-1") {
-          addDerivedParameter(tmp).then((result) => {
-            this.$router.push({ path: '/parametersbus/derivedparameters' });
-          })
+          await addDerivedParameter(tmp);
         } else {
-          this.voidCondition.id = rowId
-          updateDerivedParameter(tmp).then((result) => {
-            this.$router.push({ path: '/parametersbus/derivedparameters' });
-          })
+          tmp.id = rowId; // 确保更新时携带id
+          await updateDerivedParameter(tmp);
         }
-      }
-      catch (error) {
-        console.error("Error while submitting parameters111:", error);
+
+        this.$router.push({ path: '/parametersbus/derivedparameters' });
+        this.$message.success('保存成功');
+      } catch (error) {
+        console.error("提交参数失败:", error);
+        this.$message.error('保存失败，请重试');
       }
     }
-
   }
 };
 </script>

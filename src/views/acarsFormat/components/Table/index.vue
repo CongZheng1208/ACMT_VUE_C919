@@ -1,27 +1,26 @@
 <template>
   <div>
-    <el-table
-      ref="multipleTable"
-      height="calc(100vh - 180px)"
-      :data="tableData"
-      style="width: 100%"
-      :row-key="getRowKey"
-      @selection-change="handleSelectionChange"
-    >
-      <el-table-column type="selection" width="80" />
-      <el-table-column prop="name" label="Name" />
-      <el-table-column prop="format" label="Format" />
-
-      <el-table-column prop="options" align="right">
+    <el-table ref="multipleTable"
+              height="calc(100vh - 180px)"
+              :data="tableData"
+              style="width: 100%"
+              :row-key="getRowKey"
+              @selection-change="handleSelectionChange">
+      <el-table-column type="selection"
+                       width="80" />
+      <el-table-column prop="name"
+                       label="Name" />
+      <el-table-column prop="format"
+                       label="Format" />
+      <el-table-column prop="options"
+                       align="right">
         <template slot-scope="scope">
-          <el-button
-            size="mini"
-            @click="
-              dialogFormVisible = true;
-              form.type = '';
-              rowDataSelect = scope.row;
-            "
-          >Edit</el-button>
+          <el-button size="mini"
+                     @click="
+                      dialogFormVisible = true;
+                    form.type = '';
+                    rowDataSelect = scope.row;
+                    ">Edit</el-button>
           <!-- <el-button size="mini">Reset</el-button> -->
         </template>
       </el-table-column>
@@ -29,81 +28,67 @@
     <div style="padding-top: 15px">
       <el-row>
         <el-col :span="22">
-          <el-pagination
-            background
-            layout="total, sizes, prev, pager, next, jumper"
-            :total="total"
-            :page-size="pageSize"
-            :page-sizes="[20, 50, 100, 200]"
-            :current-page.sync="currentPage"
-            @size-change="handleSizeChange"
-            @current-change="handleCurrentChange"
-          />
+          <el-pagination background
+                         layout="total, sizes, prev, pager, next, jumper"
+                         :total="total"
+                         :page-size="pageSize"
+                         :page-sizes="[20, 50, 100]"
+                         :current-page.sync="currentPage"
+                         @size-change="handleSizeChange"
+                         @current-change="handleCurrentChange" />
         </el-col>
         <el-col :span="1">
-          <el-button
-            @click="
-              dialogForm1Visible = true;
-              form1.type = '';
-            "
-          >BatchEdit</el-button>
+          <el-button @click="
+            dialogForm1Visible = true;
+          form1.type = '';
+          ">BatchEdit</el-button>
         </el-col>
       </el-row>
     </div>
-    <el-dialog
-      width="500px"
-      title="Format Editor"
-      :visible.sync="dialogFormVisible"
-    >
+    <el-dialog width="500px"
+               title="Format Editor"
+               :visible.sync="dialogFormVisible">
       <el-form :model="form">
         <el-form-item label="New Type">
-          <el-select v-model="form.type" placeholder="Select a new type">
-            <el-option
-              v-for="item in typeOptions"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
+          <el-select v-model="form.type"
+                     placeholder="Select a new type">
+            <el-option v-for="item in typeOptions"
+                       :key="item.value"
+                       :label="item.label"
+                       :value="item.value" />
           </el-select>
         </el-form-item>
       </el-form>
-      <div slot="footer" class="dialog-footer">
+      <div slot="footer"
+           class="dialog-footer">
         <el-button @click="dialogFormVisible = false">cancel</el-button>
-        <el-button
-          type="primary"
-          @click="updateParameterType()"
-        >comfirm</el-button>
+        <el-button type="primary"
+                   @click="updateParameterType()">comfirm</el-button>
       </div>
     </el-dialog>
-
-    <el-dialog
-      width="500px"
-      title="Format Editor"
-      :visible.sync="dialogForm1Visible"
-    >
+    <el-dialog width="500px"
+               title="Format Editor"
+               :visible.sync="dialogForm1Visible">
       <el-form :model="form1">
         <el-form-item label="New Type">
-          <el-select v-model="form1.type" placeholder="Select a new type">
-            <el-option
-              v-for="item in typeOptions"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
+          <el-select v-model="form1.type"
+                     placeholder="Select a new type">
+            <el-option v-for="item in typeOptions"
+                       :key="item.value"
+                       :label="item.label"
+                       :value="item.value" />
           </el-select>
         </el-form-item>
       </el-form>
-      <div slot="footer" class="dialog-footer">
+      <div slot="footer"
+           class="dialog-footer">
         <el-button @click="dialogForm1Visible = false">cancel</el-button>
-        <el-button
-          type="primary"
-          @click="updateBatchSelection()"
-        >comfirm</el-button>
+        <el-button type="primary"
+                   @click="updateBatchSelection()">comfirm</el-button>
       </div>
     </el-dialog>
   </div>
 </template>
-
 <script>
 // 引入查询接口
 import {

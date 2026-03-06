@@ -3,17 +3,11 @@
     <router-view />
   </div>
 </template>
-<!--
-<script>
-export default {
-  name: 'App'
-}
-</script> -->
 <script>
 export default {
   data() {
     return {
-      timeout: 300 * 60 * 1000, // 30 分钟超时
+      timeout: 300 * 60 * 1000, // 300 分钟超时
       timer: null,
     };
   },

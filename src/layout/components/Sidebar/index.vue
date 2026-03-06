@@ -1,6 +1,7 @@
 <template>
   <div :class="{ 'has-logo': showLogo }">
     <logo :collapse="isCollapse" />
+    <ToolName :collapse="isCollapse" />
     <el-scrollbar wrap-class="scrollbar-wrapper">
       <el-menu :default-active="activeMenu"
                :collapse="isCollapse"
@@ -19,13 +20,17 @@
   </div>
 </template>
 <script>
+
+
 import { mapGetters } from 'vuex'
 import Logo from './Logo'
+
+import ToolName from './ToolName'
 import SidebarItem from './SidebarItem'
 import variables from '@/styles/variables.scss'
 
 export default {
-  components: { SidebarItem, Logo },
+  components: { SidebarItem, Logo, ToolName },
   computed: {
 
     ...mapGetters([

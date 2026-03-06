@@ -1,9 +1,13 @@
 <template>
-  <div ref="rightPanel" :class="{show:show}" class="rightPanel-container">
+  <div ref="rightPanel"
+       :class="{ show: show }"
+       class="rightPanel-container">
     <div class="rightPanel-background" />
     <div class="rightPanel">
-      <div class="handle-button" :style="{'top':buttonTop+'px','background-color':theme}" @click="show=!show">
-        <i :class="show?'el-icon-close':'el-icon-setting'" />
+      <div class="handle-button"
+           :style="{ 'top': buttonTop + 'px', 'background-color': theme }"
+           @click="show = !show">
+        <i :class="show ? 'el-icon-close' : 'el-icon-chat-line-round'" />
       </div>
       <div class="rightPanel-items">
         <slot />
@@ -11,7 +15,6 @@
     </div>
   </div>
 </template>
-
 <script>
 import { addClass, removeClass } from '@/utils'
 
@@ -75,7 +78,6 @@ export default {
   }
 }
 </script>
-
 <style>
 .showRightPanel {
   overflow: hidden;
@@ -83,7 +85,6 @@ export default {
   width: calc(100% - 15px);
 }
 </style>
-
 <style lang="scss" scoped>
 .rightPanel-background {
   position: fixed;
@@ -97,7 +98,7 @@ export default {
 
 .rightPanel {
   width: 100%;
-  max-width: 260px;
+  max-width: 500px;
   height: 100vh;
   position: fixed;
   top: 0;
@@ -137,6 +138,7 @@ export default {
   cursor: pointer;
   color: #fff;
   line-height: 48px;
+
   i {
     font-size: 24px;
     line-height: 48px;

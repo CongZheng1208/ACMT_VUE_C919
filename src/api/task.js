@@ -44,3 +44,12 @@ export function deleteTask(id) {
     data: { id },
   });
 }
+
+
+export function getTaskRelatedModels(id) {
+  return request({
+    url: apiPrefix + id + "/related_models/",
+    method: "get",
+    data: { id },
+  });
+}

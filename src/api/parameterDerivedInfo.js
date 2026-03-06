@@ -49,3 +49,12 @@ export function deleteDerivedParameter(id) {
     data: { id },
   });
 }
+
+
+export function getDerivedParameterRelatedModels(id) {
+  return request({
+    url: apiPrefix + id + "/related_models/",
+    method: "get",
+    data: { id },
+  });
+}
